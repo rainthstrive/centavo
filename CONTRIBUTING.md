@@ -17,3 +17,7 @@ Gracias por ayudar. Estas reglas existen para que la app siga siendo segura, pri
 2. Agrega pruebas para la lógica nueva (`*.test.ts`). Las consultas se prueban con SQLite real.
 3. Antes del PR: `npm run typecheck && npm test`.
 4. Describe en el PR qué cambia para la persona que usa la app.
+
+## Actualizar los datos fiscales cada año
+
+Cada enero hay que agregar el nuevo ejercicio en `src/tax/tables.ts`: la tarifa anual del art. 152 LISR (Anexo 8 de la RMF), el valor de la UMA que publica el INEGI y los topes de colegiaturas. Anota la fuente en el comentario del archivo y agrega una prueba en `src/tax/calc.test.ts` con un cálculo hecho a mano.
