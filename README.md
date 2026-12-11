@@ -3,7 +3,7 @@
 Finanzas personales **local-first**, **mobile-first** y pensada para **México**.
 Tus datos viven solo en tu teléfono: sin cuentas, sin servidores y sin conexión a Internet.
 
-> Estado: MVP en desarrollo (v0.0.1). Ya están gastos e ingresos, cuentas, recibos, límites de gasto, metas (incluida la casa), estadísticas, respaldo e impuestos de asalariados. Faltan tarjetas de crédito con meses sin intereses e importar o exportar CSV.
+> Estado: MVP en desarrollo (v0.0.1). Ya están gastos e ingresos, cuentas, recibos, límites de gasto, metas (incluida la casa), estadísticas, respaldo e impuestos de asalariados. Lo que sigue, en orden, está en el [roadmap](docs/ARQUITECTURA.md#roadmap): primero transferencias entre cuentas y tarjetas con meses sin intereses; la versión instalable en Android va al final, con el MVP completo.
 
 ## Principios
 
