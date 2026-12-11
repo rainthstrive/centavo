@@ -3,7 +3,9 @@
 Finanzas personales **local-first**, **mobile-first** y pensada para **México**.
 Tus datos viven solo en tu teléfono: sin cuentas, sin servidores y sin conexión a Internet.
 
-> Estado: MVP terminado y probado en un teléfono Android. Ya están gastos e ingresos, cuentas, transferencias, tarjetas con meses sin intereses, pagos e ingresos fijos, primer uso guiado, CSV, comercios y etiquetas, recibos, límites de gasto, metas (incluida la casa), estadísticas, respaldo e impuestos de asalariados. Ya está la predicción de gastos: con cuánto llegas a fin de mes, día por día y con aviso si algo no alcanza. La fase 2 está terminada: gastos divididos, inversiones con su rendimiento, patrimonio neto, metas ligadas a inversiones, Afore, facturas CFDI y la hoja de la declaración anual. Cada cambio genera un APK en GitHub Actions ([cómo instalarlo y qué revisar](docs/PRUEBA-TELEFONO.md)). Lo que sigue está en el [roadmap](docs/ARQUITECTURA.md#roadmap).
+> **Estado (versión 0.10.0):** fases 1, 1.5 y 2 terminadas; la app se probó en un teléfono Android. Cubre el día a día (gastos, cuentas, tarjetas, fijos, recibos, límites y metas), la predicción de fin de mes, inversiones y patrimonio, y la declaración anual de asalariados con facturas CFDI. Cada cambio genera un APK en GitHub Actions ([cómo instalarlo y qué revisar](docs/PRUEBA-TELEFONO.md)). Lo que sigue está en el [roadmap](docs/ARQUITECTURA.md#roadmap).
+>
+> ¿La vas a usar? Empieza por [cómo sacarle provecho](docs/GUIA-DE-USO.md): primeros pasos, rutina y casos de uso.
 
 ## Principios
 
@@ -20,7 +22,7 @@ Tus datos viven solo en tu teléfono: sin cuentas, sin servidores y sin conexió
 | **Bienvenida** | La primera vez: tres preguntas (tu dinero de hoy, tu sueldo y tu primera meta) para que la app no abra vacía. Cada paso se puede saltar y todo se cambia después. Si ya hay datos, por ejemplo al recuperar un respaldo, no sale. |
 | **Inicio** | Lo gastado en el mes, tu dinero de hoy, con cuánto llegarías a fin de mes y accesos grandes a todo. Avisa de recibos por vencer, límites rebasados, saldo a favor de impuestos y si toca hacer respaldo. |
 | **Gasté** / **Me llegó dinero** | Registrar un gasto o un ingreso en una sola pantalla: cuánto, dónde (opcional), en qué y de qué cuenta. Si ya compraste en ese lugar, elige sola la categoría de la última vez. Etiqueta opcional, como «Vacaciones». Un gasto se puede dividir en varias categorías (el ticket del súper con medicina y ropa). Siempre con Deshacer. Si el gasto acerca o rebasa un límite, lo dice al guardar. |
-| **Mis cuentas** | Efectivo, cuenta de banco y tarjeta de crédito con su saldo de hoy. En tarjetas se muestra lo que debes. **Pasar dinero** de una cuenta a otra (cajero, pagar la tarjeta) sin que cuente como gasto. |
+| **Mis cuentas** | Efectivo, cuenta de banco, tarjeta de crédito e inversiones con su saldo de hoy. En tarjetas se muestra lo que debes. **Pasar dinero** de una cuenta a otra (cajero, pagar la tarjeta, meter a una inversión) sin que cuente como gasto. |
 | **Mis inversiones** | CETES, fondos, acciones o ETF, PPR u otra: cuánto has puesto, cuánto vale hoy, cuánto has ganado o perdido y cuánto rinde al año (con 3 meses o más). El valor lo anotas tú cuando ves tu estado de cuenta (con Deshacer); meter o sacar dinero usa Pasar dinero. No cuentan como dinero para gastar en la predicción. |
 | **Mi Afore** | Tu saldo de la Afore (lo anotas del estado de cuenta) y lo que le metes por tu cuenta. Mis impuestos te recuerda anotar como deducción lo que pasaste a tu PPR o Afore. |
 | **Todo lo que tienes** | Tu patrimonio neto: efectivo, bancos, inversiones, Afore y PPR, y subcuenta Infonavit menos lo que debes en tarjetas, y cómo ha cambiado mes a mes en el último año. |
@@ -62,13 +64,14 @@ src/
   main.tsx   punto de entrada: monta la app de React
   db/        conexión a SQLite (nativa y de pruebas), migraciones y datos iniciales
   money/     dinero en centavos: convertir y dar formato
-  repos/     consultas SQL por tema: cuentas, categorías, movimientos, recibos, fijos,
-             límites, metas, impuestos, etiquetas, bienvenida, predicción y ajustes
+  repos/     consultas SQL por tema: cuentas, categorías, movimientos, recibos, fijos, límites,
+             metas, inversiones, patrimonio, impuestos, facturas, etiquetas, bienvenida,
+             predicción y ajustes
   bills/     fechas de vencimiento y avisos locales del teléfono (todos se programan en sync.ts)
   cards/     tarjetas: corte, fecha límite, pago sin intereses, meses sin intereses
   recurring/ fechas de pagos e ingresos fijos (cada mes o cada quincena)
   goals/     cálculos de metas: ritmo de ahorro, fecha estimada, crédito hipotecario
-  tax/       tablas del SAT por año, cálculo de la declaración anual y avisos fiscales
+  tax/       tablas del SAT por año, cálculo y hoja de la declaración anual, avisos fiscales
   forecast/  predicción de gastos: promedios, temporadas, saldo día por día y su aviso
   wealth/    rendimiento al año de las inversiones (cálculo puro)
   csv/       leer y escribir CSV; exportar e importar movimientos
@@ -78,12 +81,14 @@ src/
   ui/        pantallas (ui/screens), componentes compartidos y textos armados (*Text.ts)
 android/     proyecto nativo de Android (Capacitor); la versión se sube en app/build.gradle
 ios/         proyecto nativo de iOS (Capacitor)
-docs/        arquitectura, guía del código y prueba en teléfono
+docs/        guía de uso, arquitectura, guía del código y prueba en teléfono
 .github/     CI (pruebas en cada PR) y generación del APK firmado
 ```
 
 ## Documentación
 
+- [docs/GUIA-DE-USO.md](docs/GUIA-DE-USO.md): para quien usa la app. Primer día, rutina y casos de uso (llegar a
+  fin de mes, salir de la tarjeta, ahorrar para la casa, invertir, PPR y Afore, devolución de impuestos).
 - [docs/GUIA-DEL-CODIGO.md](docs/GUIA-DEL-CODIGO.md): por dónde empezar a leer el código y cómo viaja un gasto
   desde la pantalla hasta la base. Recomendada si es tu primera vez en el proyecto.
 - [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md): decisiones, tablas, reglas de dominio y roadmap.

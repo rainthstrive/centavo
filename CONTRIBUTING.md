@@ -24,16 +24,18 @@ Gracias por ayudar. Estas reglas existen para que la app siga siendo segura, pri
 2. Agrega pruebas para la lógica nueva (`*.test.ts`). Las consultas se prueban con SQLite real.
 3. Antes del PR: `npm run typecheck && npm test && npm run build`.
 4. Si cambiaste pantallas, recórrelas con `npm run dev` en el navegador a tamaño de teléfono (390 × 844) y revisa que no haya errores en la consola.
-5. Describe en el PR qué cambia para la persona que usa la app, y actualiza el README y `docs/ARQUITECTURA.md` si cambia lo que la app hace o cómo está hecha.
+5. Describe en el PR qué cambia para la persona que usa la app, y actualiza el README y `docs/ARQUITECTURA.md` si cambia lo que la app hace o cómo está hecha. Si es algo que la persona usará, agrégalo a `docs/GUIA-DE-USO.md` y a la lista de `docs/PRUEBA-TELEFONO.md`.
 6. Si el cambio llega al teléfono, sube `versionCode` (siempre +1) y `versionName` en `android/app/build.gradle`,
    y `version` en `package.json`. Sin eso, Android no instala la versión nueva encima de la anterior.
 
 ## Dónde va cada cosa
 
 - Consultas SQL: `src/repos/`, una función por operación y con su prueba.
-- Cálculos sin base de datos: `src/goals/`, `src/tax/`, `src/cards/calc.ts`, `src/forecast/`, `src/bills/dates.ts`,
-  `src/recurring/dates.ts`.
+- Cálculos sin base de datos: `src/goals/`, `src/tax/` (incluida la hoja de la declaración, `worksheet.ts`),
+  `src/cards/calc.ts`, `src/forecast/`, `src/wealth/` (rendimiento de inversiones), `src/cfdi/` (facturas XML),
+  `src/bills/dates.ts`, `src/recurring/dates.ts`, `src/csv/csv.ts`.
 - Avisos del teléfono: arma la lista en un `reminders.ts` y súmala en `src/bills/sync.ts`.
+- Pruebas con facturas: usa las de `src/cfdi/testInvoice.ts` (RFC y UUID inventados); nunca una factura real.
 - Textos fijos: `src/i18n/es-MX.ts`. Frases con números: `src/ui/*Text.ts`, con su prueba.
 - Pantallas: `src/ui/screens/` (una por ruta, registradas en `src/ui/App.tsx`); componentes compartidos
   (`BigLink`, `Choice`, `MoneyInput`, `UndoToast`) en `src/ui/`.

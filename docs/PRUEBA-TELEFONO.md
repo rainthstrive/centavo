@@ -19,9 +19,9 @@ sirve para revisar, pero no se instala encima de la versión firmada.
 Android solo deja actualizar una app si la nueva viene firmada con la misma llave. Si alguna vez
 sale "No se instaló la app": haz un respaldo, desinstala, instala la nueva y recupera el respaldo.
 
-## Qué revisar (unos 15 minutos)
+## Qué revisar (unos 20 minutos)
 
-Marca cada punto. Si algo falla, anota el modelo del teléfono y la versión de Android.
+Marca cada punto; si no sabes qué hace una función, [la guía de uso](GUIA-DE-USO.md) la explica. Si algo falla, anota el modelo del teléfono y la versión de Android.
 
 **Arranque y datos**
 
@@ -56,21 +56,25 @@ Marca cada punto. Si algo falla, anota el modelo del teléfono y la versión de 
 - [ ] Agrega un pago fijo más grande de lo que tienes: Inicio dice "Ojo: el … no te alcanza para …" y, dos días
       antes, llega la notificación.
 
-**Inversiones**
+**Inversiones y retiro**
 
 - [ ] Mis cuentas → Agregar una cuenta → Inversión → CETES, con lo que has puesto y lo que vale hoy: aparece en
       "Tus inversiones" con su ganancia, y **no** suma a "Tienes en efectivo y bancos".
 - [ ] En la inversión, "Meter más dinero" desde el banco: suben lo puesto y lo que vale; la ganancia no cambia.
 - [ ] Una inversión con "¿Desde cuándo la tienes?" de hace más de 3 meses dice "Rinde cerca de … % al año".
 - [ ] En una meta, "Ligar una inversión": lo que llevas sube con lo que vale; con un PPR en la meta de casa sale el aviso de impuestos.
-- [ ] Agrega tu Afore con su saldo; pasa dinero a ella y en Mis impuestos sale "Anotar … como deducción".
-- [ ] Mis impuestos → Traer una factura (XML): se abre el selector de archivos y una factura médica con tu RFC se anota como gasto y deducción.
+- [ ] Agrega tu Afore con su saldo: aparece aparte, sin ganancia ni rendimiento.
+- [ ] Inicio → Todo lo que tienes: el total es efectivo y bancos + inversiones + Afore y PPR + Infonavit − tarjetas.
+
+**Impuestos**
+
+- [ ] Pasa dinero a tu PPR o Afore: en Mis impuestos sale "Anotar … como deducción".
+- [ ] Mis impuestos → Traer una factura (XML): se abre el selector de archivos y una factura médica con tu RFC se
+      anota como gasto y deducción. Traerla otra vez avisa que ya la habías anotado.
 - [ ] Mis impuestos → Hoja para tu declaración → "Llevar la hoja a Excel" abre el menú Compartir.
-- [ ] Inicio → Todo lo que tienes: el total es efectivo y bancos + inversiones − tarjetas.
 
 **Uso**
 
 - [ ] El gesto de regresar (deslizar desde la orilla) vuelve a la pantalla anterior y no cierra la app.
-
 - [ ] Letras y botones se leen bien con el tamaño de letra del sistema en "Grande".
 - [ ] TalkBack lee los botones con su texto.
