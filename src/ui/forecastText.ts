@@ -10,6 +10,13 @@ export function about(cents: Cents): string {
 
 /** La frase de Inicio. */
 export function forecastHeadline(f: MonthForecast): { text: string; tone: 'good' | 'warn' } {
+  const s = f.plan.shortfall;
+  if (s) return { text: `Ojo: el ${longDate(s.date)} no te alcanza para ${s.names.join(' y ')}`, tone: 'warn' };
+  return monthEndText(f);
+}
+
+/** Con cuánto llegas a fin de mes, en una frase. */
+export function monthEndText(f: MonthForecast): { text: string; tone: 'good' | 'warn' } {
   if (f.end < 0) return { text: `Si sigues así, a fin de mes te faltarían unos ${about(-f.end)}`, tone: 'warn' };
   return { text: `Si sigues así, a fin de mes te quedan unos ${about(f.end)}`, tone: 'good' };
 }
@@ -49,6 +56,26 @@ export function forecastReasons(f: MonthForecast): string[] {
 
 export function itemLine(i: MonthForecast['items'][number]): { label: string; amount: string } {
   const sign = i.kind === 'income' ? '+' : '−';
-  const where = i.ownMoney ? '' : ' (va a la tarjeta)';
-  return { label: `${longDate(i.date)}: ${i.name}${where}`, amount: `${sign}${formatMoney(i.amount)}` };
+  return { label: `${longDate(i.date)}: ${i.name}`, amount: `${sign}${formatMoney(i.amount)}` };
+}
+
+/** Lo que dice el saldo día por día, en una frase. */
+export function planText(f: MonthForecast): { text: string; tone: 'good' | 'warn' } {
+  const { shortfall: s, lowest } = f.plan;
+  if (s) {
+    return {
+      text: `El ${longDate(s.date)}, cuando salga ${s.names.join(' y ')}, te faltarían unos ${about(s.missing)} en efectivo y bancos. Puedes pasar dinero de otra cuenta, aplazar un gasto o revisar si te llega otro ingreso antes.`,
+      tone: 'warn',
+    };
+  }
+  if (lowest.balance < 0) {
+    return {
+      text: `Tus pagos fijos alcanzan, pero al ritmo de siempre tu efectivo y bancos se acabarían alrededor del ${longDate(lowest.date)}.`,
+      tone: 'warn',
+    };
+  }
+  return {
+    text: `Te alcanza para todos tus pagos de este mes. El día más justo es el ${longDate(lowest.date)}, con unos ${about(lowest.balance)}.`,
+    tone: 'good',
+  };
 }

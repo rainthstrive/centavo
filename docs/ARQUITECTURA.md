@@ -125,6 +125,11 @@ Reglas de dominio que conviene saber:
 - Solo cuenta gasto de efectivo y bancos; lo de tarjeta entra por su pago. Los ingresos solo cuentan si son fijos.
 - Con menos de 2 meses de historia solo se usa lo seguro. Con 3 o más se muestra un rango con la variación entre
   meses, proporcional a los días que faltan.
+- `src/forecast/daily.ts` (`dailyPlan`) recorre los días hasta fin de mes: reparte el gasto de todos los días
+  por igual, aplica cada entrada y salida en su fecha (primero entra, luego sale) y marca el primer pago que dejaría
+  efectivo y bancos en negativo. Ese día sale en Inicio ("Ojo: el 20 de diciembre no te alcanza para Renta") y
+  `src/forecast/reminders.ts` programa una notificación local 2 días antes, junto con los demás avisos en `bills/sync.ts`.
+  Los avisos se vuelven a calcular al abrir la app, al registrar un gasto o ingreso y al cambiar un fijo.
 - `src/ui/forecastText.ts` arma las frases y el "¿por qué?"; la pantalla es `/prevision`.
 
 ## Pruebas
@@ -162,7 +167,7 @@ Reglas de dominio que conviene saber:
 - **Fase 1.5, predicción de gastos** (antes de la fase 2)
   - ✅ P1, fin de mes: Pagos e Ingresos Fijos, recibos, pago de tarjetas y lo que sueles gastar por categoría,
     con su "¿por qué?" (`src/repos/forecast.ts`, `src/forecast/calc.ts`)
-  - P2: saldo día por día hasta la próxima quincena y aviso de saldo bajo antes de un pago
+  - ✅ P2: saldo día por día hasta fin de mes y aviso cuando un pago no alcanza (`src/forecast/daily.ts`)
   - P3: temporadas (aguinaldo, cuesta de enero, regreso a clases), fecha estimada de la meta y "qué tanto acertó"
 - **Fase 2, inversiones**: dividir un gasto en varias categorías, CETES, fondos, Afore, rendimiento, patrimonio neto, RESICO, CFDI y hoja de la anual.
 - **Fase 3, ecosistema**: sincronización entre equipos sin servidor, multimoneda, proyecciones.

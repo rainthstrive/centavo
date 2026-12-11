@@ -3,7 +3,7 @@ import { formatMoney } from '../../money/money';
 import { forecastMonth, type MonthForecast } from '../../repos/forecast';
 import { longDate } from '../../bills/reminders';
 import { useDb } from '../DbContext';
-import { about, forecastHeadline, forecastReasons, itemLine, rangeText } from '../forecastText';
+import { about, monthEndText, forecastReasons, itemLine, planText, rangeText } from '../forecastText';
 import { today } from '../useMonth';
 
 /** ¿Con cuánto llego a fin de mes? El número, de dónde sale y lo que falta por pasar. */
@@ -16,7 +16,7 @@ export function ForecastScreen() {
   }, [db]);
 
   if (!f) return null;
-  const head = forecastHeadline(f);
+  const head = monthEndText(f);
   const range = rangeText(f);
   const rows: [string, number][] = [
     ['Tienes hoy', f.haveNow],
@@ -26,6 +26,11 @@ export function ForecastScreen() {
     ['Gasto de todos los días (calculado)', -f.dailyOut],
   ];
   const cats = f.categories.filter((c) => c.typical > 0);
+  const plan = planText(f);
+  const onCard = f.items.filter((i) => !i.ownMoney);
+  // Solo los días en que pasa algo, más el último, para que la lista se lea de un vistazo.
+  const keyDays = f.plan.days.filter((d, n) => d.items.length > 0 || n === f.plan.days.length - 1);
+  const money = (c: number) => (c < 0 ? `−${formatMoney(-c)}` : formatMoney(c));
 
   return (
     <div className="flex flex-col gap-6">
@@ -39,6 +44,43 @@ export function ForecastScreen() {
         <p className="text-4xl font-bold">{f.end < 0 ? `−${about(-f.end)}` : about(f.end)}</p>
         <p className="text-xl font-semibold">{head.text}.</p>
         {range && <p className="text-lg">{range}</p>}
+      </section>
+
+      <section
+        className={`flex flex-col gap-3 rounded-2xl p-5 ring-2 ${plan.tone === 'warn' ? 'bg-amber-50 ring-amber-600' : 'bg-white ring-stone-300'}`}
+      >
+        <h2 className="text-2xl font-bold">Tu dinero día por día</h2>
+        <p className={`text-lg ${plan.tone === 'warn' ? 'font-semibold text-amber-900' : ''}`}>
+          {plan.tone === 'warn' ? '⚠️ ' : '✅ '}
+          {plan.text}
+        </p>
+        <ol className="flex flex-col gap-2 text-lg">
+          {keyDays.map((d) => {
+            const isShort = f.plan.shortfall?.date === d.date;
+            return (
+              <li
+                key={d.date}
+                className={`flex flex-col rounded-xl p-3 ring-1 ${isShort ? 'bg-red-50 ring-red-700' : 'bg-white ring-stone-200'}`}
+              >
+                <span className="font-semibold">{longDate(d.date)}</span>
+                {d.items.map((i) => (
+                  <span key={i.name} className="flex justify-between gap-3">
+                    <span>{i.name}</span>
+                    <span className={`whitespace-nowrap ${i.amount > 0 ? 'text-emerald-800' : ''}`}>
+                      {i.amount > 0 ? '+' : '−'}
+                      {formatMoney(Math.abs(i.amount))}
+                    </span>
+                  </span>
+                ))}
+                <span className={`flex justify-between gap-3 ${d.balance < 0 ? 'font-bold text-red-900' : 'text-stone-700'}`}>
+                  <span>Te quedaría</span>
+                  <span className="whitespace-nowrap">{money(d.balance)}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+        {f.dailyOut > 0 && <p className="text-base text-stone-700">Ya incluye unos {about(f.dailyOut / f.plan.days.length)} al día de gasto de todos los días.</p>}
       </section>
 
       <section className="flex flex-col gap-2 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
@@ -66,11 +108,12 @@ export function ForecastScreen() {
         </ul>
       </section>
 
-      {f.items.length > 0 && (
+      {onCard.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="text-2xl font-bold">Lo que falta este mes</h2>
+          <h2 className="text-2xl font-bold">Se cargan a tu tarjeta</h2>
+          <p className="text-lg text-stone-700">No mueven tu efectivo hasta que pagas la tarjeta.</p>
           <ul className="flex flex-col gap-2 text-lg">
-            {f.items.map((i, n) => (
+            {onCard.map((i, n) => (
               <li key={`${i.date}-${i.name}-${n}`} className="flex justify-between gap-3 rounded-xl bg-white p-3 ring-1 ring-stone-200">
                 <span>{itemLine(i).label}</span>
                 <span className={`whitespace-nowrap font-semibold ${i.kind === 'income' ? 'text-emerald-800' : ''}`}>{itemLine(i).amount}</span>
