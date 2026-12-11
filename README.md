@@ -3,7 +3,7 @@
 Finanzas personales **local-first**, **mobile-first** y pensada para **México**.
 Tus datos viven solo en tu teléfono: sin cuentas, sin servidores y sin conexión a Internet.
 
-> Estado: MVP en desarrollo (v0.0.1). Ya están gastos e ingresos, cuentas, transferencias, tarjetas con meses sin intereses, pagos e ingresos fijos, recibos, límites de gasto, metas (incluida la casa), estadísticas, respaldo e impuestos de asalariados. Lo que sigue, en orden, está en el [roadmap](docs/ARQUITECTURA.md#roadmap): primero el primer uso guiado; la versión instalable en Android va al final, con el MVP completo.
+> Estado: MVP en desarrollo (v0.0.1). Ya están gastos e ingresos, cuentas, transferencias, tarjetas con meses sin intereses, pagos e ingresos fijos, primer uso guiado, recibos, límites de gasto, metas (incluida la casa), estadísticas, respaldo e impuestos de asalariados. Lo que sigue, en orden, está en el [roadmap](docs/ARQUITECTURA.md#roadmap): primero exportar e importar CSV; la versión instalable en Android va al final, con el MVP completo.
 
 ## Principios
 
@@ -17,6 +17,7 @@ Tus datos viven solo en tu teléfono: sin cuentas, sin servidores y sin conexió
 
 | Pantalla | Qué hace |
 | --- | --- |
+| **Bienvenida** | La primera vez: tres preguntas (tu dinero de hoy, tu sueldo y tu primera meta) para que la app no abra vacía. Cada paso se puede saltar y todo se cambia después. Si ya hay datos, por ejemplo al recuperar un respaldo, no sale. |
 | **Inicio** | Lo gastado en el mes y accesos grandes a todo. Avisa de recibos por vencer, límites rebasados, saldo a favor de impuestos y si toca hacer respaldo. |
 | **Gasté** / **Me llegó dinero** | Registrar un gasto o un ingreso en una sola pantalla: cuánto, en qué y de qué cuenta. Siempre con Deshacer. Si el gasto acerca o rebasa un límite, lo dice al guardar. |
 | **Mis cuentas** | Efectivo, cuenta de banco y tarjeta de crédito con su saldo de hoy. En tarjetas se muestra lo que debes. **Pasar dinero** de una cuenta a otra (cajero, pagar la tarjeta) sin que cuente como gasto. |

@@ -62,6 +62,9 @@ Reglas de dominio que conviene saber:
   transacción por regla todos los movimientos con fecha hasta hoy (máximo 60) y avanza `next_date`. Deshacer borra
   los movimientos pero no regresa la fecha, así que no se vuelven a crear. Pausar y reanudar sigue desde hoy, sin
   anotar lo de la pausa. Quitar la regla deja los movimientos que ya creó. La quincena es el 15 y el último día.
+- **Bienvenida:** el ajuste `onboarding` guarda el paso (`1`, `2`, `3` o `done`) para retomar si se cierra la app.
+  Solo sale si no hay movimientos, metas, recibos, fijos ni cuentas además de Efectivo; si ya hay datos se marca
+  `done`. El sueldo queda como ingreso fijo y la meta de casa usa 10 % de enganche y 6 % de escrituración.
 - **Recibos:** pagar crea el movimiento y el pago en una sola transacción; deshacer quita ambos.
 - **Metas:** lo apartado vive en `goal_contributions` (no mueve cuentas). La meta de casa suma el saldo de
   Infonavit. El ritmo es el promedio de los últimos 3 meses.
@@ -127,13 +130,13 @@ Reglas de dominio que conviene saber:
   - ✅ Transferencias entre cuentas
   - ✅ Tarjetas: corte, fecha límite, pago sin intereses, meses sin intereses y aviso
   - ✅ Pagos e ingresos fijos: nómina quincenal, renta, suscripciones
+  - ✅ Primer uso guiado: tu dinero de hoy, tu sueldo y tu primera meta
   - ✅ Impuestos de asalariados: anual, deducciones, PPR, devolución
   - Pendiente, en orden de prioridad:
-    1. Primer uso guiado: cuentas, sueldo y primera meta.
-    2. Exportar e importar CSV.
-    3. Etiquetas, comercios y sugerir la última categoría.
-    4. Mover textos a traducciones e inglés.
-    5. Versión instalable: APK de Android generado en CI y prueba en teléfono real
+    1. Exportar e importar CSV.
+    2. Etiquetas, comercios y sugerir la última categoría.
+    3. Mover textos a traducciones e inglés.
+    4. Versión instalable: APK de Android generado en CI y prueba en teléfono real
        (avisos, base cifrada, respaldo con Compartir), con el MVP completo.
 - **Fase 2, inversiones**: dividir un gasto en varias categorías, CETES, fondos, Afore, rendimiento, patrimonio neto, RESICO, CFDI y hoja de la anual.
 - **Fase 3, ecosistema**: sincronización entre equipos sin servidor, multimoneda, proyecciones.
