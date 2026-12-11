@@ -42,6 +42,47 @@ export async function addExpense(db: Db, e: NewExpense, now = new Date()): Promi
   return id;
 }
 
+/**
+ * Un gasto dividido: lo que se pagó junto (un ticket) repartido en varias categorías.
+ * `parts` lleva el importe positivo de cada categoría; el total es la suma.
+ */
+export interface NewSplitExpense {
+  accountId: string;
+  date: string;
+  payee?: string | null;
+  tag?: string | null;
+  parts: { categoryId: string; amount: Cents }[];
+}
+
+/**
+ * Registra un gasto dividido: un movimiento por categoría con el mismo `split_id`, todo o nada.
+ * Si dos partes tienen la misma categoría se juntan. Devuelve el `split_id` para deshacer con `deleteSplit`.
+ */
+export async function addSplitExpense(db: Db, e: NewSplitExpense, now = new Date()): Promise<string> {
+  const merged = new Map<string, Cents>();
+  for (const p of e.parts) {
+    if (!Number.isSafeInteger(p.amount) || p.amount <= 0) throw new Error('Cada parte debe ser mayor a cero');
+    merged.set(p.categoryId, (merged.get(p.categoryId) ?? 0) + p.amount);
+  }
+  if (merged.size < 2) throw new Error('Para dividir hacen falta al menos dos categorías');
+  const splitId = newId();
+  await db.transaction(async () => {
+    for (const [categoryId, amount] of merged) {
+      await db.run(
+        `INSERT INTO transactions (id, account_id, date, amount, category_id, payee, tag, split_id, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [newId(), e.accountId, e.date, -amount, categoryId, cleanLabel(e.payee), cleanLabel(e.tag), splitId, now.toISOString()],
+      );
+    }
+  });
+  return splitId;
+}
+
+/** Deshace un gasto dividido completo. */
+export async function deleteSplit(db: Db, splitId: string): Promise<void> {
+  await db.run('DELETE FROM transactions WHERE split_id = ?', [splitId]);
+}
+
 /** Borra un movimiento y, si era compra a meses, su registro de MSI. */
 export async function deleteTransaction(db: Db, id: string): Promise<void> {
   await db.transaction(async () => {
@@ -151,6 +192,8 @@ export interface Movement {
   fromBill: boolean;
   /** En una transferencia, la otra cuenta (a dónde fue o de dónde vino el dinero). */
   transferAccount: string | null;
+  /** Si es parte de un gasto dividido, en cuántas partes se dividió (si no, null). */
+  splitParts: number | null;
 }
 
 /** Movimientos del mes, del más reciente al más viejo. */
@@ -159,14 +202,15 @@ export function listMovements(db: Db, month: string): Promise<Movement[]> {
     `SELECT t.id, t.date, t.amount, c.name AS categoryName, c.icon, a.name AS accountName, t.note, t.payee, t.tag,
             EXISTS (SELECT 1 FROM bill_payments p WHERE p.transaction_id = t.id) AS fromBill,
             (SELECT oa.name FROM transactions o JOIN accounts oa ON oa.id = o.account_id
-              WHERE o.transfer_id = t.transfer_id AND o.id <> t.id) AS transferAccount
+              WHERE o.transfer_id = t.transfer_id AND o.id <> t.id) AS transferAccount,
+            (SELECT COUNT(*) FROM transactions s WHERE s.split_id = t.split_id) AS splitParts
        FROM transactions t
        JOIN accounts a ON a.id = t.account_id
        LEFT JOIN categories c ON c.id = t.category_id
       WHERE substr(t.date, 1, 7) = ?
       ORDER BY t.date DESC, t.created_at DESC`,
     [month],
-  ).then((rows) => rows.map((r) => ({ ...r, fromBill: Boolean(r.fromBill) })));
+  ).then((rows) => rows.map((r) => ({ ...r, fromBill: Boolean(r.fromBill), splitParts: r.splitParts || null })));
 }
 
 /** Un movimiento completo tal como está en la tabla, para poder volver a insertarlo al deshacer. */
@@ -181,6 +225,7 @@ interface TransactionRow {
   note: string | null;
   tag?: string | null;
   transfer_id: string | null;
+  split_id?: string | null;
   created_at: string;
   /** Si era una compra a meses, para restaurarla igual. */
   msi_months?: number | null;
@@ -188,13 +233,17 @@ interface TransactionRow {
 
 /**
  * Borra un movimiento y lo devuelve, para poder deshacer con `restoreTransaction`.
- * Si es una transferencia, borra también la otra mitad.
+ * Si es una transferencia, borra también la otra mitad; si es parte de un gasto dividido, todas sus partes.
  */
 export async function removeTransaction(db: Db, id: string): Promise<TransactionRow[]> {
   const select = `SELECT t.*, (SELECT months FROM msi_purchases WHERE transaction_id = t.id) AS msi_months FROM transactions t`;
   const [row] = await db.query<TransactionRow>(`${select} WHERE t.id = ?`, [id]);
   if (!row) return [];
-  const rows = row.transfer_id ? await db.query<TransactionRow>(`${select} WHERE t.transfer_id = ?`, [row.transfer_id]) : [row];
+  const rows = row.transfer_id
+    ? await db.query<TransactionRow>(`${select} WHERE t.transfer_id = ?`, [row.transfer_id])
+    : row.split_id
+      ? await db.query<TransactionRow>(`${select} WHERE t.split_id = ?`, [row.split_id])
+      : [row];
   await db.transaction(async () => {
     for (const r of rows) await deleteTransaction(db, r.id);
   });
@@ -206,9 +255,9 @@ export async function restoreTransaction(db: Db, rows: TransactionRow[]): Promis
   await db.transaction(async () => {
     for (const row of rows) {
       await db.run(
-        `INSERT INTO transactions (id, account_id, date, amount, currency, category_id, payee, note, tag, transfer_id, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [row.id, row.account_id, row.date, row.amount, row.currency, row.category_id, row.payee, row.note, row.tag ?? null, row.transfer_id, row.created_at],
+        `INSERT INTO transactions (id, account_id, date, amount, currency, category_id, payee, note, tag, transfer_id, split_id, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [row.id, row.account_id, row.date, row.amount, row.currency, row.category_id, row.payee, row.note, row.tag ?? null, row.transfer_id, row.split_id ?? null, row.created_at],
       );
       if (row.msi_months) {
         await db.run('INSERT INTO msi_purchases (id, transaction_id, months, created_at) VALUES (?, ?, ?, ?)', [

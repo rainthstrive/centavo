@@ -3,7 +3,8 @@ import { t, type MessageKey } from '../../i18n';
 import { formatMoney, parseAmount } from '../../money/money';
 import { listAccounts, type Account } from '../../repos/accounts';
 import { listCategories, type Category } from '../../repos/categories';
-import { addExpense, addIncome, deleteTransaction } from '../../repos/transactions';
+import { addExpense, addIncome, addSplitExpense, deleteSplit, deleteTransaction } from '../../repos/transactions';
+import { checkSplit, type SplitRow } from '../split';
 import { budgetFor } from '../../repos/budgets';
 import { MSI_OPTIONS, setMsi } from '../../repos/cards';
 import { Choice } from '../Choice';
@@ -59,7 +60,11 @@ function MovementScreen({ kind }: { kind: Kind }) {
   const [accountId, setAccountId] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ amount?: boolean; category?: boolean }>({});
   const [msiMonths, setMsiMonths] = useState<number | null>(null);
-  const [lastSaved, setLastSaved] = useState<string | null>(null);
+  /** Lo último que se guardó, para Deshacer: un movimiento o un gasto dividido completo. */
+  const [lastSaved, setLastSaved] = useState<{ split: boolean; id: string } | null>(null);
+  /** Partes de otras categorías cuando se divide el gasto (vacío = no se divide). */
+  const [splitRows, setSplitRows] = useState<SplitRow[]>([]);
+  const [splitTried, setSplitTried] = useState(false);
   const [message, setMessage] = useState('');
   const [payee, setPayee] = useState('');
   const [payees, setPayees] = useState<string[]>([]);
@@ -114,13 +119,34 @@ function MovementScreen({ kind }: { kind: Kind }) {
     setErrors({ amount: !amount, category: !categoryId });
     if (!amount || !categoryId || !accountId) return;
     const date = today();
-    const movement = { accountId, categoryId, amount, date, payee, tag };
-    const id = kind === 'expense' ? await addExpense(db, movement) : await addIncome(db, movement);
-    const months = kind === 'expense' && isCredit ? msiMonths : null;
-    if (months) await setMsi(db, id, months);
-    const alert = kind === 'expense' ? budgetAlert(await budgetFor(db, categoryId, date.slice(0, 7))) : null;
-    setLastSaved(id);
-    setMessage(`${t(k.saved)}: ${formatMoney(amount)}${months ? ` a ${months} meses sin intereses` : ''}.${alert ? ` ${alert}` : ''}`);
+    const month = date.slice(0, 7);
+    if (splitRows.length > 0) {
+      // Gasto dividido: a la categoría elegida arriba le queda lo que no se repartió en las partes.
+      setSplitTried(true);
+      const split = checkSplit(amount, categoryId, splitRows);
+      if (!split.parts) return;
+      const splitId = await addSplitExpense(db, { accountId, date, payee, tag, parts: split.parts });
+      const name = (id: string) => categories.find((c) => c.id === id)?.name ?? '';
+      const alerts = [];
+      for (const p of split.parts) {
+        const a = budgetAlert(await budgetFor(db, p.categoryId, month));
+        if (a) alerts.push(a);
+      }
+      setLastSaved({ split: true, id: splitId });
+      setMessage(
+        `${t(k.saved)}: ${formatMoney(amount)}, dividido en ${split.parts.map((p) => `${name(p.categoryId)} ${formatMoney(p.amount)}`).join(', ')}.${alerts.length ? ` ${alerts.join(' ')}` : ''}`,
+      );
+    } else {
+      const movement = { accountId, categoryId, amount, date, payee, tag };
+      const id = kind === 'expense' ? await addExpense(db, movement) : await addIncome(db, movement);
+      const months = kind === 'expense' && isCredit ? msiMonths : null;
+      if (months) await setMsi(db, id, months);
+      const alert = kind === 'expense' ? budgetAlert(await budgetFor(db, categoryId, month)) : null;
+      setLastSaved({ split: false, id });
+      setMessage(`${t(k.saved)}: ${formatMoney(amount)}${months ? ` a ${months} meses sin intereses` : ''}.${alert ? ` ${alert}` : ''}`);
+    }
+    setSplitRows([]);
+    setSplitTried(false);
     setAmountText('');
     setCategoryId(null);
     setSuggested(null);
@@ -137,10 +163,16 @@ function MovementScreen({ kind }: { kind: Kind }) {
   /** Borra lo último que se guardó. */
   async function undo() {
     if (!lastSaved) return;
-    await deleteTransaction(db, lastSaved);
+    if (lastSaved.split) await deleteSplit(db, lastSaved.id);
+    else await deleteTransaction(db, lastSaved.id);
     setLastSaved(null);
     setMessage(t('expense.undone'));
   }
+
+  // Revisión en vivo de las partes, para decir cuánto le queda a la categoría principal.
+  const total = parseAmount(amountText);
+  const split = checkSplit(total, categoryId, splitRows);
+  const mainName = categories.find((c) => c.id === categoryId)?.name;
 
   return (
     <form onSubmit={save} noValidate className="flex flex-col gap-6">
@@ -225,6 +257,74 @@ function MovementScreen({ kind }: { kind: Kind }) {
         </div>
       </fieldset>
 
+      {kind === 'expense' &&
+        (splitRows.length === 0 ? (
+          <button
+            type="button"
+            onClick={() => setSplitRows([{ categoryId: '', amountText: '' }])}
+            className="min-h-16 rounded-2xl border-2 border-dashed border-stone-400 bg-white px-5 text-xl font-semibold"
+          >
+            ✂️ Parte fue de otra cosa (dividir el gasto)
+          </button>
+        ) : (
+          <fieldset className="flex flex-col gap-4 rounded-2xl bg-white p-4 ring-1 ring-stone-300">
+            <legend className="px-1 text-xl font-semibold">¿Qué parte fue de otra cosa?</legend>
+            <p className="text-lg text-stone-700">
+              Por ejemplo, en el ticket del súper también compraste medicina. Lo demás queda en la categoría que elegiste arriba.
+            </p>
+            {splitRows.map((r, i) => {
+              const rowError = splitTried ? split.rowErrors[i] : undefined;
+              return (
+                <div key={i} className="flex flex-col gap-2 border-t-2 border-stone-200 pt-3">
+                  <label className="flex flex-col gap-2 text-xl font-semibold">
+                    ¿En qué fue?
+                    <select
+                      value={r.categoryId}
+                      onChange={(e) => setSplitRows((rows) => rows.map((x, j) => (j === i ? { ...x, categoryId: e.target.value } : x)))}
+                      className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-xl font-normal"
+                    >
+                      <option value="">Elige…</option>
+                      {categories.map((c) => (
+                        <option key={c.id} value={c.id}>{c.icon} {c.name}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <MoneyInput
+                    label="¿Cuánto fue de esto?"
+                    size="normal"
+                    value={r.amountText}
+                    onChange={(v) => setSplitRows((rows) => rows.map((x, j) => (j === i ? { ...x, amountText: v } : x)))}
+                    error={rowError ?? false}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setSplitRows((rows) => rows.filter((_, j) => j !== i))}
+                    className="min-h-12 self-start rounded-xl border-2 border-stone-300 px-4 text-lg"
+                  >
+                    Quitar esta parte
+                  </button>
+                </div>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => setSplitRows((rows) => [...rows, { categoryId: '', amountText: '' }])}
+              className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-5 text-xl font-semibold"
+            >
+              ➕ Agregar otra parte
+            </button>
+            {split.error ? (
+              <p role="alert" className="text-lg font-semibold text-red-800">{split.error}</p>
+            ) : (
+              total !== null && (
+                <p className="text-lg">
+                  A {mainName ? `«${mainName}»` : 'la categoría de arriba'} le quedan <strong>{formatMoney(split.rest)}</strong>.
+                </p>
+              )
+            )}
+          </fieldset>
+        ))}
+
       {accounts.length > 1 && (
         <label className="flex flex-col gap-2 text-xl font-semibold">
           {t(k.account)}
@@ -240,7 +340,7 @@ function MovementScreen({ kind }: { kind: Kind }) {
         </label>
       )}
 
-      {kind === 'expense' && isCredit && (
+      {kind === 'expense' && isCredit && splitRows.length === 0 && (
         <fieldset className="flex flex-col gap-3">
           <legend className="mb-2 text-xl font-semibold">¿Fue a meses sin intereses?</legend>
           <div className="grid grid-cols-3 gap-3">

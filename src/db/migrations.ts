@@ -206,6 +206,12 @@ export const migrations: string[] = [
     created_at      TEXT NOT NULL
   );
   `,
+  // 10: gastos divididos. Un ticket con varias categorías son varios movimientos normales (uno por categoría)
+  // con el mismo `split_id`; así el resumen, los límites y la predicción funcionan sin cambios.
+  `
+  ALTER TABLE transactions ADD COLUMN split_id TEXT;
+  CREATE INDEX idx_transactions_split ON transactions(split_id) WHERE split_id IS NOT NULL;
+  `,
 ];
 
 /** Aplica las migraciones pendientes usando PRAGMA user_version como contador. */
