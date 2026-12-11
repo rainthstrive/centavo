@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { t } from '../../i18n';
 import { formatMoney } from '../../money/money';
 import { listBills } from '../../repos/bills';
+import { backupDue } from '../../backup/backup';
 import { budgetOverview } from '../../repos/budgets';
 import { listGoals } from '../../repos/goals';
 import { spendByCategory } from '../../repos/transactions';
@@ -15,6 +16,7 @@ export function HomeScreen() {
   const [billsDetail, setBillsDetail] = useState<string | undefined>();
   const [budgetDetail, setBudgetDetail] = useState<string | undefined>();
   const [goalDetail, setGoalDetail] = useState<string | undefined>();
+  const [backupDetail, setBackupDetail] = useState<string | undefined>();
 
   useEffect(() => {
     spendByCategory(db, currentMonth()).then((rows) => setSpent(rows.reduce((sum, r) => sum + r.spent, 0)));
@@ -33,6 +35,9 @@ export function HomeScreen() {
       if (over) parts.push(`${over} ${over === 1 ? 'límite rebasado' : 'límites rebasados'}`);
       if (near) parts.push(`${near} cerca del límite`);
       setBudgetDetail(parts.length ? parts.join(', ') : undefined);
+    });
+    backupDue(db).then(({ due, days }) => {
+      if (due) setBackupDetail(days === null ? 'Todavía no haces un respaldo' : `Tu último respaldo fue hace ${days} días`);
     });
     listGoals(db, today()).then((goals) => {
       const first = goals[0];
@@ -54,6 +59,7 @@ export function HomeScreen() {
         <BigLink to="/metas" icon="🎯" label={t('home.goals')} detail={goalDetail} detailTone="info" />
         <BigLink to="/resumen" icon="📊" label={t('home.summary')} detail={budgetDetail} />
         <BigLink to="/cuentas" icon="🏦" label={t('home.accounts')} />
+        <BigLink to="/respaldo" icon="🛟" label={t('home.backup')} detail={backupDetail} />
       </div>
     </div>
   );
