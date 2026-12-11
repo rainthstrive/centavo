@@ -162,6 +162,16 @@ export const migrations: string[] = [
 
   CREATE INDEX idx_tax_deductions_year ON tax_deductions(year, date);
   `,
+  // 6: compras a meses sin intereses. La compra completa es un gasto normal en la tarjeta;
+  // esta tabla solo dice en cuántos meses se cobra, para calcular el pago sin intereses.
+  `
+  CREATE TABLE msi_purchases (
+    id             TEXT PRIMARY KEY,
+    transaction_id TEXT NOT NULL UNIQUE REFERENCES transactions(id),
+    months         INTEGER NOT NULL CHECK (months BETWEEN 2 AND 48),
+    created_at     TEXT NOT NULL
+  );
+  `,
 ];
 
 /** Aplica las migraciones pendientes usando PRAGMA user_version como contador. */

@@ -10,6 +10,7 @@ import { useDb } from '../DbContext';
 import { MoneyInput } from '../MoneyInput';
 import { UndoToast } from '../UndoToast';
 import { today } from '../useMonth';
+import { syncBillReminders } from '../../bills/sync';
 
 /**
  * Pasar dinero de una cuenta a otra: sacar del cajero, pagar la tarjeta desde el banco,
@@ -45,6 +46,7 @@ export function TransferScreen() {
     setLastId(id);
     setMessage(`Listo: pasaste ${formatMoney(amount)} de ${name(from)} a ${name(to)}.`);
     setAmountText('');
+    void syncBillReminders(db, today());
     await load();
   }
 

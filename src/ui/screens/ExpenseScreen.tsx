@@ -5,11 +5,14 @@ import { listAccounts, type Account } from '../../repos/accounts';
 import { listCategories, type Category } from '../../repos/categories';
 import { addExpense, addIncome, deleteTransaction } from '../../repos/transactions';
 import { budgetFor } from '../../repos/budgets';
+import { MSI_OPTIONS, setMsi } from '../../repos/cards';
+import { Choice } from '../Choice';
 import { budgetAlert } from '../budgetText';
 import { useDb } from '../DbContext';
 import { MoneyInput } from '../MoneyInput';
 import { UndoToast } from '../UndoToast';
 import { today } from '../useMonth';
+import { syncBillReminders } from '../../bills/sync';
 
 type Kind = 'expense' | 'income';
 
@@ -50,6 +53,7 @@ function MovementScreen({ kind }: { kind: Kind }) {
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [accountId, setAccountId] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ amount?: boolean; category?: boolean }>({});
+  const [msiMonths, setMsiMonths] = useState<number | null>(null);
   const [lastSaved, setLastSaved] = useState<string | null>(null);
   const [message, setMessage] = useState('');
 
@@ -61,6 +65,8 @@ function MovementScreen({ kind }: { kind: Kind }) {
     });
   }, [db, kind]);
 
+  const isCredit = accounts.find((a) => a.id === accountId)?.type === 'credit';
+
   async function save(e: FormEvent) {
     e.preventDefault();
     const amount = parseAmount(amountText);
@@ -69,11 +75,15 @@ function MovementScreen({ kind }: { kind: Kind }) {
     const date = today();
     const movement = { accountId, categoryId, amount, date };
     const id = kind === 'expense' ? await addExpense(db, movement) : await addIncome(db, movement);
+    const months = kind === 'expense' && isCredit ? msiMonths : null;
+    if (months) await setMsi(db, id, months);
     const alert = kind === 'expense' ? budgetAlert(await budgetFor(db, categoryId, date.slice(0, 7))) : null;
     setLastSaved(id);
-    setMessage(`${t(k.saved)}: ${formatMoney(amount)}.${alert ? ` ${alert}` : ''}`);
+    setMessage(`${t(k.saved)}: ${formatMoney(amount)}${months ? ` a ${months} meses sin intereses` : ''}.${alert ? ` ${alert}` : ''}`);
     setAmountText('');
     setCategoryId(null);
+    setMsiMonths(null);
+    if (isCredit) void syncBillReminders(db, date);
   }
 
   async function undo() {
@@ -139,6 +149,18 @@ function MovementScreen({ kind }: { kind: Kind }) {
             ))}
           </select>
         </label>
+      )}
+
+      {kind === 'expense' && isCredit && (
+        <fieldset className="flex flex-col gap-3">
+          <legend className="mb-2 text-xl font-semibold">¿Fue a meses sin intereses?</legend>
+          <div className="grid grid-cols-3 gap-3">
+            <Choice selected={msiMonths === null} onClick={() => setMsiMonths(null)}>No</Choice>
+            {MSI_OPTIONS.map((m) => (
+              <Choice key={m} selected={msiMonths === m} onClick={() => setMsiMonths(m)}>{m} meses</Choice>
+            ))}
+          </div>
+        </fieldset>
       )}
 
       <button type="submit" className="min-h-16 rounded-2xl bg-emerald-800 px-5 text-2xl font-bold text-white">

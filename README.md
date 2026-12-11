@@ -3,7 +3,7 @@
 Finanzas personales **local-first**, **mobile-first** y pensada para **México**.
 Tus datos viven solo en tu teléfono: sin cuentas, sin servidores y sin conexión a Internet.
 
-> Estado: MVP en desarrollo (v0.0.1). Ya están gastos e ingresos, cuentas y transferencias, recibos, límites de gasto, metas (incluida la casa), estadísticas, respaldo e impuestos de asalariados. Lo que sigue, en orden, está en el [roadmap](docs/ARQUITECTURA.md#roadmap): primero tarjetas con meses sin intereses; la versión instalable en Android va al final, con el MVP completo.
+> Estado: MVP en desarrollo (v0.0.1). Ya están gastos e ingresos, cuentas, transferencias, tarjetas con meses sin intereses, recibos, límites de gasto, metas (incluida la casa), estadísticas, respaldo e impuestos de asalariados. Lo que sigue, en orden, está en el [roadmap](docs/ARQUITECTURA.md#roadmap): primero movimientos recurrentes; la versión instalable en Android va al final, con el MVP completo.
 
 ## Principios
 
@@ -20,6 +20,7 @@ Tus datos viven solo en tu teléfono: sin cuentas, sin servidores y sin conexió
 | **Inicio** | Lo gastado en el mes y accesos grandes a todo. Avisa de recibos por vencer, límites rebasados, saldo a favor de impuestos y si toca hacer respaldo. |
 | **Gasté** / **Me llegó dinero** | Registrar un gasto o un ingreso en una sola pantalla: cuánto, en qué y de qué cuenta. Siempre con Deshacer. Si el gasto acerca o rebasa un límite, lo dice al guardar. |
 | **Mis cuentas** | Efectivo, cuenta de banco y tarjeta de crédito con su saldo de hoy. En tarjetas se muestra lo que debes. **Pasar dinero** de una cuenta a otra (cajero, pagar la tarjeta) sin que cuente como gasto. |
+| **Mi tarjeta** | Con tu día de corte y de pago: cuánto pagar para no generar intereses y para cuándo, crédito disponible, compras a meses sin intereses con su avance y aviso 3 días antes de la fecha límite. Al registrar un gasto con tarjeta puedes decir que fue a 3, 6, 9, 12, 18 o 24 meses. |
 | **Mis recibos** | Luz (CFE), agua, gas, internet y teléfono, mensuales o bimestrales. Aviso en el teléfono días antes y el día que vencen; "Ya lo pagué" registra el gasto. |
 | **Resumen** | Por mes: te llegó, gastaste, te quedó y porcentaje ahorrado; gasto por categoría con su límite; últimos 12 meses; lista de movimientos con borrar y deshacer. |
 | **Límites de gasto** | Un límite mensual por categoría que se repite cada mes. Aviso al 80 % y al pasarse. |
@@ -54,6 +55,7 @@ src/
   repos/     consultas SQL por tema: cuentas, categorías, movimientos, recibos,
              límites, metas, impuestos y ajustes
   bills/     fechas de vencimiento y avisos locales del teléfono
+  cards/     tarjetas: corte, fecha límite, pago sin intereses, meses sin intereses
   goals/     cálculos de metas: ritmo de ahorro, fecha estimada, crédito hipotecario
   tax/       tablas del SAT por año, cálculo de la declaración anual y avisos fiscales
   backup/    exportar, validar y recuperar respaldos; cifrado con contraseña

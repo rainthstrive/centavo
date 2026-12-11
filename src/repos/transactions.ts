@@ -25,7 +25,10 @@ export async function addExpense(db: Db, e: NewExpense, now = new Date()): Promi
 }
 
 export async function deleteTransaction(db: Db, id: string): Promise<void> {
-  await db.run('DELETE FROM transactions WHERE id = ?', [id]);
+  await db.transaction(async () => {
+    await db.run('DELETE FROM msi_purchases WHERE transaction_id = ?', [id]);
+    await db.run('DELETE FROM transactions WHERE id = ?', [id]);
+  });
 }
 
 export interface CategorySpend {
@@ -150,6 +153,8 @@ interface TransactionRow {
   note: string | null;
   transfer_id: string | null;
   created_at: string;
+  /** Si era una compra a meses, para restaurarla igual. */
+  msi_months?: number | null;
 }
 
 /**
@@ -157,11 +162,10 @@ interface TransactionRow {
  * Si es una transferencia, borra también la otra mitad.
  */
 export async function removeTransaction(db: Db, id: string): Promise<TransactionRow[]> {
-  const [row] = await db.query<TransactionRow>('SELECT * FROM transactions WHERE id = ?', [id]);
+  const select = `SELECT t.*, (SELECT months FROM msi_purchases WHERE transaction_id = t.id) AS msi_months FROM transactions t`;
+  const [row] = await db.query<TransactionRow>(`${select} WHERE t.id = ?`, [id]);
   if (!row) return [];
-  const rows = row.transfer_id
-    ? await db.query<TransactionRow>('SELECT * FROM transactions WHERE transfer_id = ?', [row.transfer_id])
-    : [row];
+  const rows = row.transfer_id ? await db.query<TransactionRow>(`${select} WHERE t.transfer_id = ?`, [row.transfer_id]) : [row];
   await db.transaction(async () => {
     for (const r of rows) await deleteTransaction(db, r.id);
   });
@@ -176,6 +180,11 @@ export async function restoreTransaction(db: Db, rows: TransactionRow[]): Promis
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [row.id, row.account_id, row.date, row.amount, row.currency, row.category_id, row.payee, row.note, row.transfer_id, row.created_at],
       );
+      if (row.msi_months) {
+        await db.run('INSERT INTO msi_purchases (id, transaction_id, months, created_at) VALUES (?, ?, ?, ?)', [
+          newId(), row.id, row.msi_months, row.created_at,
+        ]);
+      }
     }
   });
 }

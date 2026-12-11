@@ -44,6 +44,7 @@ nunca se edita una migración publicada.
 | 3 | `budgets` (un límite vale desde `start_month` hasta que se cambia) |
 | 4 | `goals`, `goal_contributions` |
 | 5 | `tax_years` (constancia, declaración y devolución por ejercicio), `tax_deductions` |
+| 6 | `msi_purchases` (en cuántos meses se cobra un gasto con tarjeta) |
 
 Reglas de dominio que conviene saber:
 
@@ -51,6 +52,11 @@ Reglas de dominio que conviene saber:
   `opening_balance` más sus movimientos. En tarjetas, un saldo negativo es lo que se debe.
 - **Transferencias:** dos movimientos sin categoría con el mismo `transfer_id` (uno negativo y otro positivo).
   Como no tienen categoría, no cuentan en gastos, ingresos ni límites. Borrar una mitad borra las dos.
+- **Tarjetas:** `statement_day`, `payment_due_day` y `credit_limit` en `accounts`. Una compra a meses es un gasto
+  normal por el total (la deuda sube completa) más una fila en `msi_purchases`. El pago para no generar intereses
+  es la deuda al último corte menos lo que falta cobrar de compras a meses, menos los abonos después del corte
+  (`src/cards/calc.ts`). La primera mensualidad se cobra en el primer corte después de la compra. Los avisos de
+  fecha límite se programan junto con los demás en `bills/sync.ts`.
 - **Recibos:** pagar crea el movimiento y el pago en una sola transacción; deshacer quita ambos.
 - **Metas:** lo apartado vive en `goal_contributions` (no mueve cuentas). La meta de casa suma el saldo de
   Infonavit. El ritmo es el promedio de los últimos 3 meses.
@@ -114,15 +120,15 @@ Reglas de dominio que conviene saber:
   - ✅ Estadísticas: mes a mes, tasa de ahorro, 12 meses, movimientos
   - ✅ Respaldo y recuperación con contraseña
   - ✅ Transferencias entre cuentas
+  - ✅ Tarjetas: corte, fecha límite, pago sin intereses, meses sin intereses y aviso
   - ✅ Impuestos de asalariados: anual, deducciones, PPR, devolución
   - Pendiente, en orden de prioridad:
-    1. Tarjetas de crédito: fecha de corte, fecha límite, pago para no generar intereses y meses sin intereses.
-    2. Movimientos recurrentes: nómina quincenal, renta, suscripciones.
-    3. Primer uso guiado: cuentas, sueldo y primera meta.
-    4. Exportar e importar CSV.
-    5. Etiquetas, comercios y sugerir la última categoría.
-    6. Mover textos a traducciones e inglés.
-    7. Versión instalable: APK de Android generado en CI y prueba en teléfono real
+    1. Movimientos recurrentes: nómina quincenal, renta, suscripciones.
+    2. Primer uso guiado: cuentas, sueldo y primera meta.
+    3. Exportar e importar CSV.
+    4. Etiquetas, comercios y sugerir la última categoría.
+    5. Mover textos a traducciones e inglés.
+    6. Versión instalable: APK de Android generado en CI y prueba en teléfono real
        (avisos, base cifrada, respaldo con Compartir), con el MVP completo.
 - **Fase 2, inversiones**: dividir un gasto en varias categorías, CETES, fondos, Afore, rendimiento, patrimonio neto, RESICO, CFDI y hoja de la anual.
 - **Fase 3, ecosistema**: sincronización entre equipos sin servidor, multimoneda, proyecciones.

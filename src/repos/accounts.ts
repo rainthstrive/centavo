@@ -12,9 +12,14 @@ export interface Account {
   openingBalance: Cents;
   balance: Cents;
   archived: boolean;
+  /** Solo tarjetas de crédito. */
+  statementDay: number | null;
+  paymentDay: number | null;
+  creditLimit: Cents | null;
 }
 
 const select = `SELECT a.id, a.name, a.type, a.currency, a.opening_balance AS openingBalance, a.archived,
+                       a.statement_day AS statementDay, a.payment_due_day AS paymentDay, a.credit_limit AS creditLimit,
                        a.opening_balance + COALESCE(SUM(t.amount), 0) AS balance
                   FROM accounts a
                   LEFT JOIN transactions t ON t.account_id = a.id`;
@@ -37,26 +42,41 @@ export interface AccountInput {
   type: AccountType;
   /** Saldo con el que empieza. En tarjetas de crédito, lo que se debe va en negativo. */
   openingBalance: Cents;
+  statementDay?: number | null;
+  paymentDay?: number | null;
+  creditLimit?: Cents | null;
 }
 
 function check(a: AccountInput) {
   if (!a.name.trim()) throw new Error('La cuenta necesita un nombre');
   if (!Number.isSafeInteger(a.openingBalance)) throw new Error('Saldo inválido');
+  for (const d of [a.statementDay, a.paymentDay]) {
+    if (d != null && (!Number.isInteger(d) || d < 1 || d > 31)) throw new Error('Día inválido');
+  }
+  if (a.creditLimit != null && (!Number.isSafeInteger(a.creditLimit) || a.creditLimit < 0)) throw new Error('Límite inválido');
 }
+
+/** Los datos de tarjeta solo se guardan en tarjetas de crédito. */
+const cardFields = (a: AccountInput) =>
+  a.type === 'credit' ? [a.statementDay ?? null, a.paymentDay ?? null, a.creditLimit ?? null] : [null, null, null];
 
 export async function addAccount(db: Db, a: AccountInput, now = new Date()): Promise<string> {
   check(a);
   const id = newId();
   await db.run(
-    `INSERT INTO accounts (id, name, type, currency, opening_balance, created_at) VALUES (?, ?, ?, 'MXN', ?, ?)`,
-    [id, a.name.trim(), a.type, a.openingBalance, now.toISOString()],
+    `INSERT INTO accounts (id, name, type, currency, opening_balance, statement_day, payment_due_day, credit_limit, created_at)
+     VALUES (?, ?, ?, 'MXN', ?, ?, ?, ?, ?)`,
+    [id, a.name.trim(), a.type, a.openingBalance, ...cardFields(a), now.toISOString()],
   );
   return id;
 }
 
 export async function updateAccount(db: Db, id: string, a: AccountInput): Promise<void> {
   check(a);
-  await db.run('UPDATE accounts SET name = ?, type = ?, opening_balance = ? WHERE id = ?', [a.name.trim(), a.type, a.openingBalance, id]);
+  await db.run(
+    'UPDATE accounts SET name = ?, type = ?, opening_balance = ?, statement_day = ?, payment_due_day = ?, credit_limit = ? WHERE id = ?',
+    [a.name.trim(), a.type, a.openingBalance, ...cardFields(a), id],
+  );
 }
 
 /** Oculta la cuenta sin borrar sus movimientos. Siempre debe quedar al menos una cuenta activa. */
