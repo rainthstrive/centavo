@@ -1,0 +1,187 @@
+import { useEffect, useId, useState, type FormEvent } from 'react';
+import { useNavigate, useParams } from 'react-router';
+import { longDate } from '../../bills/reminders';
+import { syncBillReminders } from '../../bills/sync';
+import { t } from '../../i18n';
+import { formatMoney, parseAmount } from '../../money/money';
+import { listAccounts, type Account } from '../../repos/accounts';
+import {
+  archiveBill,
+  billIcon,
+  getBill,
+  listPayments,
+  payBill,
+  undoPayment,
+  type BillOverview,
+  type BillPayment,
+} from '../../repos/bills';
+import { describeDue } from '../billStatus';
+import { useDb } from '../DbContext';
+import { UndoToast } from '../UndoToast';
+import { today } from '../useMonth';
+
+export function BillDetailScreen() {
+  const db = useDb();
+  const { id = '' } = useParams();
+  const navigate = useNavigate();
+  const amountId = useId();
+  const [bill, setBill] = useState<BillOverview | null | undefined>(undefined);
+  const [payments, setPayments] = useState<BillPayment[]>([]);
+  const [accounts, setAccounts] = useState<Account[]>([]);
+  const [accountId, setAccountId] = useState<string | null>(null);
+  const [amountText, setAmountText] = useState('');
+  const [amountError, setAmountError] = useState(false);
+  const [lastPaymentId, setLastPaymentId] = useState<string | null>(null);
+  const [message, setMessage] = useState('');
+  const [confirmRemove, setConfirmRemove] = useState(false);
+
+  async function load(resetAmount: boolean) {
+    const b = await getBill(db, id, today());
+    setBill(b ?? null);
+    setPayments(await listPayments(db, id));
+    if (b && resetAmount) setAmountText(b.lastAmount ? (b.lastAmount / 100).toFixed(2) : '');
+    return b;
+  }
+
+  useEffect(() => {
+    load(true);
+    listAccounts(db).then((list) => {
+      setAccounts(list);
+      setAccountId((cur) => cur ?? list[0]?.id ?? null);
+    });
+  }, [db, id]);
+
+  async function pay(e: FormEvent) {
+    e.preventDefault();
+    const amount = parseAmount(amountText);
+    setAmountError(!amount);
+    if (!amount || !bill || !accountId) return;
+    const paymentId = await payBill(db, { billId: bill.id, amount, accountId: bill.accountId ?? accountId, paidDate: today() });
+    const next = await load(true);
+    setLastPaymentId(paymentId);
+    setMessage(`${t('bill.paid')}: ${formatMoney(amount)}. ${t('bill.next')}: ${next ? longDate(next.nextDue) : ''}`);
+    await syncBillReminders(db, today());
+  }
+
+  async function undo() {
+    if (!lastPaymentId) return;
+    await undoPayment(db, lastPaymentId);
+    setLastPaymentId(null);
+    setMessage(t('expense.undone'));
+    await load(false);
+    await syncBillReminders(db, today());
+  }
+
+  async function remove() {
+    await archiveBill(db, id);
+    await syncBillReminders(db, today());
+    navigate('/recibos', { state: { archived: id } });
+  }
+
+  if (bill === undefined) return null;
+  if (bill === null) return <p className="text-xl">Este recibo ya no está en tu lista.</p>;
+
+  const due = describeDue(bill.status, bill.days, bill.nextDue);
+  const max = Math.max(1, ...payments.map((p) => p.amount));
+
+  return (
+    <div className="flex flex-col gap-6">
+      <h1 className="flex items-center gap-3 text-3xl font-bold">
+        <span aria-hidden="true">{billIcon(bill.kind)}</span>
+        {bill.name}
+      </h1>
+      <p className={`flex items-center gap-2 rounded-xl px-4 py-3 text-xl font-semibold ring-2 ${due.className}`}>
+        <span aria-hidden="true">{due.icon}</span>
+        {due.text}
+      </p>
+      {bill.contractNumber && <p className="text-lg text-stone-700">Servicio o contrato: {bill.contractNumber}</p>}
+
+      <form onSubmit={pay} noValidate aria-labelledby={`${amountId}-title`} className="flex flex-col gap-4 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+        <h2 id={`${amountId}-title`} className="text-2xl font-bold">Pagar el recibo del {longDate(bill.nextDue)}</h2>
+        <label htmlFor={amountId} className="text-xl font-semibold">{t('bill.amount')}</label>
+        <div className="flex items-center gap-2 rounded-2xl border-2 border-stone-400 bg-white px-4 focus-within:border-emerald-800">
+          <span aria-hidden="true" className="text-3xl text-stone-600">$</span>
+          <input
+            id={amountId}
+            inputMode="decimal"
+            autoComplete="off"
+            value={amountText}
+            onChange={(e) => {
+              setAmountText(e.target.value);
+              setAmountError(false);
+            }}
+            aria-describedby={`${amountId}-hint`}
+            aria-invalid={amountError || undefined}
+            className="min-h-16 w-full bg-transparent text-4xl font-bold outline-none"
+          />
+        </div>
+        <p id={`${amountId}-hint`} className={amountError ? 'font-semibold text-red-800' : 'text-stone-600'}>
+          {amountError ? t('expense.amountError') : t('bill.amountHint')}
+        </p>
+        {accounts.length > 1 && !bill.accountId && (
+          <label className="flex flex-col gap-2 text-xl font-semibold">
+            {t('bill.account')}
+            <select
+              value={accountId ?? ''}
+              onChange={(e) => setAccountId(e.target.value)}
+              className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-xl font-normal"
+            >
+              {accounts.map((a) => (
+                <option key={a.id} value={a.id}>{a.name}</option>
+              ))}
+            </select>
+          </label>
+        )}
+        <button type="submit" className="min-h-16 rounded-2xl bg-emerald-800 px-5 text-2xl font-bold text-white">
+          {t('bill.pay')}
+        </button>
+      </form>
+
+      <UndoToast message={message} onUndo={lastPaymentId ? undo : undefined} />
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-2xl font-bold">{t('bill.history')}</h2>
+        {payments.length === 0 && <p className="text-lg">{t('bill.noHistory')}</p>}
+        <ul className="flex flex-col gap-3">
+          {payments.map((p) => (
+            <li key={p.id} className="rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+              <div className="flex items-baseline justify-between gap-3 text-lg">
+                <span>Recibo del {longDate(p.dueDate)} {p.dueDate.slice(0, 4)}</span>
+                <span className="font-bold">{formatMoney(p.amount)}</span>
+              </div>
+              <div aria-hidden="true" className="mt-2 h-3 rounded-full bg-stone-200">
+                <div className="h-3 rounded-full bg-emerald-700" style={{ width: `${(p.amount / max) * 100}%` }} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="flex flex-col gap-3 border-t-2 border-stone-200 pt-6">
+        {!confirmRemove ? (
+          <button
+            type="button"
+            onClick={() => setConfirmRemove(true)}
+            className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-5 text-xl font-semibold"
+          >
+            {t('bill.remove')}
+          </button>
+        ) : (
+          <div role="group" aria-label={t('bill.remove')} className="flex flex-col gap-3 rounded-2xl bg-red-50 p-4 ring-2 ring-red-700">
+            <p className="text-xl font-semibold text-red-900">{t('bill.removeConfirm')}</p>
+            <button type="button" onClick={remove} className="min-h-16 rounded-2xl bg-red-800 px-5 text-xl font-bold text-white">
+              {t('bill.removeYes')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmRemove(false)}
+              className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-5 text-xl font-semibold"
+            >
+              {t('bill.removeNo')}
+            </button>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

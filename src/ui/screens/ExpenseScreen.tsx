@@ -64,7 +64,10 @@ export function ExpenseScreen() {
             inputMode="decimal"
             autoComplete="off"
             value={amountText}
-            onChange={(e) => setAmountText(e.target.value)}
+            onChange={(e) => {
+              setAmountText(e.target.value);
+              setErrors((er) => ({ ...er, amount: false }));
+            }}
             aria-describedby={`${amountId}-hint`}
             aria-invalid={errors.amount || undefined}
             className="min-h-16 w-full bg-transparent text-4xl font-bold outline-none"
@@ -86,7 +89,10 @@ export function ExpenseScreen() {
                 key={c.id}
                 type="button"
                 aria-pressed={selected}
-                onClick={() => setCategoryId(c.id)}
+                onClick={() => {
+                  setCategoryId(c.id);
+                  setErrors((er) => ({ ...er, category: false }));
+                }}
                 className={`flex min-h-16 min-w-0 items-center gap-2 rounded-2xl border-2 px-3 py-2 text-left text-lg ${
                   selected ? 'border-emerald-800 bg-emerald-50 font-bold' : 'border-stone-300 bg-white'
                 }`}

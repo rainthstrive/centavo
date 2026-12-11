@@ -56,6 +56,36 @@ export const migrations: string[] = [
   CREATE INDEX idx_transactions_account ON transactions(account_id, date);
   CREATE INDEX idx_transactions_category ON transactions(category_id, date);
   `,
+
+  // 2: recibos de servicios (luz, agua, gas, internet…) y sus pagos
+  `
+  CREATE TABLE bills (
+    id               TEXT PRIMARY KEY,
+    name             TEXT NOT NULL,
+    kind             TEXT NOT NULL CHECK (kind IN ('electricity', 'water', 'gas', 'internet', 'phone', 'other')),
+    category_id      TEXT REFERENCES categories(id),
+    account_id       TEXT REFERENCES accounts(id),
+    contract_number  TEXT,
+    frequency_months INTEGER NOT NULL CHECK (frequency_months BETWEEN 1 AND 12),
+    due_day          INTEGER NOT NULL CHECK (due_day BETWEEN 1 AND 31),
+    first_due_date   TEXT NOT NULL,
+    reminder_days    INTEGER NOT NULL DEFAULT 3,
+    active           INTEGER NOT NULL DEFAULT 1,
+    created_at       TEXT NOT NULL
+  );
+
+  CREATE TABLE bill_payments (
+    id             TEXT PRIMARY KEY,
+    bill_id        TEXT NOT NULL REFERENCES bills(id),
+    due_date       TEXT NOT NULL,
+    amount         INTEGER NOT NULL,
+    paid_date      TEXT NOT NULL,
+    transaction_id TEXT REFERENCES transactions(id),
+    UNIQUE (bill_id, due_date)
+  );
+
+  CREATE INDEX idx_bill_payments_bill ON bill_payments(bill_id, due_date);
+  `,
 ];
 
 /** Aplica las migraciones pendientes usando PRAGMA user_version como contador. */

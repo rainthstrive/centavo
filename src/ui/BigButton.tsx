@@ -1,7 +1,20 @@
 import { Link } from 'react-router';
 
 /** Botón grande (mínimo 64 px de alto) con icono y texto, pensado para dedos y vista cansada. */
-export function BigLink({ to, icon, label, primary = false }: { to: string; icon: string; label: string; primary?: boolean }) {
+export function BigLink({
+  to,
+  icon,
+  label,
+  detail,
+  primary = false,
+}: {
+  to: string;
+  icon: string;
+  label: string;
+  /** Línea extra debajo del texto, por ejemplo "2 recibos por vencer". */
+  detail?: string;
+  primary?: boolean;
+}) {
   return (
     <Link
       to={to}
@@ -10,7 +23,10 @@ export function BigLink({ to, icon, label, primary = false }: { to: string; icon
       }`}
     >
       <span aria-hidden="true" className="text-3xl">{icon}</span>
-      {label}
+      <span className="flex flex-col">
+        {label}
+        {detail && <span className="text-lg font-bold text-amber-900">{detail}</span>}
+      </span>
     </Link>
   );
 }
