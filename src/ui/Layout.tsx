@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router';
+import { NavLink, Outlet, useLocation } from 'react-router';
 import { t, type MessageKey } from '../i18n';
 
 const items: { to: string; icon: string; label: MessageKey }[] = [
@@ -11,11 +11,14 @@ const items: { to: string; icon: string; label: MessageKey }[] = [
 
 /** Estructura común: contenido arriba y navegación fija abajo, siempre con icono y texto. */
 export function Layout() {
+  // En la bienvenida no hay menú: una sola cosa a la vez.
+  const focused = useLocation().pathname === '/bienvenida';
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col">
       <main className="flex-1 px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-32">
         <Outlet />
       </main>
+      {!focused && (
       <nav
         aria-label="Principal"
         className="fixed inset-x-0 bottom-0 border-t-2 border-stone-300 bg-white pb-[env(safe-area-inset-bottom)]"
@@ -39,6 +42,7 @@ export function Layout() {
           ))}
         </ul>
       </nav>
+      )}
     </div>
   );
 }

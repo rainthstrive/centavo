@@ -13,6 +13,8 @@ import { autoRunMessage, runRecurringNow } from '../recurringRun';
 import { UndoToast } from '../UndoToast';
 import { BigLink } from '../BigButton';
 import { useDb } from '../DbContext';
+import { useNavigate } from 'react-router';
+import { onboardingStep } from '../../repos/onboarding';
 import { currentMonth, today } from '../useMonth';
 
 export function HomeScreen() {
@@ -25,6 +27,8 @@ export function HomeScreen() {
   const [backupDetail, setBackupDetail] = useState<string | undefined>();
   const [autoRuns, setAutoRuns] = useState<AutoRun[]>([]);
   const [autoMessage, setAutoMessage] = useState('');
+  const [ready, setReady] = useState(false);
+  const navigate = useNavigate();
 
   async function loadSpent() {
     const rows = await spendByCategory(db, currentMonth());
@@ -40,6 +44,15 @@ export function HomeScreen() {
   }
 
   useEffect(() => {
+    // Quien empieza de cero ve primero la bienvenida.
+    onboardingStep(db).then((step) => {
+      if (step === 'done') setReady(true);
+      else navigate('/bienvenida', { replace: true });
+    });
+  }, [db, navigate]);
+
+  useEffect(() => {
+    if (!ready) return;
     // Primero anota los pagos e ingresos fijos que ya tocaron, y luego calcula lo demás.
     runRecurringNow(db, today())
       .then((runs) => {
@@ -54,7 +67,7 @@ export function HomeScreen() {
         void loadSpent();
         refresh();
       });
-  }, [db]);
+  }, [db, ready]);
 
   function refresh() {
     listBills(db, today()).then((bills) => {
@@ -83,6 +96,7 @@ export function HomeScreen() {
     });
   }
 
+  if (!ready) return null;
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-3xl font-bold">{t('home.title')}</h1>
