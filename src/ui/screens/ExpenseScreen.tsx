@@ -15,8 +15,10 @@ import { today } from '../useMonth';
 import { syncBillReminders } from '../../bills/sync';
 import { lastCategoryFor, recentPayees, recentTags } from '../../repos/labels';
 
+/** La misma pantalla sirve para gastos e ingresos; solo cambian los textos y el signo. */
 type Kind = 'expense' | 'income';
 
+/** Qué texto de `es-MX.ts` usa cada parte de la pantalla según sea gasto o ingreso. */
 const text: Record<Kind, Record<'title' | 'amount' | 'category' | 'categoryError' | 'account' | 'save' | 'saved', MessageKey>> = {
   expense: {
     title: 'expense.title',
@@ -38,7 +40,9 @@ const text: Record<Kind, Record<'title' | 'amount' | 'category' | 'categoryError
   },
 };
 
+/** Pantalla "Gasté" (`#/gasto`). */
 export const ExpenseScreen = () => <MovementScreen kind="expense" />;
+/** Pantalla "Me llegó dinero" (`#/ingreso`). */
 export const IncomeScreen = () => <MovementScreen kind="income" />;
 
 /**
@@ -65,6 +69,7 @@ function MovementScreen({ kind }: { kind: Kind }) {
   const [tags, setTags] = useState<string[]>([]);
   const ids = useId();
 
+  /** Comercios y etiquetas recientes, para elegirlos con un toque. */
   function loadLabels() {
     recentPayees(db, kind).then(setPayees);
     recentTags(db).then(setTags);
@@ -96,8 +101,13 @@ function MovementScreen({ kind }: { kind: Kind }) {
     });
   }, [db, kind]);
 
+  /** Con tarjeta de crédito se ofrece pagar a meses sin intereses. */
   const isCredit = accounts.find((a) => a.id === accountId)?.type === 'credit';
 
+  /**
+   * Valida, guarda y deja la pantalla lista para el siguiente. El mensaje dice si el gasto acerca o rebasa
+   * el límite de su categoría.
+   */
   async function save(e: FormEvent) {
     e.preventDefault();
     const amount = parseAmount(amountText);
@@ -124,6 +134,7 @@ function MovementScreen({ kind }: { kind: Kind }) {
     void syncBillReminders(db, today());
   }
 
+  /** Borra lo último que se guardó. */
   async function undo() {
     if (!lastSaved) return;
     await deleteTransaction(db, lastSaved);

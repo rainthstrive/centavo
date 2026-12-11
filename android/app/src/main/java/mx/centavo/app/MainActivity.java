@@ -5,6 +5,10 @@ import android.webkit.WebView;
 import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
 
+/**
+ * Pantalla única de Android que contiene la app web (Capacitor la carga en un WebView).
+ * Aquí solo se agrega lo que Capacitor no hace solo: que "atrás" navegue dentro de la app.
+ */
 public class MainActivity extends BridgeActivity {
 
     @Override

@@ -26,6 +26,13 @@ import { RecurringScreen } from './screens/RecurringScreen';
 import { RecurringEditScreen } from './screens/RecurringEditScreen';
 import { ForecastScreen } from './screens/ForecastScreen';
 
+/**
+ * Raíz de la interfaz: abre la base (DbProvider) y define qué pantalla corresponde a cada ruta.
+ * Se usa HashRouter (rutas como `#/gasto`) porque la app se sirve desde archivos locales en el teléfono,
+ * sin servidor que entienda rutas. Todas las pantallas van dentro de `Layout`, que pone el menú de abajo.
+ */
+
+/** Componente principal. Para agregar una pantalla: créala en `screens/` y registra aquí su ruta. */
 export function App() {
   return (
     <DbProvider>

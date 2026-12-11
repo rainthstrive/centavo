@@ -9,10 +9,12 @@ import { goalAdvice, toneClass } from '../goalText';
 import { UndoToast } from '../UndoToast';
 import { today } from '../useMonth';
 
+/** Pantalla "Mis metas" (`#/metas`): cada meta con su avance y consejo, y el botón para crear otra. */
 export function GoalsScreen() {
   const db = useDb();
   const location = useLocation();
   const navigate = useNavigate();
+  /** Si venimos de archivar una meta, llega su id para ofrecer Deshacer. */
   const archivedId = (location.state as { archived?: string } | null)?.archived;
   const [goals, setGoals] = useState<GoalOverview[] | null>(null);
   const [message, setMessage] = useState(archivedId ? t('goals.archived') : '');

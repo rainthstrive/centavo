@@ -7,9 +7,16 @@ import { today } from './useMonth';
 import type { Db } from '../db/types';
 import { t } from '../i18n';
 
+/**
+ * Abre la base una sola vez al arrancar y se la da a todas las pantallas.
+ * Cualquier pantalla la obtiene con `const db = useDb();`.
+ */
+
 const DbContext = createContext<Db | null>(null);
 
+/** La apertura se guarda para que, aunque React monte dos veces, la base se abra una sola vez. */
 let opening: Promise<Db> | null = null;
+/** Abre la base, aplica migraciones, crea los datos iniciales y reprograma avisos. Solo la primera vez. */
 function openOnce(): Promise<Db> {
   opening ??= (async () => {
     const db = await openCapacitorDb();
@@ -22,6 +29,7 @@ function openOnce(): Promise<Db> {
   return opening;
 }
 
+/** Muestra "Cargando…" mientras abre la base y un mensaje de error si no pudo; luego muestra la app. */
 export function DbProvider({ children }: { children: ReactNode }) {
   const [db, setDb] = useState<Db | null>(null);
   const [failed, setFailed] = useState(false);
@@ -38,6 +46,7 @@ export function DbProvider({ children }: { children: ReactNode }) {
   return <DbContext.Provider value={db}>{children}</DbContext.Provider>;
 }
 
+/** La base abierta. Solo funciona dentro de `DbProvider`. */
 export function useDb(): Db {
   const db = useContext(DbContext);
   if (!db) throw new Error('useDb debe usarse dentro de DbProvider');

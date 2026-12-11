@@ -2,6 +2,13 @@ import type { Db } from '../db/types';
 import { newId } from '../db/id';
 import type { Cents } from '../money/money';
 
+/**
+ * Movimientos: gastos, ingresos y transferencias entre cuentas. Es la tabla central de la app.
+ * Convención: gastos negativos e ingresos positivos. Una transferencia son dos movimientos sin categoría
+ * con el mismo `transfer_id`, así no cuentan como gasto ni ingreso.
+ */
+
+/** Datos de un gasto nuevo. */
 export interface NewExpense {
   accountId: string;
   categoryId: string;
@@ -21,6 +28,7 @@ export function cleanLabel(text: string | null | undefined): string | null {
   return t === '' ? null : t;
 }
 
+/** Registra un gasto (se guarda en negativo) y devuelve su id para poder deshacerlo. */
 export async function addExpense(db: Db, e: NewExpense, now = new Date()): Promise<string> {
   if (!Number.isSafeInteger(e.amount) || e.amount <= 0) {
     throw new Error('El importe debe ser mayor a cero');
@@ -34,6 +42,7 @@ export async function addExpense(db: Db, e: NewExpense, now = new Date()): Promi
   return id;
 }
 
+/** Borra un movimiento y, si era compra a meses, su registro de MSI. */
 export async function deleteTransaction(db: Db, id: string): Promise<void> {
   await db.transaction(async () => {
     await db.run('DELETE FROM msi_purchases WHERE transaction_id = ?', [id]);
@@ -41,6 +50,7 @@ export async function deleteTransaction(db: Db, id: string): Promise<void> {
   });
 }
 
+/** Total gastado en una categoría. */
 export interface CategorySpend {
   categoryId: string;
   name: string;
@@ -61,6 +71,7 @@ export function spendByCategory(db: Db, month: string): Promise<CategorySpend[]>
   );
 }
 
+/** Datos de un ingreso nuevo. */
 export interface NewIncome {
   accountId: string;
   categoryId: string;
@@ -72,6 +83,7 @@ export interface NewIncome {
   tag?: string | null;
 }
 
+/** Registra un ingreso y devuelve su id. */
 export async function addIncome(db: Db, i: NewIncome, now = new Date()): Promise<string> {
   if (!Number.isSafeInteger(i.amount) || i.amount <= 0) {
     throw new Error('El importe debe ser mayor a cero');
@@ -85,6 +97,7 @@ export async function addIncome(db: Db, i: NewIncome, now = new Date()): Promise
   return id;
 }
 
+/** Lo que entró y salió en un mes 'YYYY-MM'. */
 export interface MonthTotals {
   month: string;
   income: Cents;
@@ -123,6 +136,7 @@ export function savingsRate(t: Pick<MonthTotals, 'income' | 'expense'>): number 
   return (t.income - t.expense) / t.income;
 }
 
+/** Un movimiento listo para mostrarse en el Resumen. */
 export interface Movement {
   id: string;
   date: string;
@@ -155,6 +169,7 @@ export function listMovements(db: Db, month: string): Promise<Movement[]> {
   ).then((rows) => rows.map((r) => ({ ...r, fromBill: Boolean(r.fromBill) })));
 }
 
+/** Un movimiento completo tal como está en la tabla, para poder volver a insertarlo al deshacer. */
 interface TransactionRow {
   id: string;
   account_id: string;
@@ -186,6 +201,7 @@ export async function removeTransaction(db: Db, id: string): Promise<Transaction
   return rows;
 }
 
+/** Vuelve a insertar lo que devolvió `removeTransaction` (Deshacer), con los mismos ids. */
 export async function restoreTransaction(db: Db, rows: TransactionRow[]): Promise<void> {
   await db.transaction(async () => {
     for (const row of rows) {
@@ -203,6 +219,7 @@ export async function restoreTransaction(db: Db, rows: TransactionRow[]): Promis
   });
 }
 
+/** Datos para pasar dinero de una cuenta a otra. */
 export interface NewTransfer {
   fromAccountId: string;
   toAccountId: string;

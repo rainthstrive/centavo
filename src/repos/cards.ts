@@ -4,6 +4,12 @@ import type { Cents } from '../money/money';
 import { cardStatement, lastCutDate, msiBilled, type CardStatement } from '../cards/calc';
 import { getAccount, type Account } from './accounts';
 
+/**
+ * Tarjetas de crédito: lo que se debe, lo que hay que pagar para no generar intereses y compras a meses
+ * sin intereses (MSI). Los cálculos de fechas y montos están en `cards/calc.ts`; aquí se juntan con la base.
+ */
+
+/** Plazos de meses sin intereses que ofrecen los bancos en México. */
 export const MSI_OPTIONS = [3, 6, 9, 12, 18, 24] as const;
 
 /** Marca un gasto ya registrado en tarjeta como compra a meses sin intereses. */
@@ -16,6 +22,7 @@ export async function setMsi(db: Db, transactionId: string, months: number, now 
   );
 }
 
+/** Una compra a meses con su avance: cuántas mensualidades van y cuánto falta. */
 export interface MsiLine {
   transactionId: string;
   date: string;
@@ -28,6 +35,7 @@ export interface MsiLine {
   monthly: Cents;
 }
 
+/** Todo lo de una tarjeta para mostrarlo en su pantalla. */
 export interface CardOverview {
   account: Account;
   /** Lo que se debe hoy (positivo). */

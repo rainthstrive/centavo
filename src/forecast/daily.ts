@@ -6,6 +6,7 @@ import type { Cents } from '../money/money';
  * Dentro de un día, primero entra el dinero y luego sale, como suele pasar con la nómina.
  */
 
+/** Algo que entra o sale un día concreto. */
 export interface DayItem {
   date: string;
   name: string;
@@ -13,6 +14,7 @@ export interface DayItem {
   amount: Cents;
 }
 
+/** Cómo queda el efectivo y bancos al final de un día. */
 export interface DayBalance {
   date: string;
   /** Saldo al terminar el día. */
@@ -20,6 +22,7 @@ export interface DayBalance {
   items: DayItem[];
 }
 
+/** El primer pago que ya no alcanzaría. */
 export interface Shortfall {
   date: string;
   /** Lo que sale ese día y ya no alcanza. */
@@ -28,6 +31,7 @@ export interface Shortfall {
   missing: Cents;
 }
 
+/** Resultado de `dailyPlan`. */
 export interface DailyPlan {
   days: DayBalance[];
   lowest: { date: string; balance: Cents };
@@ -35,11 +39,16 @@ export interface DailyPlan {
   shortfall: Shortfall | null;
 }
 
+/** Suma días a una fecha 'YYYY-MM-DD'. */
 function addDays(iso: string, n: number): string {
   const [y, m, d] = iso.split('-').map(Number);
   return new Date(Date.UTC(y!, m! - 1, d! + n)).toISOString().slice(0, 10);
 }
 
+/**
+ * Recorre los días de `today` a `endDate` partiendo de `start` (centavos), aplicando `items` en su fecha
+ * y repartiendo `dailyOut` (gasto de todos los días) en partes iguales.
+ */
 export function dailyPlan(start: Cents, today: string, endDate: string, items: DayItem[], dailyOut: Cents): DailyPlan {
   const dates: string[] = [];
   for (let d = today; d <= endDate; d = addDays(d, 1)) dates.push(d);

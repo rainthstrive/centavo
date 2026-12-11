@@ -13,6 +13,7 @@ export function lastCutDate(today: string, statementDay: number): string {
   return thisMonth <= today ? thisMonth : addMonths(today, -1, statementDay);
 }
 
+/** Próximo corte después de hoy (si hoy es día de corte, el del mes siguiente). */
 export function nextCutDate(today: string, statementDay: number): string {
   const thisMonth = addMonths(today, 0, statementDay);
   return thisMonth > today ? thisMonth : addMonths(today, 1, statementDay);
@@ -35,6 +36,7 @@ export function cutsBetween(from: string, to: string, statementDay: number): num
   return n;
 }
 
+/** Una compra a meses sin intereses: fecha, total y en cuántos meses se cobra. */
 export interface MsiPurchase {
   date: string;
   amount: Cents;
@@ -55,6 +57,7 @@ export function msiBilled(p: MsiPurchase, cut: string, statementDay: number): { 
   return { paidInstallments: k, billed };
 }
 
+/** Lo que hace falta para calcular el estado de cuenta. */
 export interface CardStatementInput {
   statementDay: number;
   paymentDay: number;
@@ -66,6 +69,7 @@ export interface CardStatementInput {
   msi: MsiPurchase[];
 }
 
+/** Estado de cuenta del último corte. */
 export interface CardStatement {
   cut: string;
   /** El siguiente corte, donde entra lo que se compre desde hoy. */
@@ -79,6 +83,7 @@ export interface CardStatement {
   msiPending: Cents;
 }
 
+/** Calcula el estado de cuenta del último corte: cuánto pagar para no generar intereses y para cuándo. */
 export function cardStatement(today: string, c: CardStatementInput): CardStatement {
   const cut = lastCutDate(today, c.statementDay);
   const msiPending = c.msi

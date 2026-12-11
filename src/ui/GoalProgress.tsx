@@ -1,6 +1,11 @@
 import { formatMoney } from '../money/money';
 import type { GoalOverview } from '../repos/goals';
 
+/**
+ * Barra de avance de una meta con lo que llevas, cuánto es la meta y lo que falta.
+ */
+
+/** Avance de `goal` en texto y en barra. La barra tiene `role=progressbar` para que el lector de pantalla la lea. */
 export function GoalProgress({ goal }: { goal: GoalOverview }) {
   const pct = Math.round(goal.plan.ratio * 100);
   return (

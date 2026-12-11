@@ -3,6 +3,11 @@ import { runDueRecurring, type AutoRun } from '../repos/recurring';
 import { formatMoney } from '../money/money';
 import { longDate } from '../bills/reminders';
 
+/**
+ * Anotar los pagos e ingresos fijos que ya tocaron y armar el aviso de Inicio.
+ */
+
+/** Cola de ejecuciones: si Inicio pide registrar dos veces seguidas, la segunda espera a la primera. */
 let chain: Promise<unknown> = Promise.resolve();
 
 /** Registra lo que ya tocó. Una ejecución a la vez, para no duplicar si Inicio se monta dos veces. */

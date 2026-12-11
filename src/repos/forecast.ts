@@ -21,6 +21,7 @@ export interface KnownItem {
   ownMoney: boolean;
 }
 
+/** Predicción de una categoría para el mes actual. */
 export interface CategoryForecast {
   categoryId: string;
   name: string;
@@ -33,6 +34,7 @@ export interface CategoryForecast {
   expected: Cents;
 }
 
+/** Resultado completo de `forecastMonth`. Todo en centavos; "efectivo y bancos" excluye tarjetas y préstamos. */
 export interface MonthForecast {
   today: string;
   /** Último día del mes. */
@@ -66,6 +68,7 @@ export interface MonthForecast {
   season: Season | null;
 }
 
+/** Lo que se aprendió del mismo mes del año pasado (diciembre, enero, regreso a clases…). */
 export interface Season {
   /** El mismo mes del año pasado, 'YYYY-MM'. */
   month: string;
@@ -78,8 +81,13 @@ export interface Season {
 /** Con menos meses que estos, el promedio engaña y solo se usa lo que ya está programado. */
 export const MIN_MONTHS = 2;
 
+/** ¿Es efectivo, banco o inversión? (no tarjeta ni préstamo). */
 const isOwn = (a: Account | undefined) => !!a && a.type !== 'credit' && a.type !== 'loan';
 
+/**
+ * Lo que ya se sabe que pasará entre hoy y `endDate`: fijos, recibos y pagos de tarjeta, ordenado por fecha.
+ * También devuelve los recibos que vencen pero nunca se han pagado (no se sabe su importe).
+ */
 export async function knownItems(db: Db, today: string, endDate: string, accounts: Account[]) {
   const byId = new Map(accounts.map((a) => [a.id, a]));
   const items: KnownItem[] = [];
@@ -137,6 +145,7 @@ export async function knownItems(db: Db, today: string, endDate: string, account
   return { items, billsWithoutAmount };
 }
 
+/** Gasto de una categoría en un mes, separado en cuentas propias (`own` = 1) y tarjetas (`own` = 0). */
 interface SpendRow {
   categoryId: string;
   name: string;
@@ -310,6 +319,7 @@ export async function rememberForecast(db: Db, f: MonthForecast, now = new Date(
   );
 }
 
+/** Un mes cerrado: lo que se calculó al empezarlo y lo que de verdad se gastó. */
 export interface ForecastCheck {
   month: string;
   madeOn: string;

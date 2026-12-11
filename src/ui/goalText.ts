@@ -3,6 +3,11 @@ import { formatMoney } from '../money/money';
 import type { GoalOverview } from '../repos/goals';
 import { monthLabel } from './budgetText';
 
+/**
+ * Frases sobre metas de ahorro.
+ */
+
+/** '2027-03-15' → '15 de marzo de 2027'. */
 export function fullDate(iso: string): string {
   return `${longDate(iso)} de ${iso.slice(0, 4)}`;
 }
@@ -22,6 +27,7 @@ export function goalAdvice(g: GoalOverview): { text: string; tone: 'good' | 'war
   return { text: 'Aparta dinero para ver cuándo llegarías.', tone: 'info' };
 }
 
+/** Colores de la tarjeta de consejo según el tono: verde (logrado), ámbar (atención) o neutro. */
 export const toneClass = {
   good: 'bg-emerald-50 text-emerald-950 ring-emerald-700',
   warn: 'bg-amber-50 text-amber-950 ring-amber-700',

@@ -7,7 +7,9 @@ import { useDb } from '../DbContext';
 import { MoneyInput } from '../MoneyInput';
 import { useTaxYear } from '../taxText';
 
+/** Centavos a texto para un campo editable; cero se deja vacío. */
 const toText = (c: number) => (c ? String(c / 100) : '');
+/** Vacío cuenta como cero; texto que no es cantidad → null (error). */
 const read = (s: string) => (s.trim() === '' ? 0 : parseAmount(s));
 
 /** Lo que dice la constancia de sueldos (o la suma de los recibos de nómina del año). */
@@ -34,6 +36,7 @@ export function TaxSalaryScreen() {
     });
   }, [db, year]);
 
+  /** Valida y guarda lo de la constancia; regresa a Mis impuestos del mismo año. */
   async function save(e: FormEvent) {
     e.preventDefault();
     const v = { taxable: read(taxable), exempt: read(exempt), withheld: read(withheld) };

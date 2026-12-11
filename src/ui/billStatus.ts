@@ -1,6 +1,10 @@
 import type { DueStatus } from '../bills/dates';
 import { longDate } from '../bills/reminders';
 
+/**
+ * Cómo se muestra el estado de un recibo (vencido, vence hoy, pronto…).
+ */
+
 /** Estado del recibo en palabras (nunca solo con color) y su estilo. */
 export function describeDue(status: DueStatus, days: number, nextDue: string): { text: string; className: string; icon: string } {
   switch (status) {

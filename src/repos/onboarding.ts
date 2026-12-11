@@ -6,8 +6,15 @@ import { listCategories } from './categories';
 import { addRecurring } from './recurring';
 import { getSetting, setSetting } from './settings';
 
+/**
+ * Bienvenida (primer uso guiado): tres pasos para que la app no abra vacía.
+ * 1) dinero de hoy (efectivo, banco y tarjeta), 2) sueldo como ingreso fijo, 3) primera meta.
+ * El paso actual se guarda para retomarlo si se cierra la app a la mitad.
+ */
+
 /** Guarda en qué paso va la bienvenida: '1', '2', '3' o 'done'. */
 export const ONBOARDING_KEY = 'onboarding';
+/** Paso en que va la bienvenida, o 'done' si ya terminó o se saltó. */
 export type OnboardingStep = 1 | 2 | 3 | 'done';
 
 /**
@@ -29,10 +36,12 @@ export async function onboardingStep(db: Db): Promise<OnboardingStep> {
   return 1;
 }
 
+/** Guarda el paso actual (o 'done' para no volver a mostrarla). */
 export async function setOnboardingStep(db: Db, step: OnboardingStep): Promise<void> {
   await setSetting(db, ONBOARDING_KEY, String(step));
 }
 
+/** Respuestas del paso 1. Lo que se debe en la tarjeta va en positivo. */
 export interface AccountsAnswers {
   /** Efectivo que trae hoy. */
   cash: Cents;
@@ -64,6 +73,7 @@ export async function saveAccountsStep(db: Db, a: AccountsAnswers, now = new Dat
   });
 }
 
+/** Respuestas del paso 2: cuánto, cada cuándo y a qué cuenta llega. */
 export interface SalaryAnswers {
   amount: Cents;
   frequency: Frequency;

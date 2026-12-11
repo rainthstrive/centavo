@@ -2,6 +2,11 @@ import { longDate, stableId, type Reminder } from '../bills/reminders';
 import { daysBetween } from '../bills/dates';
 import type { Shortfall } from './daily';
 
+/**
+ * Aviso del teléfono cuando la predicción ve que un pago no va a alcanzar.
+ */
+
+/** Con cuántos días de anticipación se avisa. */
 const AHEAD = 2;
 
 /** Un aviso 2 días antes del primer pago que no alcanzaría (o hoy, si es antes). */

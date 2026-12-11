@@ -1,6 +1,10 @@
 import type { Db } from './types';
 import { newId } from './id';
 
+/**
+ * Datos con los que arranca una base nueva: categorías comunes en México y una cuenta de Efectivo.
+ */
+
 /** Categorías iniciales pensadas para México. El usuario puede editarlas. */
 export const defaultCategories: { name: string; kind: 'expense' | 'income'; icon: string }[] = [
   { name: 'Súper y despensa', kind: 'expense', icon: '🛒' },

@@ -15,6 +15,7 @@ export interface TariffRow {
   rateBp: number;
 }
 
+/** Datos fiscales de un año. */
 export interface TaxYear {
   year: number;
   annualTariff: TariffRow[];
@@ -25,6 +26,7 @@ export interface TaxYear {
   tuitionCaps: Record<TuitionLevel, Cents>;
 }
 
+/** Niveles escolares con tope propio de colegiaturas. */
 export type TuitionLevel = 'preescolar' | 'primaria' | 'secundaria' | 'tecnico' | 'bachillerato';
 
 const tuitionCaps: Record<TuitionLevel, Cents> = {
@@ -35,6 +37,7 @@ const tuitionCaps: Record<TuitionLevel, Cents> = {
   bachillerato: 24_500_00,
 };
 
+/** Datos por año. Para agregar un año nuevo, copia el último y cambia los valores con su fuente. */
 export const taxYears: Record<number, TaxYear> = {
   2026: {
     year: 2026,
@@ -58,6 +61,7 @@ export const taxYears: Record<number, TaxYear> = {
   },
 };
 
+/** Datos del año, o undefined si todavía no se capturan. */
 export function taxYear(year: number): TaxYear | undefined {
   return taxYears[year];
 }

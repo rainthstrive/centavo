@@ -1,6 +1,8 @@
 name: APK de Android
 
-# Genera un APK de prueba (firmado con la llave de depuración) para instalarlo en un teléfono.
+# Genera el APK para instalarlo en un teléfono. Si existen los secretos CENTAVO_KEYSTORE_*, sale firmado
+# siempre con la misma llave (se instala encima de la versión anterior); si no, con una llave de depuración.
+# También revisa que el APK no pida permiso de Internet ni permita respaldos en la nube.
 # Se descarga desde la pestaña Actions, en "Artifacts" de cada ejecución.
 on:
   push:

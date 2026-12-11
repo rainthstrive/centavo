@@ -6,6 +6,7 @@ export function today(now = new Date()): string {
   return `${y}-${m}-${d}`;
 }
 
+/** Mes actual como 'YYYY-MM'. */
 export function currentMonth(now = new Date()): string {
   return today(now).slice(0, 7);
 }

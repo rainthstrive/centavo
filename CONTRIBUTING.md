@@ -10,6 +10,13 @@ Gracias por ayudar. Estas reglas existen para que la app siga siendo segura, pri
 4. **Dependencias justificadas.** Una librería nueva necesita explicar en el PR por qué no basta con código propio o APIs nativas.
 5. **Accesible por defecto.** Botones de al menos 48 px (preferimos 64), texto de al menos 18 px, contraste alto, icono siempre con texto, nada que dependa solo del color o de gestos ocultos, y una forma de deshacer. Nada de ventanas emergentes (`alert`, `confirm`, modales): las confirmaciones van en la misma pantalla.
 6. **Lenguaje llano.** Los textos van en `src/i18n/es-MX.ts`, escritos como habla la gente: "Gasté", no "Transacción".
+7. **Código que se explica.** Cada archivo nuevo empieza con un comentario `/** … */` que dice para qué sirve.
+   Toda función, tipo o componente que se exporta lleva un comentario que diga qué hace, en español y pensando en
+   alguien que no conoce el proyecto; si recibe fechas, dinero o porcentajes, di en qué formato (`'YYYY-MM-DD'`,
+   centavos, puntos base). Dentro de las funciones, comenta el *porqué* de lo que no es obvio (una regla del SAT,
+   un caso raro de los bancos), no lo que el código ya dice.
+8. **Nada de secretos en el repositorio.** La llave de firma de Android y sus contraseñas viven solo en los
+   secretos de GitHub Actions (ver `docs/PRUEBA-TELEFONO.md`).
 
 ## Flujo
 
@@ -18,13 +25,20 @@ Gracias por ayudar. Estas reglas existen para que la app siga siendo segura, pri
 3. Antes del PR: `npm run typecheck && npm test && npm run build`.
 4. Si cambiaste pantallas, recórrelas con `npm run dev` en el navegador a tamaño de teléfono (390 × 844) y revisa que no haya errores en la consola.
 5. Describe en el PR qué cambia para la persona que usa la app, y actualiza el README y `docs/ARQUITECTURA.md` si cambia lo que la app hace o cómo está hecha.
+6. Si el cambio llega al teléfono, sube `versionCode` (siempre +1) y `versionName` en `android/app/build.gradle`,
+   y `version` en `package.json`. Sin eso, Android no instala la versión nueva encima de la anterior.
 
 ## Dónde va cada cosa
 
 - Consultas SQL: `src/repos/`, una función por operación y con su prueba.
-- Cálculos sin base de datos: `src/goals/`, `src/tax/`, `src/bills/dates.ts`.
-- Textos: `src/i18n/es-MX.ts`.
-- Pantallas: `src/ui/screens/`; componentes compartidos (`BigLink`, `Choice`, `MoneyInput`, `UndoToast`) en `src/ui/`.
+- Cálculos sin base de datos: `src/goals/`, `src/tax/`, `src/cards/calc.ts`, `src/forecast/`, `src/bills/dates.ts`,
+  `src/recurring/dates.ts`.
+- Avisos del teléfono: arma la lista en un `reminders.ts` y súmala en `src/bills/sync.ts`.
+- Textos fijos: `src/i18n/es-MX.ts`. Frases con números: `src/ui/*Text.ts`, con su prueba.
+- Pantallas: `src/ui/screens/` (una por ruta, registradas en `src/ui/App.tsx`); componentes compartidos
+  (`BigLink`, `Choice`, `MoneyInput`, `UndoToast`) en `src/ui/`.
+
+Si es tu primera vez, empieza por [docs/GUIA-DEL-CODIGO.md](docs/GUIA-DEL-CODIGO.md).
 
 ## Actualizar los datos fiscales cada año
 

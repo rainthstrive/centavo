@@ -5,6 +5,13 @@ import type { DeductionInput, DeductionKind, SalaryInput } from '../tax/calc';
 import type { TuitionLevel } from '../tax/tables';
 import { addIncome } from './transactions';
 
+/**
+ * Impuestos de asalariados: lo de la constancia de sueldos de cada año, la declaración anual presentada,
+ * la devolución del SAT y las deducciones personales (médicos, colegiaturas, PPR…). El cálculo del ISR está
+ * en `tax/calc.ts`; aquí solo se guarda y se lee.
+ */
+
+/** Todo lo de un ejercicio fiscal (año): constancia, declaración y devolución. */
 export interface TaxYearRecord extends SalaryInput {
   year: number;
   filedDate: string | null;
@@ -14,6 +21,7 @@ export interface TaxYearRecord extends SalaryInput {
   refundAmount: Cents | null;
 }
 
+/** Datos de un año; si nunca se capturó nada, devuelve todo en cero. */
 export async function getTaxYear(db: Db, year: number): Promise<TaxYearRecord> {
   const [r] = await db.query<Record<string, never>>('SELECT * FROM tax_years WHERE year = ?', [year]);
   if (!r) {
@@ -38,10 +46,12 @@ export async function getTaxYear(db: Db, year: number): Promise<TaxYearRecord> {
   };
 }
 
+/** Crea la fila del año si todavía no existe, para poder actualizarla. */
 async function ensureYear(db: Db, year: number) {
   await db.run('INSERT INTO tax_years (year) VALUES (?) ON CONFLICT (year) DO NOTHING', [year]);
 }
 
+/** Guarda lo de la constancia de sueldos y retenciones del año. */
 export async function saveSalary(db: Db, year: number, s: SalaryInput): Promise<void> {
   for (const v of [s.taxable, s.exempt, s.withheld]) {
     if (!Number.isSafeInteger(v) || v < 0) throw new Error('Importe inválido');
@@ -64,6 +74,7 @@ export async function markFiled(db: Db, year: number, date: string, balance: Cen
   );
 }
 
+/** Deshace "ya la presenté". */
 export async function unmarkFiled(db: Db, year: number): Promise<void> {
   await db.run(
     `UPDATE tax_years SET filed_date = NULL, filed_balance = NULL, refund_status = 'none', refund_date = NULL, refund_amount = NULL
@@ -88,6 +99,7 @@ export async function markRefundPaid(db: Db, year: number, p: { amount: Cents; d
   });
 }
 
+/** El SAT rechazó la devolución. */
 export async function markRefundRejected(db: Db, year: number): Promise<void> {
   await db.run(`UPDATE tax_years SET refund_status = 'rejected' WHERE year = ?`, [year]);
 }
@@ -104,6 +116,7 @@ export async function undoRefund(db: Db, year: number): Promise<void> {
   });
 }
 
+/** Una deducción guardada. */
 export interface Deduction extends DeductionInput {
   id: string;
   year: number;
@@ -111,6 +124,10 @@ export interface Deduction extends DeductionInput {
   description: string | null;
 }
 
+/**
+ * Datos de una deducción. `student` y `level` solo aplican a colegiaturas; `paidCash` a gastos médicos,
+ * que no son deducibles si se pagaron en efectivo.
+ */
 export interface NewDeduction {
   kind: DeductionKind;
   amount: Cents;
@@ -121,6 +138,7 @@ export interface NewDeduction {
   level?: TuitionLevel;
 }
 
+/** Registra una deducción y devuelve su id. */
 export async function addDeduction(db: Db, d: NewDeduction, now = new Date()): Promise<string> {
   if (!Number.isSafeInteger(d.amount) || d.amount <= 0) throw new Error('El importe debe ser mayor a cero');
   const id = newId();
@@ -135,10 +153,12 @@ export async function addDeduction(db: Db, d: NewDeduction, now = new Date()): P
   return id;
 }
 
+/** Borra una deducción. */
 export async function deleteDeduction(db: Db, id: string): Promise<void> {
   await db.run('DELETE FROM tax_deductions WHERE id = ?', [id]);
 }
 
+/** Deducciones del año, de la más reciente a la más vieja. */
 export async function listDeductions(db: Db, year: number): Promise<Deduction[]> {
   const rows = await db.query<Omit<Deduction, 'paidCash'> & { paidCash: number }>(
     `SELECT id, year, kind, date, amount, description, paid_cash AS paidCash, student, level

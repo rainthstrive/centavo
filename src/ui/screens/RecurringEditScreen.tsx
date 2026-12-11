@@ -18,6 +18,7 @@ import { MoneyInput } from '../MoneyInput';
 import { today } from '../useMonth';
 import { syncBillReminders } from '../../bills/sync';
 
+/** Si el fijo es un pago (sale) o un ingreso (entra). */
 type Kind = 'expense' | 'income';
 
 /** Alta y cambio de un pago o ingreso fijo. Pregunta lo mínimo: qué, cuánto, en qué y cuándo. */
@@ -62,6 +63,7 @@ export function RecurringEditScreen() {
     listCategories(db, kind).then(setCategories);
   }, [db, kind]);
 
+  /** Al cambiar entre pago e ingreso se borra la categoría; un ingreso suele ser quincenal. */
   function pickKind(k: Kind) {
     if (k === kind) return;
     setKind(k);
@@ -69,6 +71,7 @@ export function RecurringEditScreen() {
     if (k === 'income') setFrequency('biweekly');
   }
 
+  /** Valida, guarda y regresa a la lista. Los avisos se reprograman porque cambia la predicción. */
   async function save(e: FormEvent) {
     e.preventDefault();
     const amount = parseAmount(amountText);
@@ -88,6 +91,7 @@ export function RecurringEditScreen() {
     navigate('/fijos', { state: { saved: `Guardado: ${name.trim()}, ${formatMoney(amount)}.` } });
   }
 
+  /** Pausa (deja de anotarse) o reanuda desde hoy, sin anotar lo de la pausa. */
   async function togglePause() {
     if (!existing) return;
     await setRecurringActive(db, existing.id, !existing.active, today());
@@ -97,6 +101,7 @@ export function RecurringEditScreen() {
     });
   }
 
+  /** Quita la regla; lo que ya se anotó se queda. */
   async function remove() {
     if (!existing) return;
     await deleteRecurring(db, existing.id);

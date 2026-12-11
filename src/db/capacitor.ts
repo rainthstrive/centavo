@@ -2,6 +2,11 @@ import { Capacitor } from '@capacitor/core';
 import { CapacitorSQLite, SQLiteConnection, type SQLiteDBConnection } from '@capacitor-community/sqlite';
 import type { Db, SqlValue } from './types';
 
+/**
+ * Implementación de `Db` para la app real, con el plugin @capacitor-community/sqlite.
+ */
+
+/** Nombre del archivo de la base en el teléfono. */
 const DB_NAME = 'centavo';
 
 /**
@@ -41,6 +46,7 @@ export async function openCapacitorDb(): Promise<Db> {
   return wrap(conn, isWeb ? () => sqlite.saveToStore(DB_NAME) : async () => {});
 }
 
+/** Adapta la conexión del plugin a la interfaz `Db`. `afterCommit` se llama tras cada cambio confirmado. */
 function wrap(conn: SQLiteDBConnection, afterCommit: () => Promise<void>): Db {
   let inTransaction = false;
   return {
@@ -76,6 +82,7 @@ function wrap(conn: SQLiteDBConnection, afterCommit: () => Promise<void>): Db {
   };
 }
 
+/** Llave aleatoria de 32 bytes para cifrar la base. Se crea una sola vez por teléfono. */
 function randomSecret(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');

@@ -7,6 +7,8 @@ android {
         applicationId "mx.centavo.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
+        // Súbelo en cada versión que llegue al teléfono: versionCode siempre +1 (Android no instala uno menor
+        // o igual encima); versionName es el que ve la persona. Mantén package.json con el mismo versionName.
         versionCode 5
         versionName "0.3.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
