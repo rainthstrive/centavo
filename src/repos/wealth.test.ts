@@ -27,7 +27,7 @@ describe('patrimonio neto', () => {
     await setInfonavitBalance(db, casa, 80_000_00);
 
     const w = await netWorth(db, today);
-    expect(w.now).toEqual({ cash: 20_000_00, investments: 54_000_00, infonavit: 80_000_00, debts: 3_000_00, total: 151_000_00 });
+    expect(w.now).toEqual({ cash: 20_000_00, investments: 54_000_00, retirement: 0, infonavit: 80_000_00, debts: 3_000_00, total: 151_000_00 });
   });
 
   it('mes a mes: gastar baja, ahorrar en una inversión no cambia y lo que gana sube', async () => {

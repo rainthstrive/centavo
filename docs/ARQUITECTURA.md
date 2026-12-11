@@ -102,6 +102,12 @@ Reglas de dominio que conviene saber:
 - **Rendimiento al año:** tasa que, aplicada a cada aporte desde su fecha, da el valor de hoy (TIR o XIRR, por
   bisección y sin librerías, en `src/wealth/calc.ts`). El saldo inicial cuenta desde `opened_on` («¿Desde cuándo la
   tienes?») o, si falta, desde el día en que se agregó. Solo se muestra con un valor anotado y 90 días o más.
+- **Afore:** es una inversión con `investment_kind = 'afore'`. Su saldo se anota a mano como valor de hoy, y lo
+  aportado es solo lo que la persona mete con «Pasar dinero» (aportaciones voluntarias). No se mide ganancia ni
+  rendimiento (`measuresGain`): el saldo crece también con lo del patrón y el gobierno. PPR y Afore cuentan como
+  dinero para el retiro (`isLocked`) y en «Todo lo que tienes» van en su propia línea. Mis impuestos suma lo que se
+  pasó en el año a PPR o Afore (`retirementTransfers`) y ofrece anotar como deducción lo que falte; no lo hace solo
+  porque en la Afore solo se deduce la aportación complementaria de retiro.
 - **Metas con inversiones:** una inversión se liga a una sola meta (`goal_investments`, llave `account_id`). Lo que
   vale hoy cuenta en lo que llevas, y lo que se le metió en los últimos 3 meses cuenta para el ritmo de ahorro. El PPR
   se marca como no disponible (`isLocked`): sacarlo antes de los 65 años causa impuestos; en la meta de casa se avisa.
@@ -218,7 +224,7 @@ Reglas de dominio que conviene saber:
   2. ✅ Inversiones: CETES, fondos, acciones y PPR con lo aportado y su valor de hoy (capturado a mano)
   3. ✅ Rendimiento y patrimonio neto
   4. ✅ Metas ligadas a inversiones (lo que se puede retirar y lo que no)
-  5. Afore: saldo y proyección al retiro
+  5. ✅ Afore: saldo y proyección al retiro
   6. RESICO: ingresos, ISR mensual y aviso antes del día 17
   7. Importar facturas CFDI (XML)
   8. Hoja de trabajo de la declaración anual

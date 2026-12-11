@@ -83,7 +83,8 @@ Los nombres del código van en inglés (`addExpense`, `dueDate`) y los comentari
 | `ownMoney` / `isSpendable` | Efectivo y bancos: lo que tienes para gastar, sin tarjetas, préstamos ni inversiones |
 | `investment` / `investment_values` | Cuenta de inversión (su saldo es lo aportado) y los valores de hoy que se anotan a mano |
 | `annualBp` / `annualReturn` | Rendimiento al año en puntos base, tomando en cuenta cuándo entró cada aporte |
-| `goal_investments` / `isLocked` | Qué inversión es para qué meta; si se puede sacar sin castigo (el PPR no) |
+| `goal_investments` / `isLocked` | Qué inversión es para qué meta; si se puede sacar sin castigo (PPR y Afore no) |
+| `measuresGain` | Si tiene sentido medir ganancia (en la Afore no: su saldo crece con lo del patrón) |
 | `netWorth` | Patrimonio neto: lo que tienes menos lo que debes |
 | `split_id` | Marca las partes de un gasto dividido en varias categorías |
 | `forecast` | Predicción de fin de mes |

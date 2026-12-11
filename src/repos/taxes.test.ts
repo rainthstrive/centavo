@@ -3,8 +3,8 @@ import { openMemoryDb } from '../db/node';
 import { migrate } from '../db/migrations';
 import { seedIfEmpty } from '../db/seed';
 import type { Db } from '../db/types';
-import { listAccounts } from './accounts';
-import { listMovements } from './transactions';
+import { addAccount, listAccounts } from './accounts';
+import { addTransfer, listMovements } from './transactions';
 import {
   addDeduction,
   deleteDeduction,
@@ -12,6 +12,7 @@ import {
   listDeductions,
   markFiled,
   markRefundPaid,
+  retirementTransfers,
   saveSalary,
   undoRefund,
   unmarkFiled,
@@ -81,3 +82,19 @@ async function emptyDb(): Promise<Db> {
   await migrate(d);
   return d;
 }
+
+describe('aportaciones a PPR y Afore desde Pasar dinero', () => {
+  it('suma lo que entró en el año a PPR y Afore, sin retiros ni otras inversiones', async () => {
+    const bank = await addAccount(db, { name: 'Banco', type: 'debit', openingBalance: 100_000_00 });
+    const ppr = await addAccount(db, { name: 'PPR', type: 'investment', investmentKind: 'ppr', openingBalance: 0 });
+    const afore = await addAccount(db, { name: 'Afore', type: 'investment', investmentKind: 'afore', openingBalance: 0 });
+    const cetes = await addAccount(db, { name: 'CETES', type: 'investment', investmentKind: 'cetes', openingBalance: 0 });
+    await addTransfer(db, { fromAccountId: bank, toAccountId: ppr, amount: 5_000_00, date: '2026-03-01' });
+    await addTransfer(db, { fromAccountId: bank, toAccountId: afore, amount: 2_000_00, date: '2026-11-01' });
+    await addTransfer(db, { fromAccountId: bank, toAccountId: cetes, amount: 9_000_00, date: '2026-11-01' });
+    await addTransfer(db, { fromAccountId: ppr, toAccountId: bank, amount: 1_000_00, date: '2026-12-01' });
+    await addTransfer(db, { fromAccountId: bank, toAccountId: ppr, amount: 4_000_00, date: '2025-12-20' });
+    expect(await retirementTransfers(db, 2026)).toBe(7_000_00);
+    expect(await retirementTransfers(db, 2025)).toBe(4_000_00);
+  });
+});

@@ -71,6 +71,11 @@ export function AccountEditScreen() {
   const isInvestment = type === 'investment';
   /** Al crear una inversión se puede anotar de una vez cuánto vale hoy; al editarla, eso se hace en su pantalla. */
   const asksValue = isInvestment && !id;
+  /**
+   * En la Afore no se pregunta lo aportado: casi todo lo ponen tu patrón y el gobierno. Se anota su saldo como
+   * "vale hoy" y lo aportado queda en lo que tú le metas con "Pasar dinero" (aportaciones voluntarias).
+   */
+  const isAfore = isInvestment && kind === 'afore';
 
   /**
    * La persona escribe el saldo de HOY; se guarda como saldo inicial = hoy − lo que se movió desde el alta,
@@ -174,7 +179,7 @@ export function AccountEditScreen() {
         </fieldset>
       )}
 
-      <MoneyInput
+      {!isAfore && <MoneyInput
         label={t(isCredit ? 'account.debt' : isInvestment ? 'account.contributed' : 'account.balance')}
         value={balanceText}
         onChange={(v) => {
@@ -184,9 +189,9 @@ export function AccountEditScreen() {
         hint={t(isInvestment ? 'account.contributedHint' : 'account.balanceHint')}
         error={errors.balance && t('account.balanceError')}
         size="normal"
-      />
+      />}
 
-      {isInvestment && (
+      {isInvestment && !isAfore && (
         <div className="flex flex-col gap-2">
           <label htmlFor={`${nameId}-since`} className="text-xl font-semibold">¿Desde cuándo la tienes? (si lo sabes)</label>
           <input
@@ -206,13 +211,13 @@ export function AccountEditScreen() {
 
       {asksValue && (
         <MoneyInput
-          label={t('account.valueToday')}
+          label={isAfore ? '¿Cuánto tienes hoy en tu Afore?' : t('account.valueToday')}
           value={valueText}
           onChange={(v) => {
             setValueText(v);
             setErrors((er) => ({ ...er, value: false }));
           }}
-          hint={t('account.valueTodayHint')}
+          hint={isAfore ? 'Viene en tu estado de cuenta de la Afore o en la app AforeMóvil.' : t('account.valueTodayHint')}
           error={errors.value && 'Escribe una cantidad o déjalo vacío'}
           size="normal"
         />

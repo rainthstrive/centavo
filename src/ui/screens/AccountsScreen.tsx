@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { t } from '../../i18n';
 import { formatMoney } from '../../money/money';
 import { isSpendable, listAccounts, restoreAccount, type Account } from '../../repos/accounts';
-import { investmentTotals, listInvestments, type Investment } from '../../repos/investments';
+import { investmentTotals, listInvestments, measuresGain, type Investment } from '../../repos/investments';
 import { annualText, gainText, investmentKinds } from '../investmentText';
 import { BigLink } from '../BigButton';
 import { accountIcon, describeBalance } from '../accountText';
@@ -96,7 +96,7 @@ export function AccountsScreen() {
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="text-xl font-semibold [overflow-wrap:anywhere]">{i.account.name}</span>
                       <span className="text-lg text-stone-800">Vale {formatMoney(i.value)}</span>
-                      <span className={`text-lg ${g.className}`}>{g.text}</span>
+                      {measuresGain(i.kind) && <span className={`text-lg ${g.className}`}>{g.text}</span>}
                       {i.annualBp !== null && <span className="text-lg text-stone-800">{annualText(i.annualBp)}</span>}
                     </span>
                     <span className="text-lg font-bold text-emerald-900 underline">Ver</span>

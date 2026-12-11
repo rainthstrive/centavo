@@ -9,12 +9,13 @@ import {
   setValue,
   type Investment,
   type InvestmentValue,
+  measuresGain,
 } from '../../repos/investments';
 import { BigLink } from '../BigButton';
 import { goalForInvestment } from '../../repos/goals';
 import { useDb } from '../DbContext';
 import { fullDate } from '../goalText';
-import { annualText, contributedText, gainText, investmentKinds, liquidityText, valuedText } from '../investmentText';
+import { aforeVoluntaryText, annualText, contributedText, gainText, investmentKinds, liquidityText, valuedText } from '../investmentText';
 import { MoneyInput } from '../MoneyInput';
 import { UndoToast } from '../UndoToast';
 import { today } from '../useMonth';
@@ -74,6 +75,7 @@ export function InvestmentScreen() {
   const kind = investmentKinds[inv.kind];
   const gain = gainText(inv);
   const annual = annualText(inv.annualBp);
+  const isAfore = !measuresGain(inv.kind);
 
   return (
     <div className="flex flex-col gap-6">
@@ -89,32 +91,41 @@ export function InvestmentScreen() {
       )}
 
       <section className="flex flex-col gap-1 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
-        <p className="text-lg text-stone-700">Vale hoy</p>
+        <p className="text-lg text-stone-700">{isAfore ? "Saldo de hoy" : "Vale hoy"}</p>
         <p className="text-4xl font-bold">{formatMoney(inv.value)}</p>
-        <p className={`text-xl ${gain.className}`}>{gain.text}</p>
-        {annual ? (
-          <p className="text-lg font-semibold">{annual}</p>
+        {isAfore ? (
+          <>
+            <p className="mt-2 text-lg">{aforeVoluntaryText(inv.contributed)}</p>
+            <p className="text-base text-stone-700">Lo demás lo ponen tu patrón y el gobierno, más lo que rinde.</p>
+          </>
         ) : (
-          inv.valuedOn && <p className="text-base text-stone-700">Cuánto rinde al año lo verás cuando la tengas 3 meses o más.</p>
+          <>
+            <p className={`text-xl ${gain.className}`}>{gain.text}</p>
+            {annual ? (
+              <p className="text-lg font-semibold">{annual}</p>
+            ) : (
+              inv.valuedOn && <p className="text-base text-stone-700">Cuánto rinde al año lo verás cuando la tengas 3 meses o más.</p>
+            )}
+            <p className="mt-2 text-lg">{contributedText(inv.contributed)}</p>
+          </>
         )}
-        <p className="mt-2 text-lg">{contributedText(inv.contributed)}</p>
         <p className="text-base text-stone-700">{valuedText(inv.valuedOn)}</p>
         <p className="mt-2 text-base text-stone-700">{liquidityText[inv.kind]}</p>
       </section>
 
       <section aria-label="Anotar cuánto vale hoy" className="flex flex-col gap-4 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
         <MoneyInput
-          label="¿Cuánto vale hoy?"
+          label={isAfore ? "¿Cuánto tienes hoy en tu Afore?" : "¿Cuánto vale hoy?"}
           value={valueText}
           onChange={(v) => {
             setValueText(v);
             setValueError(false);
           }}
-          hint="Viene en tu estado de cuenta o en la app de tu inversión. Con una vez al mes basta."
+          hint={isAfore ? "Viene en tu estado de cuenta de la Afore o en la app AforeMóvil. Con una vez al mes basta." : "Viene en tu estado de cuenta o en la app de tu inversión. Con una vez al mes basta."}
           error={valueError}
         />
         <button type="button" onClick={save} className="min-h-16 rounded-2xl bg-emerald-800 px-5 text-xl font-bold text-white">
-          Guardar lo que vale hoy
+          {isAfore ? 'Guardar mi saldo de hoy' : 'Guardar lo que vale hoy'}
         </button>
       </section>
       <UndoToast message={message} onUndo={last ? undo : undefined} />

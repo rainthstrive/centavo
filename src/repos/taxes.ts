@@ -167,3 +167,18 @@ export async function listDeductions(db: Db, year: number): Promise<Deduction[]>
   );
   return rows.map((r) => ({ ...r, paidCash: Boolean(r.paidCash) }));
 }
+
+/**
+ * Lo que pasaste en el año a tus cuentas de PPR o Afore con "Pasar dinero" (sin contar lo que sacaste).
+ * Sirve para recordar anotarlo como deducción: la app no lo hace sola porque en la Afore solo es deducible
+ * la aportación complementaria de retiro, y eso lo sabe la persona, no la app.
+ */
+export async function retirementTransfers(db: Db, year: number): Promise<Cents> {
+  const [row] = await db.query<{ total: number | null }>(
+    `SELECT SUM(t.amount) AS total FROM transactions t JOIN accounts a ON a.id = t.account_id
+      WHERE a.type = 'investment' AND a.investment_kind IN ('ppr', 'afore') AND t.transfer_id IS NOT NULL
+        AND t.amount > 0 AND substr(t.date, 1, 4) = ?`,
+    [String(year)],
+  );
+  return row?.total ?? 0;
+}
