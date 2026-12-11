@@ -2,7 +2,7 @@ import type { Db } from '../db/types';
 import type { Cents } from '../money/money';
 import { addMonths, daysBetween } from '../bills/dates';
 import { dueDates } from '../recurring/dates';
-import { historyMonths, remainingInCategory, spread, typicalMonth } from '../forecast/calc';
+import { historyMonths, hitRate, remainingInCategory, seasonalTypical, shiftMonth, spread, typicalMonth } from '../forecast/calc';
 import { dailyPlan, type DailyPlan } from '../forecast/daily';
 import { listAccounts, ownMoney, type Account } from './accounts';
 import { listBills } from './bills';
@@ -60,6 +60,19 @@ export interface MonthForecast {
   categories: CategoryForecast[];
   /** Efectivo y bancos día por día hasta fin de mes, y si algún pago no alcanza. */
   plan: DailyPlan;
+  /** Cuánto cambiaría tu efectivo y bancos en todo el mes: lo que te sobraría (o faltaría). */
+  monthNet: Cents;
+  /** Lo que se tomó del mismo mes del año pasado, si hay historia de un año. */
+  season: Season | null;
+}
+
+export interface Season {
+  /** El mismo mes del año pasado, 'YYYY-MM'. */
+  month: string;
+  /** Categorías en que ese mes gastaste más de lo normal y que este mes se esperan igual. */
+  expenses: { name: string; lastYear: Cents; typical: Cents }[];
+  /** Ingresos que ese mes llegaron de más (como el aguinaldo); no se cuentan hasta que lleguen. */
+  extraIncome: { name: string; amount: Cents }[];
 }
 
 /** Con menos meses que estos, el promedio engaña y solo se usa lo que ya está programado. */
@@ -161,6 +174,26 @@ export async function forecastMonth(db: Db, today: string): Promise<MonthForecas
     [`${history[0] ?? month}-01`, today],
   );
 
+  // Temporadas: el mismo mes del año pasado, si ya se anotaba desde entonces.
+  const lastYear = shiftMonth(month, -12);
+  const hasLastYear = !!first?.first && first.first <= `${lastYear}-05` && useHistory;
+  const lastYearRows = hasLastYear
+    ? await db.query<{ categoryId: string; kind: string; name: string; own: number; spent: number }>(
+        `SELECT c.id AS categoryId, c.kind, c.name, CASE WHEN a.type IN ('credit', 'loan') THEN 0 ELSE 1 END AS own,
+                -SUM(t.amount) AS spent
+           FROM transactions t
+           JOIN categories c ON c.id = t.category_id
+           JOIN accounts a ON a.id = t.account_id
+          WHERE substr(t.date, 1, 7) = ?
+          GROUP BY c.id, own`,
+        [lastYear],
+      )
+    : [];
+  const lastYearBy = (categoryId: string, ownOnly: boolean) =>
+    hasLastYear
+      ? lastYearRows.filter((r) => r.categoryId === categoryId && (!ownOnly || r.own)).reduce((a, r) => a + r.spent, 0)
+      : null;
+
   // Por categoría: gasto de cada mes de historia y de este mes, con todas las cuentas y solo con las propias.
   type Acc = { name: string; icon: string | null; all: Map<string, number>; own: Map<string, number> };
   const cats = new Map<string, Acc>();
@@ -190,12 +223,15 @@ export async function forecastMonth(db: Db, today: string): Promise<MonthForecas
   const series = (m: Map<string, number>) => history.map((h) => m.get(h) ?? 0);
   let dailyOut = 0;
   const categories: CategoryForecast[] = [];
+  const seasonal: Season['expenses'] = [];
   for (const [categoryId, c] of cats) {
-    const typicalOwn = useHistory ? typicalMonth(series(c.own)) : 0;
+    const typicalOwn = useHistory ? seasonalTypical(typicalMonth(series(c.own)), lastYearBy(categoryId, true)) : 0;
     const knownOwn = knownBy(categoryId, true);
     dailyOut += remainingInCategory(typicalOwn, c.own.get(month) ?? 0, knownOwn) - knownOwn;
 
-    const typical = useHistory ? typicalMonth(series(c.all)) : 0;
+    const usual = useHistory ? typicalMonth(series(c.all)) : 0;
+    const typical = useHistory ? seasonalTypical(usual, lastYearBy(categoryId, false)) : 0;
+    if (typical > usual) seasonal.push({ name: c.name, lastYear: typical, typical: usual });
     const spent = c.all.get(month) ?? 0;
     const expected = spent + remainingInCategory(typical, spent, knownBy(categoryId, false));
     if (typical > 0 || spent > 0 || expected > 0) {
@@ -231,8 +267,74 @@ export async function forecastMonth(db: Db, today: string): Promise<MonthForecas
     dailyOut,
   );
 
+  // Lo que te sobra en el mes: final esperado menos con lo que empezaste el mes.
+  const [soFar] = await db.query<{ net: number | null }>(
+    `SELECT SUM(t.amount) AS net FROM transactions t JOIN accounts a ON a.id = t.account_id
+      WHERE a.archived = 0 AND a.type NOT IN ('credit', 'loan') AND t.date >= ? AND t.date <= ?`,
+    [`${month}-01`, today],
+  );
+  const monthNet = end - (haveNow - (soFar?.net ?? 0));
+
+  let season: Season | null = null;
+  if (hasLastYear) {
+    // Ingresos de ese mes muy por encima de su promedio reciente (por ejemplo, el aguinaldo).
+    const extraIncome: Season['extraIncome'] = [];
+    const recentIncome = await db.query<{ categoryId: string; total: number }>(
+      `SELECT t.category_id AS categoryId, SUM(t.amount) AS total FROM transactions t
+         JOIN categories c ON c.id = t.category_id
+        WHERE c.kind = 'income' AND substr(t.date, 1, 7) >= ? AND substr(t.date, 1, 7) < ?
+        GROUP BY t.category_id`,
+      [history[0]!, month],
+    );
+    for (const r of lastYearRows.filter((x) => x.kind === 'income')) {
+      const amount = -r.spent;
+      const avg = (recentIncome.find((x) => x.categoryId === r.categoryId)?.total ?? 0) / monthsOfData;
+      if (amount > 1.5 * avg && amount - avg >= 500_00) extraIncome.push({ name: r.name, amount });
+    }
+    if (seasonal.length || extraIncome.length) season = { month: lastYear, expenses: seasonal, extraIncome };
+  }
+
   return {
     today, endDate, haveNow, incoming, fixedOut, cardsOut, dailyOut, end, low, high,
-    monthsOfData, items, billsWithoutAmount, categories, plan,
+    monthsOfData, items, billsWithoutAmount, categories, plan, monthNet, season,
   };
+}
+
+/** Guarda la primera predicción del mes (las siguientes no la cambian), para medir después qué tanto acertó. */
+export async function rememberForecast(db: Db, f: MonthForecast, now = new Date()): Promise<void> {
+  const predictedSpend = f.categories.reduce((s, c) => s + c.expected, 0);
+  await db.run(
+    `INSERT OR IGNORE INTO forecast_snapshots (month, made_on, predicted_spend, predicted_end, months_of_data, created_at)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [f.today.slice(0, 7), f.today, predictedSpend, f.end, f.monthsOfData, now.toISOString()],
+  );
+}
+
+export interface ForecastCheck {
+  month: string;
+  madeOn: string;
+  predicted: Cents;
+  actual: Cents;
+  /** 0 a 100. */
+  hit: number;
+}
+
+/** Meses ya cerrados con su predicción y lo que de verdad gastaste, del más reciente al más viejo (máximo 3). */
+export async function forecastChecks(db: Db, today: string): Promise<ForecastCheck[]> {
+  const rows = await db.query<{ month: string; madeOn: string; predicted: number }>(
+    `SELECT month, made_on AS madeOn, predicted_spend AS predicted FROM forecast_snapshots
+      WHERE month < ? AND months_of_data >= ? ORDER BY month DESC LIMIT 3`,
+    [today.slice(0, 7), MIN_MONTHS],
+  );
+  const out: ForecastCheck[] = [];
+  for (const r of rows) {
+    const [a] = await db.query<{ actual: number | null }>(
+      `SELECT -SUM(t.amount) AS actual FROM transactions t JOIN categories c ON c.id = t.category_id
+        WHERE c.kind = 'expense' AND substr(t.date, 1, 7) = ?`,
+      [r.month],
+    );
+    const actual = a?.actual ?? 0;
+    out.push({ ...r, actual, hit: hitRate(r.predicted, actual) });
+  }
+  return out;
 }

@@ -22,6 +22,7 @@ export const TABLES = [
   'tax_years',
   'tax_deductions',
   'recurring',
+  'forecast_snapshots',
 ] as const;
 
 export const LAST_BACKUP_KEY = 'last_backup_at';

@@ -17,7 +17,7 @@ import { listAccounts, ownMoney } from '../../repos/accounts';
 import { Link, useNavigate } from 'react-router';
 import { onboardingStep } from '../../repos/onboarding';
 import { currentMonth, today } from '../useMonth';
-import { forecastMonth } from '../../repos/forecast';
+import { forecastMonth, rememberForecast } from '../../repos/forecast';
 import { forecastHeadline } from '../forecastText';
 
 export function HomeScreen() {
@@ -39,7 +39,9 @@ export function HomeScreen() {
     const rows = await spendByCategory(db, currentMonth());
     setSpent(rows.reduce((sum, r) => sum + r.spent, 0));
     setHaveNow(ownMoney(await listAccounts(db)));
-    setForecast(forecastHeadline(await forecastMonth(db, today())));
+    const f = await forecastMonth(db, today());
+    void rememberForecast(db, f);
+    setForecast(forecastHeadline(f));
   }
 
   async function undoAutoRuns() {

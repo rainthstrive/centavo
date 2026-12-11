@@ -1,6 +1,9 @@
 import { longDate } from '../bills/reminders';
 import { formatMoney, type Cents } from '../money/money';
-import { MIN_MONTHS, type MonthForecast } from '../repos/forecast';
+import { MIN_MONTHS, type ForecastCheck, type MonthForecast } from '../repos/forecast';
+import { estimatedDate } from '../goals/calc';
+import type { GoalOverview } from '../repos/goals';
+import { monthLabel } from './budgetText';
 
 /** Una predicción no es exacta: se redondea a cientos de pesos (a decenas si es poco) para que se lea como "unos". */
 export function about(cents: Cents): string {
@@ -48,6 +51,15 @@ export function forecastReasons(f: MonthForecast): string[] {
   } else {
     out.push('Este mes ya gastaste lo que sueles gastar en el día a día, así que no restamos más.');
   }
+  if (f.season) {
+    const when = monthYear(f.season.month);
+    for (const e of f.season.expenses) {
+      out.push(`En ${when} gastaste ${formatMoney(e.lastYear)} en ${e.name}, más de lo normal (${formatMoney(e.typical)}), así que este mes esperamos lo mismo.`);
+    }
+    for (const i of f.season.extraIncome) {
+      out.push(`En ${when} te llegaron ${formatMoney(i.amount)} de ${i.name}. No lo contamos hasta que llegue; si llega, te quedará más.`);
+    }
+  }
   for (const name of f.billsWithoutAmount) {
     out.push(`${name} vence este mes, pero como nunca lo has pagado aquí, no sabemos cuánto llega y no lo contamos.`);
   }
@@ -75,7 +87,34 @@ export function planText(f: MonthForecast): { text: string; tone: 'good' | 'warn
     };
   }
   return {
-    text: `Te alcanza para todos tus pagos de este mes. El día más justo es el ${longDate(lowest.date)}, con unos ${about(lowest.balance)}.`,
+    text: `Te alcanza para todos tus pagos de este mes. El día más justo es ${lowest.date === f.today ? 'hoy' : `el ${longDate(lowest.date)}`}, con unos ${about(lowest.balance)}.`,
     tone: 'good',
   };
+}
+
+/** Cuándo llegarías a una meta si apartas cada mes lo que te sobraría este mes. */
+export function goalPace(g: GoalOverview, monthNet: Cents, today: string): string | null {
+  if (g.plan.remaining <= 0) return null;
+  if (monthNet <= 0) return null;
+  const date = estimatedDate(today, g.plan.remaining, monthNet);
+  if (!date) return null;
+  return `${g.name}: si apartas eso cada mes, llegarías en ${monthYear(date.slice(0, 7))}.`;
+}
+
+export function monthNetText(monthNet: Cents): string {
+  if (monthNet > 0) return `Este mes te sobrarían unos ${about(monthNet)}.`;
+  if (monthNet < 0) return `Este mes saldría más de lo que entra: unos ${about(-monthNet)}. Por ahora no te alcanzaría para apartar.`;
+  return 'Este mes quedarías igual que como empezaste.';
+}
+
+/** "En noviembre calculamos $X y gastaste $Y: acertamos 92 %". */
+export function checkLine(c: ForecastCheck): string {
+  const when = monthLabel(c.month).split(' ')[0]!.toLowerCase();
+  return `En ${when} calculamos que gastarías ${formatMoney(c.predicted)} y gastaste ${formatMoney(c.actual)}: acertamos ${c.hit} %.`;
+}
+
+/** 'diciembre de 2025'. */
+function monthYear(month: string): string {
+  const [name, year] = monthLabel(month).split(' ');
+  return `${name!.toLowerCase()} de ${year}`;
 }
