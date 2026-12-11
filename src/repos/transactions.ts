@@ -47,3 +47,118 @@ export function spendByCategory(db: Db, month: string): Promise<CategorySpend[]>
     [month],
   );
 }
+
+export interface NewIncome {
+  accountId: string;
+  categoryId: string;
+  /** Importe positivo en centavos; se guarda como entrada de dinero. */
+  amount: Cents;
+  date: string;
+  note?: string;
+}
+
+export async function addIncome(db: Db, i: NewIncome, now = new Date()): Promise<string> {
+  if (!Number.isSafeInteger(i.amount) || i.amount <= 0) {
+    throw new Error('El importe debe ser mayor a cero');
+  }
+  const id = newId();
+  await db.run(
+    `INSERT INTO transactions (id, account_id, date, amount, category_id, note, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [id, i.accountId, i.date, i.amount, i.categoryId, i.note ?? null, now.toISOString()],
+  );
+  return id;
+}
+
+export interface MonthTotals {
+  month: string;
+  income: Cents;
+  expense: Cents;
+}
+
+/**
+ * Lo que entró y salió en cada mes, del más viejo al más nuevo, incluyendo meses sin movimientos.
+ * Solo cuenta movimientos con categoría de gasto o de ingreso (no traspasos entre cuentas).
+ */
+export async function monthlyTotals(db: Db, lastMonth: string, count: number): Promise<MonthTotals[]> {
+  const months = Array.from({ length: count }, (_, i) => shiftMonth(lastMonth, i - count + 1));
+  const rows = await db.query<MonthTotals>(
+    `SELECT substr(t.date, 1, 7) AS month,
+            COALESCE(SUM(CASE WHEN c.kind = 'income' THEN t.amount END), 0) AS income,
+            COALESCE(-SUM(CASE WHEN c.kind = 'expense' THEN t.amount END), 0) AS expense
+       FROM transactions t
+       JOIN categories c ON c.id = t.category_id
+      WHERE t.transfer_id IS NULL AND substr(t.date, 1, 7) BETWEEN ? AND ?
+      GROUP BY month`,
+    [months[0]!, lastMonth],
+  );
+  const byMonth = new Map(rows.map((r) => [r.month, r]));
+  return months.map((month) => byMonth.get(month) ?? { month, income: 0, expense: 0 });
+}
+
+/** Suma o resta meses a 'YYYY-MM'. */
+export function shiftMonth(month: string, delta: number): string {
+  const total = Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7)) - 1 + delta;
+  return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, '0')}`;
+}
+
+/** Parte del ingreso que no se gastó (0.25 = 25 %), o null si no hubo ingresos. Puede ser negativa. */
+export function savingsRate(t: Pick<MonthTotals, 'income' | 'expense'>): number | null {
+  if (t.income <= 0) return null;
+  return (t.income - t.expense) / t.income;
+}
+
+export interface Movement {
+  id: string;
+  date: string;
+  amount: Cents;
+  categoryName: string | null;
+  icon: string | null;
+  accountName: string;
+  note: string | null;
+  payee: string | null;
+  /** Los pagos de recibos se deshacen desde el recibo, para no dejar el recibo marcado como pagado. */
+  fromBill: boolean;
+}
+
+/** Movimientos del mes, del más reciente al más viejo. */
+export function listMovements(db: Db, month: string): Promise<Movement[]> {
+  return db.query<Movement>(
+    `SELECT t.id, t.date, t.amount, c.name AS categoryName, c.icon, a.name AS accountName, t.note, t.payee,
+            EXISTS (SELECT 1 FROM bill_payments p WHERE p.transaction_id = t.id) AS fromBill
+       FROM transactions t
+       JOIN accounts a ON a.id = t.account_id
+       LEFT JOIN categories c ON c.id = t.category_id
+      WHERE substr(t.date, 1, 7) = ?
+      ORDER BY t.date DESC, t.created_at DESC`,
+    [month],
+  ).then((rows) => rows.map((r) => ({ ...r, fromBill: Boolean(r.fromBill) })));
+}
+
+interface TransactionRow {
+  id: string;
+  account_id: string;
+  date: string;
+  amount: Cents;
+  currency: string;
+  category_id: string | null;
+  payee: string | null;
+  note: string | null;
+  transfer_id: string | null;
+  created_at: string;
+}
+
+/** Borra un movimiento y lo devuelve, para poder deshacer con `restoreTransaction`. */
+export async function removeTransaction(db: Db, id: string): Promise<TransactionRow | undefined> {
+  const [row] = await db.query<TransactionRow>('SELECT * FROM transactions WHERE id = ?', [id]);
+  if (row) await deleteTransaction(db, id);
+  return row;
+}
+
+export async function restoreTransaction(db: Db, row: TransactionRow): Promise<void> {
+  await db.run(
+    `INSERT INTO transactions (id, account_id, date, amount, currency, category_id, payee, note, transfer_id, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [row.id, row.account_id, row.date, row.amount, row.currency, row.category_id, row.payee, row.note, row.transfer_id, row.created_at],
+  );
+}

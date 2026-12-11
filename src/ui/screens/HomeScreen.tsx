@@ -49,9 +49,11 @@ export function HomeScreen() {
       </section>
       <div className="flex flex-col gap-4">
         <BigLink to="/gasto" icon="➕" label={t('home.addExpense')} primary />
+        <BigLink to="/ingreso" icon="💰" label={t('home.addIncome')} />
         <BigLink to="/recibos" icon="🧾" label={t('home.bills')} detail={billsDetail} />
         <BigLink to="/metas" icon="🎯" label={t('home.goals')} detail={goalDetail} detailTone="info" />
         <BigLink to="/resumen" icon="📊" label={t('home.summary')} detail={budgetDetail} />
+        <BigLink to="/cuentas" icon="🏦" label={t('home.accounts')} />
       </div>
     </div>
   );

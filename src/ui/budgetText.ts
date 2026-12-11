@@ -40,3 +40,8 @@ const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Juli
 export function monthLabel(month: string): string {
   return `${monthNames.at(Number(month.slice(5, 7)) - 1)} ${month.slice(0, 4)}`;
 }
+
+/** 'Dic 26' para listas compactas. */
+export function shortMonthLabel(month: string): string {
+  return `${monthNames.at(Number(month.slice(5, 7)) - 1)!.slice(0, 3)} ${month.slice(2, 4)}`;
+}
