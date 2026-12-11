@@ -1,17 +1,27 @@
 import { useEffect, useState } from 'react';
 import { t } from '../../i18n';
 import { formatMoney } from '../../money/money';
+import { listBills } from '../../repos/bills';
 import { spendByCategory } from '../../repos/transactions';
 import { BigLink } from '../BigButton';
 import { useDb } from '../DbContext';
-import { currentMonth } from '../useMonth';
+import { currentMonth, today } from '../useMonth';
 
 export function HomeScreen() {
   const db = useDb();
   const [spent, setSpent] = useState<number | null>(null);
+  const [billsDetail, setBillsDetail] = useState<string | undefined>();
 
   useEffect(() => {
     spendByCategory(db, currentMonth()).then((rows) => setSpent(rows.reduce((sum, r) => sum + r.spent, 0)));
+    listBills(db, today()).then((bills) => {
+      const overdue = bills.filter((b) => b.status === 'overdue').length;
+      const soon = bills.filter((b) => b.status === 'today' || b.status === 'soon').length;
+      const parts = [];
+      if (overdue) parts.push(`${overdue} ${overdue === 1 ? 'vencido' : 'vencidos'}`);
+      if (soon) parts.push(`${soon} por vencer`);
+      setBillsDetail(parts.length ? parts.join(', ') : undefined);
+    });
   }, [db]);
 
   return (
@@ -23,7 +33,7 @@ export function HomeScreen() {
       </section>
       <div className="flex flex-col gap-4">
         <BigLink to="/gasto" icon="➕" label={t('home.addExpense')} primary />
-        <BigLink to="/recibos" icon="🧾" label={t('home.bills')} />
+        <BigLink to="/recibos" icon="🧾" label={t('home.bills')} detail={billsDetail} />
         <BigLink to="/metas" icon="🎯" label={t('home.goals')} />
         <BigLink to="/resumen" icon="📊" label={t('home.summary')} />
       </div>

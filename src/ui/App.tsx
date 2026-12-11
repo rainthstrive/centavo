@@ -5,6 +5,9 @@ import { HomeScreen } from './screens/HomeScreen';
 import { ExpenseScreen } from './screens/ExpenseScreen';
 import { SummaryScreen } from './screens/SummaryScreen';
 import { ComingSoonScreen } from './screens/ComingSoonScreen';
+import { BillsScreen } from './screens/BillsScreen';
+import { AddBillScreen } from './screens/AddBillScreen';
+import { BillDetailScreen } from './screens/BillDetailScreen';
 
 export function App() {
   return (
@@ -14,7 +17,9 @@ export function App() {
           <Route element={<Layout />}>
             <Route index element={<HomeScreen />} />
             <Route path="gasto" element={<ExpenseScreen />} />
-            <Route path="recibos" element={<ComingSoonScreen text="soon.bills" />} />
+            <Route path="recibos" element={<BillsScreen />} />
+            <Route path="recibos/nuevo" element={<AddBillScreen />} />
+            <Route path="recibos/:id" element={<BillDetailScreen />} />
             <Route path="metas" element={<ComingSoonScreen text="soon.goals" />} />
             <Route path="resumen" element={<SummaryScreen />} />
           </Route>

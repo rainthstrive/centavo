@@ -2,6 +2,8 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { openCapacitorDb } from '../db/capacitor';
 import { migrate } from '../db/migrations';
 import { seedIfEmpty } from '../db/seed';
+import { syncBillReminders } from '../bills/sync';
+import { today } from './useMonth';
 import type { Db } from '../db/types';
 import { t } from '../i18n';
 
@@ -13,6 +15,8 @@ function openOnce(): Promise<Db> {
     const db = await openCapacitorDb();
     await migrate(db);
     await seedIfEmpty(db);
+    // Al abrir, reprogramar avisos por si cambió la fecha desde la última vez (sin pedir permiso).
+    void syncBillReminders(db, today());
     return db;
   })();
   return opening;
