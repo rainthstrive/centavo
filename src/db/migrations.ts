@@ -1,0 +1,73 @@
+import type { Db } from './types';
+
+/**
+ * Migraciones del esquema, en orden. Nunca se edita una migración publicada:
+ * cada cambio va en una nueva al final de la lista.
+ *
+ * Convenciones:
+ * - Importes en centavos (INTEGER), nunca con decimales.
+ * - Ids de texto (UUID) para poder fusionar respaldos de varios dispositivos.
+ * - Fechas como texto ISO 'YYYY-MM-DD'.
+ */
+export const migrations: string[] = [
+  // 1: cuentas, categorías y movimientos
+  `
+  CREATE TABLE settings (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  );
+
+  CREATE TABLE accounts (
+    id               TEXT PRIMARY KEY,
+    name             TEXT NOT NULL,
+    type             TEXT NOT NULL CHECK (type IN ('cash', 'debit', 'credit', 'investment', 'loan')),
+    currency         TEXT NOT NULL DEFAULT 'MXN',
+    opening_balance  INTEGER NOT NULL DEFAULT 0,
+    statement_day    INTEGER CHECK (statement_day BETWEEN 1 AND 31),
+    payment_due_day  INTEGER CHECK (payment_due_day BETWEEN 1 AND 31),
+    credit_limit     INTEGER,
+    archived         INTEGER NOT NULL DEFAULT 0,
+    created_at       TEXT NOT NULL
+  );
+
+  CREATE TABLE categories (
+    id         TEXT PRIMARY KEY,
+    name       TEXT NOT NULL,
+    kind       TEXT NOT NULL CHECK (kind IN ('expense', 'income')),
+    parent_id  TEXT REFERENCES categories(id),
+    icon       TEXT,
+    sort_order INTEGER NOT NULL DEFAULT 0
+  );
+
+  CREATE TABLE transactions (
+    id           TEXT PRIMARY KEY,
+    account_id   TEXT NOT NULL REFERENCES accounts(id),
+    date         TEXT NOT NULL,
+    amount       INTEGER NOT NULL,
+    currency     TEXT NOT NULL DEFAULT 'MXN',
+    category_id  TEXT REFERENCES categories(id),
+    payee        TEXT,
+    note         TEXT,
+    transfer_id  TEXT,
+    created_at   TEXT NOT NULL
+  );
+
+  CREATE INDEX idx_transactions_date ON transactions(date);
+  CREATE INDEX idx_transactions_account ON transactions(account_id, date);
+  CREATE INDEX idx_transactions_category ON transactions(category_id, date);
+  `,
+];
+
+/** Aplica las migraciones pendientes usando PRAGMA user_version como contador. */
+export async function migrate(db: Db): Promise<number> {
+  const [row] = await db.query<{ user_version: number }>('PRAGMA user_version');
+  const current = row?.user_version ?? 0;
+  for (let i = current; i < migrations.length; i++) {
+    const sql = migrations[i]!;
+    await db.transaction(async () => {
+      await db.execute(sql);
+      await db.execute(`PRAGMA user_version = ${i + 1}`);
+    });
+  }
+  return migrations.length;
+}
