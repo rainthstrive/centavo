@@ -37,7 +37,7 @@ export async function openCapacitorDb(): Promise<Db> {
     ? await sqlite.retrieveConnection(DB_NAME, false)
     : await sqlite.createConnection(DB_NAME, !isWeb, isWeb ? 'no-encryption' : 'secret', 1, false);
   await conn.open();
-  // En el navegador, jeep-sqlite no guarda en IndexedDB al cerrar una transacción: hay que pedirlo.
+  // En el navegador, jeep-sqlite no guarda en IndexedDB por sí solo: hay que pedirlo tras cada cambio confirmado.
   return wrap(conn, isWeb ? () => sqlite.saveToStore(DB_NAME) : async () => {});
 }
 
@@ -46,9 +46,11 @@ function wrap(conn: SQLiteDBConnection, afterCommit: () => Promise<void>): Db {
   return {
     async execute(sql) {
       await conn.execute(sql, false);
+      if (!inTransaction) await afterCommit();
     },
     async run(sql, params: SqlValue[] = []) {
       const res = await conn.run(sql, params, false);
+      if (!inTransaction) await afterCommit();
       return { changes: res.changes?.changes ?? 0 };
     },
     async query<T>(sql: string, params: SqlValue[] = []) {

@@ -21,6 +21,7 @@ export const TABLES = [
   'goal_contributions',
   'tax_years',
   'tax_deductions',
+  'recurring',
 ] as const;
 
 export const LAST_BACKUP_KEY = 'last_backup_at';
