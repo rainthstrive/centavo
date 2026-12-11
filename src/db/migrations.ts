@@ -240,6 +240,23 @@ export const migrations: string[] = [
   );
   CREATE INDEX idx_goal_investments_goal ON goal_investments(goal_id);
   `,
+  // 14: facturas CFDI importadas desde su XML. El folio fiscal (UUID) es la llave: así la misma factura no se
+  // anote dos veces. Apunta al gasto y a la deducción que se crearon con ella (cualquiera puede faltar). Sin llave
+  // foránea a propósito: el gasto o la deducción se pueden borrar por su lado sin tocar esta tabla.
+  `
+  CREATE TABLE invoices (
+    uuid            TEXT PRIMARY KEY,
+    date            TEXT NOT NULL,
+    total           INTEGER NOT NULL,
+    issuer_rfc      TEXT NOT NULL,
+    issuer_name     TEXT,
+    cfdi_use        TEXT,
+    payment_form    TEXT,
+    transaction_id  TEXT,
+    deduction_id    TEXT,
+    created_at      TEXT NOT NULL
+  );
+  `,
 ];
 
 /** Aplica las migraciones pendientes usando PRAGMA user_version como contador. */

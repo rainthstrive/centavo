@@ -64,6 +64,7 @@ Marca cada punto. Si algo falla, anota el modelo del teléfono y la versión de 
 - [ ] Una inversión con "¿Desde cuándo la tienes?" de hace más de 3 meses dice "Rinde cerca de … % al año".
 - [ ] En una meta, "Ligar una inversión": lo que llevas sube con lo que vale; con un PPR en la meta de casa sale el aviso de impuestos.
 - [ ] Agrega tu Afore con su saldo; pasa dinero a ella y en Mis impuestos sale "Anotar … como deducción".
+- [ ] Mis impuestos → Traer una factura (XML): se abre el selector de archivos y una factura médica con tu RFC se anota como gasto y deducción.
 - [ ] Inicio → Todo lo que tienes: el total es efectivo y bancos + inversiones − tarjetas.
 
 **Uso**
