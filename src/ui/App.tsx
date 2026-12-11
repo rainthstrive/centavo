@@ -24,6 +24,7 @@ import { CsvScreen } from './screens/CsvScreen';
 import { OnboardingScreen } from './screens/OnboardingScreen';
 import { RecurringScreen } from './screens/RecurringScreen';
 import { RecurringEditScreen } from './screens/RecurringEditScreen';
+import { ForecastScreen } from './screens/ForecastScreen';
 
 export function App() {
   return (
@@ -54,6 +55,7 @@ export function App() {
             <Route path="fijos" element={<RecurringScreen />} />
             <Route path="fijos/nuevo" element={<RecurringEditScreen />} />
             <Route path="fijos/:id" element={<RecurringEditScreen />} />
+            <Route path="prevision" element={<ForecastScreen />} />
             <Route path="resumen" element={<SummaryScreen />} />
             <Route path="presupuesto" element={<BudgetListScreen />} />
             <Route path="presupuesto/:categoryId" element={<BudgetEditScreen />} />

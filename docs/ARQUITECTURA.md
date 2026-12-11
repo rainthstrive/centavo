@@ -112,6 +112,21 @@ Reglas de dominio que conviene saber:
 - Limitaciones conocidas: no considera otros ingresos (RESICO, arrendamiento, intereses), subsidio al empleo ni
   el tope de 750,000 UDIS de intereses hipotecarios; el tope de donativos usa el ingreso del año.
 
+## Predicción de gastos
+
+`src/repos/forecast.ts` (`forecastMonth`) responde "¿con cuánto llego a fin de mes?" sin red ni librerías:
+
+- **Lo seguro** (`knownItems`): Pagos e Ingresos Fijos que faltan en el mes, recibos por vencer con el importe del
+  último pago, y el pago para no generar intereses de cada tarjeta que vence en el mes (ya incluye la mensualidad de
+  meses sin intereses). Un fijo cargado a la tarjeta no mueve efectivo ni bancos hasta pagar la tarjeta.
+- **Lo variable** (`src/forecast/calc.ts`): por categoría, `typicalMonth` promedia los últimos meses completos
+  (hasta 6), con más peso a los recientes y topando meses raros al doble de la mediana. Lo que falta es
+  `max(lo programado, lo normal − lo que ya llevas)`, así un fijo no se cuenta dos veces.
+- Solo cuenta gasto de efectivo y bancos; lo de tarjeta entra por su pago. Los ingresos solo cuentan si son fijos.
+- Con menos de 2 meses de historia solo se usa lo seguro. Con 3 o más se muestra un rango con la variación entre
+  meses, proporcional a los días que faltan.
+- `src/ui/forecastText.ts` arma las frases y el "¿por qué?"; la pantalla es `/prevision`.
+
 ## Pruebas
 
 - Unitarias y de base de datos con Vitest y `node:sqlite` (`npm test`). Cada repositorio y cálculo tiene las suyas.
@@ -143,9 +158,12 @@ Reglas de dominio que conviene saber:
   - ✅ Exportar e importar CSV
   - ✅ Comercios, etiquetas y sugerir la última categoría
   - ✅ Impuestos de asalariados: anual, deducciones, PPR, devolución
-  - Pendiente, en orden de prioridad:
-    1. Versión instalable: APK de Android generado en CI (`.github/workflows/android.yml`) y prueba en
-       teléfono real con [la guía](PRUEBA-TELEFONO.md). Después, firmar la versión de publicación.
-  - Pospuesto: mover textos a traducciones e inglés.
+  - ✅ Versión instalable: APK firmado en CI (`.github/workflows/android.yml`), probado en teléfono real
+- **Fase 1.5, predicción de gastos** (antes de la fase 2)
+  - ✅ P1, fin de mes: Pagos e Ingresos Fijos, recibos, pago de tarjetas y lo que sueles gastar por categoría,
+    con su "¿por qué?" (`src/repos/forecast.ts`, `src/forecast/calc.ts`)
+  - P2: saldo día por día hasta la próxima quincena y aviso de saldo bajo antes de un pago
+  - P3: temporadas (aguinaldo, cuesta de enero, regreso a clases), fecha estimada de la meta y "qué tanto acertó"
 - **Fase 2, inversiones**: dividir un gasto en varias categorías, CETES, fondos, Afore, rendimiento, patrimonio neto, RESICO, CFDI y hoja de la anual.
 - **Fase 3, ecosistema**: sincronización entre equipos sin servidor, multimoneda, proyecciones.
+- **Backlog sin fecha**: mover textos a traducciones e inglés.

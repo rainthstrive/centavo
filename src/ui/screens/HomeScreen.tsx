@@ -14,14 +14,17 @@ import { UndoToast } from '../UndoToast';
 import { BigLink } from '../BigButton';
 import { useDb } from '../DbContext';
 import { listAccounts, ownMoney } from '../../repos/accounts';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { onboardingStep } from '../../repos/onboarding';
 import { currentMonth, today } from '../useMonth';
+import { forecastMonth } from '../../repos/forecast';
+import { forecastHeadline } from '../forecastText';
 
 export function HomeScreen() {
   const db = useDb();
   const [spent, setSpent] = useState<number | null>(null);
   const [haveNow, setHaveNow] = useState<number | null>(null);
+  const [forecast, setForecast] = useState<{ text: string; tone: 'good' | 'warn' } | null>(null);
   const [billsDetail, setBillsDetail] = useState<string | undefined>();
   const [budgetDetail, setBudgetDetail] = useState<string | undefined>();
   const [goalDetail, setGoalDetail] = useState<string | undefined>();
@@ -36,6 +39,7 @@ export function HomeScreen() {
     const rows = await spendByCategory(db, currentMonth());
     setSpent(rows.reduce((sum, r) => sum + r.spent, 0));
     setHaveNow(ownMoney(await listAccounts(db)));
+    setForecast(forecastHeadline(await forecastMonth(db, today())));
   }
 
   async function undoAutoRuns() {
@@ -110,6 +114,17 @@ export function HomeScreen() {
           <p className="mt-2 text-lg text-stone-700">
             Tienes hoy en efectivo y bancos: <strong className="text-stone-900">{formatMoney(haveNow)}</strong>
           </p>
+        )}
+        {forecast && (
+          <Link
+            to="/prevision"
+            className={`mt-3 flex min-h-16 flex-col justify-center rounded-xl px-4 py-3 text-lg font-semibold ring-2 ${
+              forecast.tone === 'warn' ? 'bg-amber-50 text-amber-900 ring-amber-600' : 'bg-emerald-50 text-emerald-900 ring-emerald-700'
+            }`}
+          >
+            <span>🔮 {forecast.text}</span>
+            <span className="font-normal text-stone-700 underline">¿Por qué?</span>
+          </Link>
         )}
       </section>
       <UndoToast message={autoMessage} onUndo={autoRuns.length ? undoAutoRuns : undefined} />
