@@ -99,6 +99,35 @@ export const migrations: string[] = [
     UNIQUE (category_id, start_month)
   );
   `,
+
+  // 4: metas de ahorro. kind = 'home' agrega los datos para comprar casa.
+  // Porcentajes en puntos base (10 % = 1000) para no guardar decimales.
+  `
+  CREATE TABLE goals (
+    id                  TEXT PRIMARY KEY,
+    name                TEXT NOT NULL,
+    kind                TEXT NOT NULL CHECK (kind IN ('general', 'home')),
+    icon                TEXT,
+    target_amount       INTEGER NOT NULL DEFAULT 0 CHECK (target_amount >= 0),
+    target_date         TEXT,
+    home_price          INTEGER,
+    down_payment_bp     INTEGER,
+    closing_costs_bp    INTEGER,
+    infonavit_balance   INTEGER NOT NULL DEFAULT 0,
+    archived            INTEGER NOT NULL DEFAULT 0,
+    created_at          TEXT NOT NULL
+  );
+
+  CREATE TABLE goal_contributions (
+    id         TEXT PRIMARY KEY,
+    goal_id    TEXT NOT NULL REFERENCES goals(id),
+    date       TEXT NOT NULL,
+    amount     INTEGER NOT NULL,
+    created_at TEXT NOT NULL
+  );
+
+  CREATE INDEX idx_goal_contributions_goal ON goal_contributions(goal_id, date);
+  `,
 ];
 
 /** Aplica las migraciones pendientes usando PRAGMA user_version como contador. */
