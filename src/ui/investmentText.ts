@@ -48,3 +48,12 @@ export function annualText(annualBp: number | null): string | null {
   const pct = (Math.abs(annualBp) / 100).toLocaleString('es-MX', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   return annualBp >= 0 ? `Rinde cerca de ${pct} % al año` : `Pierde cerca de ${pct} % al año`;
 }
+
+/** Cuándo y cómo se puede sacar el dinero de cada clase de inversión, en una frase. */
+export const liquidityText: Record<InvestmentKind, string> = {
+  cetes: 'Se puede sacar; cada CETE se paga al vencer su plazo.',
+  fondo: 'Se puede sacar, normalmente en pocos días.',
+  acciones: 'Se puede vender cuando quieras, pero su valor sube y baja.',
+  ppr: 'Es para tu retiro: si lo sacas antes de los 65 años, pagas impuestos sobre lo que sacas.',
+  otra: 'Revisa en tu contrato cuándo lo puedes sacar.',
+};

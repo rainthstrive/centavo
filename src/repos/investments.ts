@@ -100,6 +100,12 @@ export function summarizeInvestment(account: Account, moves: InvestmentMove[], v
   };
 }
 
+/**
+ * ¿Se puede sacar sin castigo? El PPR es para el retiro: sacarlo antes de los 65 años (salvo invalidez) hace que
+ * pagues impuestos sobre lo que sacas. Las demás se pueden sacar, aunque algunas tardan o cambian de valor.
+ */
+export const isLocked = (kind: InvestmentKind) => kind === 'ppr';
+
 /** Columnas de investment_values con los nombres que usa la app. */
 const valueCols = 'id, account_id AS accountId, date, value, created_at AS createdAt';
 

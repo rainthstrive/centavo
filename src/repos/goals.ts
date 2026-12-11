@@ -2,12 +2,16 @@ import { newId } from '../db/id';
 import type { Db } from '../db/types';
 import { estimatedDate, homeTarget, planGoal, type GoalPlan } from '../goals/calc';
 import type { Cents } from '../money/money';
+import type { InvestmentKind } from './accounts';
+import { getAccount } from './accounts';
+import { isLocked, listInvestments } from './investments';
 
 /**
  * Metas de ahorro, incluida la de comprar casa.
  * Lo apartado vive en `goal_contributions` y no mueve dinero entre cuentas: es una "alcancía" de la app.
  * La meta de casa calcula cuánto juntar (enganche + escrituración) a partir del precio y suma el saldo de
- * Infonavit. Los cálculos puros están en `goals/calc.ts`.
+ * Infonavit. Una meta también puede tener inversiones ligadas (`goal_investments`): lo que valen hoy cuenta como
+ * parte de lo que llevas. Los cálculos puros están en `goals/calc.ts`.
  */
 
 /** `general` (juntar una cantidad) o `home` (comprar casa, con enganche y escrituración). */
@@ -129,6 +133,48 @@ export async function undoContribution(db: Db, id: string): Promise<void> {
   await db.run('DELETE FROM goal_contributions WHERE id = ?', [id]);
 }
 
+/** Una inversión ligada a una meta, con lo que vale hoy. `locked` = no se puede sacar sin castigo (PPR). */
+export interface GoalInvestment {
+  accountId: string;
+  name: string;
+  kind: InvestmentKind;
+  value: Cents;
+  locked: boolean;
+}
+
+/**
+ * Liga una inversión a una meta. Si ya era de otra meta, se pasa a esta (una inversión es para una sola meta).
+ * Devuelve la meta de antes, o null, para poder deshacer.
+ */
+export async function linkInvestment(db: Db, goalId: string, accountId: string, now = new Date()): Promise<string | null> {
+  const account = await getAccount(db, accountId);
+  if (!account || account.type !== 'investment') throw new Error('Solo se pueden ligar inversiones');
+  const [goal] = await db.query<{ id: string }>('SELECT id FROM goals WHERE id = ?', [goalId]);
+  if (!goal) throw new Error('No existe la meta');
+  const [before] = await db.query<{ goalId: string }>('SELECT goal_id AS goalId FROM goal_investments WHERE account_id = ?', [accountId]);
+  await db.run(
+    `INSERT INTO goal_investments (account_id, goal_id, created_at) VALUES (?, ?, ?)
+     ON CONFLICT(account_id) DO UPDATE SET goal_id = excluded.goal_id`,
+    [accountId, goalId, now.toISOString()],
+  );
+  return before?.goalId ?? null;
+}
+
+/** Quita la inversión de su meta (la inversión no se toca). */
+export async function unlinkInvestment(db: Db, accountId: string): Promise<void> {
+  await db.run('DELETE FROM goal_investments WHERE account_id = ?', [accountId]);
+}
+
+/** La meta activa para la que es una inversión, o null. */
+export async function goalForInvestment(db: Db, accountId: string): Promise<{ id: string; name: string } | null> {
+  const [row] = await db.query<{ id: string; name: string }>(
+    `SELECT g.id, g.name FROM goal_investments gi JOIN goals g ON g.id = gi.goal_id
+      WHERE gi.account_id = ? AND g.archived = 0`,
+    [accountId],
+  );
+  return row ?? null;
+}
+
 /** Una meta con su avance, el plan para llegar y, si es de casa, el desglose. */
 export interface GoalOverview {
   id: string;
@@ -139,6 +185,11 @@ export interface GoalOverview {
   /** Lo apartado en la app. */
   contributed: Cents;
   infonavit: Cents;
+  /** Inversiones ligadas a la meta, con lo que valen hoy. */
+  investments: GoalInvestment[];
+  /** Lo que valen hoy todas sus inversiones; `locked` es la parte que no se puede sacar sin castigo. */
+  invested: Cents;
+  locked: Cents;
   plan: GoalPlan;
   /** Promedio apartado al mes en los últimos 3 meses. */
   pacePerMonth: Cents;
@@ -187,7 +238,27 @@ export async function listGoals(db: Db, today: string, opts: { includeArchived?:
       ORDER BY g.created_at`,
     [threeMonthsBefore(today), opts.includeArchived ? 1 : 0],
   );
+  // Inversiones ligadas: lo que valen hoy y lo que se les metió en los últimos 3 meses (cuenta para el ritmo).
+  const links = await db.query<{ accountId: string; goalId: string }>('SELECT account_id AS accountId, goal_id AS goalId FROM goal_investments');
+  const byAccount = new Map((await listInvestments(db, today)).map((i) => [i.account.id, i]));
+  const recentIn = await db.query<{ accountId: string; net: number }>(
+    'SELECT account_id AS accountId, SUM(amount) AS net FROM transactions WHERE date > ? GROUP BY account_id',
+    [threeMonthsBefore(today)],
+  );
+  const recentBy = new Map(recentIn.map((r) => [r.accountId, r.net]));
+  const investmentsOf = (goalId: string): GoalInvestment[] =>
+    links
+      .filter((l) => l.goalId === goalId && byAccount.has(l.accountId))
+      .map((l) => {
+        const i = byAccount.get(l.accountId)!;
+        return { accountId: i.account.id, name: i.account.name, kind: i.kind, value: i.value, locked: isLocked(i.kind) };
+      });
+
   return rows.map((r) => {
+    const investments = investmentsOf(r.id);
+    const invested = investments.reduce((s, i) => s + i.value, 0);
+    const locked = investments.filter((i) => i.locked).reduce((s, i) => s + i.value, 0);
+    const recentInvested = investments.reduce((s, i) => s + (recentBy.get(i.accountId) ?? 0), 0);
     const home =
       r.kind === 'home' && r.home_price
         ? (() => {
@@ -197,9 +268,9 @@ export async function listGoals(db: Db, today: string, opts: { includeArchived?:
         : null;
     const target = home ? home.downPayment + home.closingCosts : r.target_amount;
     const infonavit = r.kind === 'home' ? r.infonavit_balance : 0;
-    const saved = r.contributed + infonavit;
+    const saved = r.contributed + infonavit + invested;
     const plan = planGoal(saved, target, today, r.target_date);
-    const pacePerMonth = Math.max(0, Math.round(r.recent / 3));
+    const pacePerMonth = Math.max(0, Math.round((r.recent + recentInvested) / 3));
     return {
       id: r.id,
       name: r.name,
@@ -208,6 +279,9 @@ export async function listGoals(db: Db, today: string, opts: { includeArchived?:
       targetDate: r.target_date,
       contributed: r.contributed,
       infonavit,
+      investments,
+      invested,
+      locked,
       plan,
       pacePerMonth,
       estimated: estimatedDate(today, plan.remaining, pacePerMonth),

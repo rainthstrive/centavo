@@ -19,6 +19,7 @@ export const TABLES = [
   'budgets',
   'goals',
   'goal_contributions',
+  'goal_investments',
   'tax_years',
   'tax_deductions',
   'recurring',

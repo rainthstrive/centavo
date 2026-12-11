@@ -230,6 +230,16 @@ export const migrations: string[] = [
   `
   ALTER TABLE accounts ADD COLUMN opened_on TEXT;
   `,
+  // 13: inversiones ligadas a una meta. Cada inversión es para una sola meta (así no se cuenta dos veces);
+  // lo que vale cuenta como parte de lo que llevas.
+  `
+  CREATE TABLE goal_investments (
+    account_id  TEXT PRIMARY KEY REFERENCES accounts(id),
+    goal_id     TEXT NOT NULL REFERENCES goals(id),
+    created_at  TEXT NOT NULL
+  );
+  CREATE INDEX idx_goal_investments_goal ON goal_investments(goal_id);
+  `,
 ];
 
 /** Aplica las migraciones pendientes usando PRAGMA user_version como contador. */
