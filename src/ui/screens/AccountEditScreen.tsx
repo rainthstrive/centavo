@@ -6,6 +6,8 @@ import { addAccount, archiveAccount, getAccount, listAccounts, updateAccount, ty
 import { accountIcon } from '../accountText';
 import { Choice } from '../Choice';
 import { useDb } from '../DbContext';
+import { syncBillReminders } from '../../bills/sync';
+import { today as todayIso } from '../useMonth';
 import { MoneyInput } from '../MoneyInput';
 
 const types: { type: AccountType; label: 'account.cash' | 'account.debit' | 'account.credit' }[] = [
@@ -28,7 +30,10 @@ export function AccountEditScreen() {
   const [balanceText, setBalanceText] = useState('');
   const [canRemove, setCanRemove] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
-  const [errors, setErrors] = useState<{ name?: boolean; balance?: boolean }>({});
+  const [cutText, setCutText] = useState('');
+  const [payText, setPayText] = useState('');
+  const [limitText, setLimitText] = useState('');
+  const [errors, setErrors] = useState<{ name?: boolean; balance?: boolean; cut?: boolean; pay?: boolean; limit?: boolean }>({});
   /** Lo que se movió desde que se creó la cuenta; se respeta al cambiar el saldo de hoy. */
   const [movedSinceOpening, setMoved] = useState(0);
 
@@ -40,6 +45,9 @@ export function AccountEditScreen() {
       setName(a.name);
       setBalanceText(toText(Math.max(0, a.type === 'credit' ? -a.balance : a.balance)));
       setMoved(a.balance - a.openingBalance);
+      setCutText(a.statementDay ? String(a.statementDay) : '');
+      setPayText(a.paymentDay ? String(a.paymentDay) : '');
+      setLimitText(a.creditLimit ? String(a.creditLimit / 100) : '');
       setLoaded(true);
     });
     listAccounts(db).then((list) => setCanRemove(list.length > 1));
@@ -50,12 +58,31 @@ export function AccountEditScreen() {
   async function save(e: FormEvent) {
     e.preventDefault();
     const typed = balanceText.trim() === '' ? 0 : parseAmount(balanceText);
-    setErrors({ name: !name.trim(), balance: typed === null });
-    if (!name.trim() || typed === null) return;
+    const day = (text: string) => (text.trim() === '' ? null : Number(text));
+    const badDay = (text: string) => { const d = day(text); return d !== null && (!Number.isInteger(d) || d < 1 || d > 31); };
+    const limit = limitText.trim() === '' ? null : parseAmount(limitText);
+    const bad = {
+      name: !name.trim(),
+      balance: typed === null,
+      cut: isCredit && badDay(cutText),
+      pay: isCredit && badDay(payText),
+      limit: isCredit && limitText.trim() !== '' && limit === null,
+    };
+    setErrors(bad);
+    if (Object.values(bad).some(Boolean) || typed === null) return;
     const today = isCredit ? -typed : typed;
-    const input = { name, type, openingBalance: today - movedSinceOpening };
+    const input = {
+      name,
+      type,
+      openingBalance: today - movedSinceOpening,
+      statementDay: day(cutText),
+      paymentDay: day(payText),
+      creditLimit: limit,
+    };
     if (id) await updateAccount(db, id, input);
     else await addAccount(db, input);
+    // Con fechas de tarjeta, pedimos permiso para avisar antes de la fecha límite.
+    void syncBillReminders(db, todayIso(), isCredit && !!input.statementDay && !!input.paymentDay);
     navigate('/cuentas', { state: { saved: `${t('account.saved')}: ${name.trim()}` } });
   }
 
@@ -111,6 +138,21 @@ export function AccountEditScreen() {
         size="normal"
       />
 
+      {isCredit && (
+        <section className="flex flex-col gap-4 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+          <p className="text-lg">Con estos datos te decimos cuánto pagar para no generar intereses y te avisamos antes de la fecha límite. Vienen en tu estado de cuenta.</p>
+          <DayInput label="Día de corte" value={cutText} onChange={(v) => { setCutText(v); setErrors((er) => ({ ...er, cut: false })); }} error={errors.cut} />
+          <DayInput label="Día límite de pago" value={payText} onChange={(v) => { setPayText(v); setErrors((er) => ({ ...er, pay: false })); }} error={errors.pay} />
+          <MoneyInput
+            label="Límite de crédito (si quieres)"
+            value={limitText}
+            onChange={(v) => { setLimitText(v); setErrors((er) => ({ ...er, limit: false })); }}
+            error={errors.limit && 'Escribe una cantidad o déjalo vacío'}
+            size="normal"
+          />
+        </section>
+      )}
+
       <button type="submit" className="min-h-16 rounded-2xl bg-emerald-800 px-5 text-2xl font-bold text-white">
         {t('account.save')}
       </button>
@@ -137,5 +179,26 @@ export function AccountEditScreen() {
         </section>
       )}
     </form>
+  );
+}
+
+function DayInput({ label, value, onChange, error }: { label: string; value: string; onChange: (v: string) => void; error?: boolean }) {
+  const id = useId();
+  return (
+    <div className="flex flex-col gap-2">
+      <label htmlFor={id} className="text-xl font-semibold">{label}</label>
+      <input
+        id={id}
+        inputMode="numeric"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-invalid={error || undefined}
+        aria-describedby={`${id}-hint`}
+        className="min-h-16 w-32 rounded-2xl border-2 border-stone-400 bg-white px-4 text-2xl outline-none focus:border-emerald-800"
+      />
+      <p id={`${id}-hint`} className={error ? 'font-semibold text-red-800' : 'text-stone-600'}>
+        {error ? 'Escribe un día del 1 al 31' : 'Solo el día, del 1 al 31.'}
+      </p>
+    </div>
   );
 }

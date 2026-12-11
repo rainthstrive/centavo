@@ -23,7 +23,7 @@ export function longDate(iso: string): string {
   return `${d} de ${months.at(m! - 1)}`;
 }
 
-function stableId(text: string): number {
+export function stableId(text: string): number {
   let h = 0;
   for (const ch of text) h = (Math.imul(31, h) + ch.charCodeAt(0)) | 0;
   return Math.abs(h) % 2_000_000_000;

@@ -56,13 +56,13 @@ export function AccountsScreen() {
           const b = describeBalance(a);
           return (
             <li key={a.id}>
-              <Link to={`/cuentas/${a.id}`} className="flex min-h-16 items-center gap-3 rounded-2xl border-2 border-stone-300 bg-white px-4 py-3">
+              <Link to={a.type === 'credit' ? `/tarjeta/${a.id}` : `/cuentas/${a.id}`} className="flex min-h-16 items-center gap-3 rounded-2xl border-2 border-stone-300 bg-white px-4 py-3">
                 <span aria-hidden="true" className="text-3xl">{accountIcon[a.type]}</span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="text-xl font-semibold [overflow-wrap:anywhere]">{a.name}</span>
                   <span className={`text-lg ${b.className}`}>{b.text}</span>
                 </span>
-                <span className="text-lg font-bold text-emerald-900 underline">{t('accounts.edit')}</span>
+                <span className="text-lg font-bold text-emerald-900 underline">{a.type === 'credit' ? 'Ver' : t('accounts.edit')}</span>
               </Link>
             </li>
           );

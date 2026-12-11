@@ -13,6 +13,7 @@ export const TABLES = [
   'accounts',
   'categories',
   'transactions',
+  'msi_purchases',
   'bills',
   'bill_payments',
   'budgets',
