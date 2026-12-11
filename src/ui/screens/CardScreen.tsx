@@ -1,3 +1,4 @@
+import { dueDateFor } from '../../cards/calc';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import { longDate } from '../../bills/reminders';
@@ -60,9 +61,14 @@ export function CardScreen() {
               <p className="text-lg">Ya abonaste {formatMoney(s.noInterest - s.remaining)} de {formatMoney(s.noInterest)}.</p>
             )}
           </section>
-        ) : (
+        ) : s.noInterest > 0 ? (
           <section className="rounded-2xl bg-emerald-50 p-5 text-xl font-semibold ring-2 ring-emerald-700">
             ✅ Ya pagaste lo de tu corte del {longDate(s.cut)}. No pagarás intereses.
+          </section>
+        ) : (
+          <section className="rounded-2xl bg-emerald-50 p-5 text-xl ring-2 ring-emerald-700">
+            ✅ No tienes nada que pagar de tu corte del {longDate(s.cut)}.
+            {card.debt > 0 && <> Lo que debes hoy entra en tu próximo corte, el <strong>{longDate(s.nextCut)}</strong>.</>}
           </section>
         )
       ) : (
@@ -78,8 +84,19 @@ export function CardScreen() {
         <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 rounded-2xl bg-white p-4 text-lg ring-1 ring-stone-200">
           <dt>Último corte</dt>
           <dd className="text-right font-semibold">{longDate(s.cut)}</dd>
-          <dt>Fecha límite de pago</dt>
-          <dd className="text-right font-semibold">{longDate(s.dueDate)}</dd>
+          {s.noInterest > 0 ? (
+            <>
+              <dt>Fecha límite de pago</dt>
+              <dd className="text-right font-semibold">{longDate(s.dueDate)}</dd>
+            </>
+          ) : (
+            <>
+              <dt>Próximo corte</dt>
+              <dd className="text-right font-semibold">{longDate(s.nextCut)}</dd>
+              <dt>Fecha límite de ese corte</dt>
+              <dd className="text-right font-semibold">{longDate(dueDateFor(s.nextCut, card.account.paymentDay!))}</dd>
+            </>
+          )}
           {s.msiPending > 0 && (
             <>
               <dt>Meses sin intereses que se cobran después</dt>

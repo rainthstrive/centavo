@@ -13,6 +13,7 @@ import { autoRunMessage, runRecurringNow } from '../recurringRun';
 import { UndoToast } from '../UndoToast';
 import { BigLink } from '../BigButton';
 import { useDb } from '../DbContext';
+import { listAccounts, ownMoney } from '../../repos/accounts';
 import { useNavigate } from 'react-router';
 import { onboardingStep } from '../../repos/onboarding';
 import { currentMonth, today } from '../useMonth';
@@ -20,6 +21,7 @@ import { currentMonth, today } from '../useMonth';
 export function HomeScreen() {
   const db = useDb();
   const [spent, setSpent] = useState<number | null>(null);
+  const [haveNow, setHaveNow] = useState<number | null>(null);
   const [billsDetail, setBillsDetail] = useState<string | undefined>();
   const [budgetDetail, setBudgetDetail] = useState<string | undefined>();
   const [goalDetail, setGoalDetail] = useState<string | undefined>();
@@ -33,6 +35,7 @@ export function HomeScreen() {
   async function loadSpent() {
     const rows = await spendByCategory(db, currentMonth());
     setSpent(rows.reduce((sum, r) => sum + r.spent, 0));
+    setHaveNow(ownMoney(await listAccounts(db)));
   }
 
   async function undoAutoRuns() {
@@ -103,6 +106,11 @@ export function HomeScreen() {
       <section aria-live="polite" className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
         <p className="text-lg text-stone-700">{t('home.spentThisMonth')}</p>
         <p className="text-4xl font-bold">{spent === null ? '…' : formatMoney(spent)}</p>
+        {haveNow !== null && (
+          <p className="mt-2 text-lg text-stone-700">
+            Tienes hoy en efectivo y bancos: <strong className="text-stone-900">{formatMoney(haveNow)}</strong>
+          </p>
+        )}
       </section>
       <UndoToast message={autoMessage} onUndo={autoRuns.length ? undoAutoRuns : undefined} />
       <div className="flex flex-col gap-4">

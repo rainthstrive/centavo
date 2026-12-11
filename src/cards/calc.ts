@@ -68,6 +68,8 @@ export interface CardStatementInput {
 
 export interface CardStatement {
   cut: string;
+  /** El siguiente corte, donde entra lo que se compre desde hoy. */
+  nextCut: string;
   dueDate: string;
   /** Lo que hay que pagar para no generar intereses: deuda al corte menos lo que falta de meses sin intereses. */
   noInterest: Cents;
@@ -85,6 +87,7 @@ export function cardStatement(today: string, c: CardStatementInput): CardStateme
   const noInterest = Math.max(0, c.debtAtCut - msiPending);
   return {
     cut,
+    nextCut: nextCutDate(today, c.statementDay),
     dueDate: dueDateFor(cut, c.paymentDay),
     noInterest,
     remaining: Math.max(0, noInterest - c.paidSinceCut),

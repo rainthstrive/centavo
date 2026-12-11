@@ -49,7 +49,7 @@ describe('pago para no generar intereses', () => {
         { date: '2026-12-08', amount: 6_000_00, months: 6 }, // después del corte: no cuenta aún
       ],
     });
-    expect(s).toEqual({ cut: '2026-12-05', dueDate: '2026-12-25', noInterest: 6_000_00, remaining: 5_000_00, msiPending: 9_000_00 });
+    expect(s).toEqual({ cut: '2026-12-05', nextCut: '2027-01-05', dueDate: '2026-12-25', noInterest: 6_000_00, remaining: 5_000_00, msiPending: 9_000_00 });
   });
 
   it('si ya pagaste todo, no queda nada', () => {

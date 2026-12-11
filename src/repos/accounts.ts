@@ -32,6 +32,11 @@ export async function listAccounts(db: Db): Promise<Account[]> {
   return rows.map(toAccount);
 }
 
+/** Lo que tienes: efectivo, banco e inversiones (sin tarjetas ni préstamos, que son deuda). */
+export function ownMoney(accounts: Account[]): Cents {
+  return accounts.filter((a) => a.type !== 'credit' && a.type !== 'loan').reduce((sum, a) => sum + a.balance, 0);
+}
+
 export async function getAccount(db: Db, id: string): Promise<Account | undefined> {
   const [row] = await db.query<Account>(`${select} WHERE a.id = ? GROUP BY a.id`, [id]);
   return row && toAccount(row);

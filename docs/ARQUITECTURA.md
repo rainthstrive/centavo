@@ -57,7 +57,8 @@ Reglas de dominio que conviene saber:
 - **Tarjetas:** `statement_day`, `payment_due_day` y `credit_limit` en `accounts`. Una compra a meses es un gasto
   normal por el total (la deuda sube completa) más una fila en `msi_purchases`. El pago para no generar intereses
   es la deuda al último corte menos lo que falta cobrar de compras a meses, menos los abonos después del corte
-  (`src/cards/calc.ts`). La primera mensualidad se cobra en el primer corte después de la compra. Los avisos de
+  (`src/cards/calc.ts`). La primera mensualidad se cobra en el primer corte después de la compra. La deuda con la que se da de
+  alta la tarjeta cuenta desde su fecha de alta: si fue después del último corte, se paga en el siguiente. Los avisos de
   fecha límite se programan junto con los demás en `bills/sync.ts`.
 - **Pagos e ingresos fijos:** cada regla guarda `next_date`. Al abrir Inicio, `runDueRecurring` crea en una
   transacción por regla todos los movimientos con fecha hasta hoy (máximo 60) y avanza `next_date`. Deshacer borra
