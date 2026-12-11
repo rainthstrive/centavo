@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Solo la caché: ahí se escribe un momento el respaldo o el CSV para pasarlo al menú Compartir y luego se borra. -->
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
-    <external-path name="my_images" path="." />
-    <cache-path name="my_cache_images" path="." />
+    <cache-path name="compartir" path="." />
 </paths>
