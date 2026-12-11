@@ -1,6 +1,6 @@
 # Arquitectura de Centavo
 
-Decisiones tomadas el 11 de diciembre de 2026 y estado actual del código.
+Decisiones tomadas desde el 11 de diciembre de 2026 y estado del código al terminar la fase 2 (versión 0.10.0).
 
 ## Decisiones
 
@@ -11,12 +11,13 @@ Decisiones tomadas el 11 de diciembre de 2026 y estado actual del código.
 | Red | Ninguna. Android sin permiso `INTERNET`; CSP con `connect-src 'none'` (solo se relaja en `npm run dev`) |
 | Respaldos | Sin nube: Android con `allowBackup="false"` y reglas que excluyen todo. La persona exporta un archivo, con contraseña opcional |
 | Avisos | Notificaciones locales del teléfono, sin servidor de push |
-| Idioma y moneda | Español de México y MXN por defecto |
+| Idioma y moneda | Solo español de México y pesos (MXN); traducciones e inglés en el backlog sin fecha |
 | Usuarios fiscales | Solo asalariados; RESICO en el backlog sin fecha |
-| Inversiones | CETES, fondos, acciones, PPR u otra, como cuentas: lo aportado entra con «Pasar dinero» y el valor de hoy se anota a mano (sin conexión a bancos ni casas de bolsa) |
+| Inversiones | CETES, fondos, acciones, PPR, Afore u otra, como cuentas: lo aportado entra con «Pasar dinero» y el valor de hoy se anota a mano (sin conexión a bancos, casas de bolsa ni Afores) |
+| Facturas | El XML del CFDI se lee en el teléfono, sin librerías y sin consultar al SAT |
+| Declaración anual | Hoja de apoyo con lo que pide el portal del SAT; la app no presenta ni envía nada |
 | Predicción de gastos | Fase 1.5, terminada: sumas y promedios en el teléfono, sin librerías ni modelos externos |
 | Firma de Android | Siempre la misma llave, guardada solo en los secretos del repositorio; nunca en el código |
-| Idioma | Solo español de México; traducciones e inglés en el backlog sin fecha |
 | Licencia | MIT |
 
 ## Capas
@@ -25,13 +26,14 @@ Decisiones tomadas el 11 de diciembre de 2026 y estado actual del código.
 Pantallas (React)  →  repositorios (SQL plano)  →  Db (interfaz)  →  SQLite nativo (Capacitor)
    ↓        ↓                    ↓                          ↘  node:sqlite en pruebas
 textos   avisos (bills/sync)   cálculos puros: goals/, tax/, cards/calc, bills/dates,
-(*Text.ts)                     recurring/dates, forecast/, csv/csv, money/
+(*Text.ts)                     recurring/dates, forecast/, wealth/, cfdi/, csv/csv, money/
 ```
 
 - La interfaz nunca toca SQLite directo. `src/db/types.ts` define la interfaz `Db` (`execute`, `run`, `query`,
   `transaction`); hay una implementación nativa (`capacitor.ts`) y una para pruebas (`node.ts`), así las mismas
   consultas se prueban con SQLite real sin teléfono.
-- Los cálculos (metas, crédito hipotecario, ISR, fechas de recibos y tarjetas, predicción) son funciones puras sin
+- Los cálculos (metas, crédito hipotecario, ISR, hoja de la declaración, fechas de recibos y tarjetas, predicción,
+  rendimiento de inversiones, lectura de facturas) son funciones puras sin
   base de datos: reciben datos y devuelven resultados, así se prueban sin preparar nada.
 - Las frases que ve la persona y dependen de números (por ejemplo "te faltarían unos $2,000") se arman en
   `src/ui/*Text.ts`, fuera de las pantallas, para probarlas solas. Los textos fijos van en `src/i18n/es-MX.ts`.
@@ -63,7 +65,10 @@ nunca se edita una migración publicada.
 | 13 | `goal_investments` (qué inversión es para qué meta; una inversión, una sola meta) |
 | 14 | `invoices` (facturas CFDI importadas, por folio fiscal, con su gasto y su deducción) |
 
-Reglas de dominio que conviene saber:
+Reglas de dominio que conviene saber, por tema.
+
+
+### Movimientos y cuentas
 
 - **Movimientos:** gastos negativos e ingresos positivos en `transactions`. El saldo de una cuenta es su
   `opening_balance` más sus movimientos. En tarjetas, un saldo negativo es lo que se debe.
@@ -79,6 +84,7 @@ Reglas de dominio que conviene saber:
   transacción por regla todos los movimientos con fecha hasta hoy (máximo 60) y avanza `next_date`. Deshacer borra
   los movimientos pero no regresa la fecha, así que no se vuelven a crear. Pausar y reanudar sigue desde hoy, sin
   anotar lo de la pausa. Quitar la regla deja los movimientos que ya creó. La quincena es el 15 y el último día.
+- **Recibos:** pagar crea el movimiento y el pago en una sola transacción; deshacer quita ambos.
 - **Bienvenida:** el ajuste `onboarding` guarda el paso (`1`, `2`, `3` o `done`) para retomar si se cierra la app.
   Solo sale si no hay movimientos, metas, recibos, fijos ni cuentas además de Efectivo; si ya hay datos se marca
   `done`. El sueldo queda como ingreso fijo y la meta de casa usa 10 % de enganche y 6 % de escrituración.
@@ -94,8 +100,14 @@ Reglas de dominio que conviene saber:
   Borrar una parte desde el Resumen borra el gasto completo, y Deshacer lo regresa igual. Un gasto dividido no se
   puede marcar a meses sin intereses. En la pantalla, la categoría elegida arriba se queda con lo que no se repartió
   (`src/ui/split.ts`).
+
+### Metas, inversiones y patrimonio
+
+- **Metas:** lo apartado vive en `goal_contributions` (no mueve cuentas). La meta de casa suma el saldo de
+  Infonavit y, como las demás, lo que valen sus inversiones ligadas (ver abajo). El ritmo es el promedio de lo
+  apartado en los últimos 3 meses.
 - **Inversiones:** una inversión es una cuenta de tipo `investment` (con `investment_kind`: cetes, fondo, acciones,
-  ppr u otra). Su saldo es **lo aportado**: entra y sale con «Pasar dinero». Lo que **vale hoy** se anota a mano en
+  ppr, afore u otra). Su saldo es **lo aportado**: entra y sale con «Pasar dinero». Lo que **vale hoy** se anota a mano en
   `investment_values` (uno por día; anotar otra vez el mismo día lo reemplaza). Valor de hoy = último valor anotado +
   lo que entró o salió después; sin valor anotado vale lo aportado. Ganancia = valor − aportado
   (`src/repos/investments.ts`). Las inversiones **no** son dinero para gastar: `ownMoney` y la predicción solo cuentan
@@ -103,15 +115,6 @@ Reglas de dominio que conviene saber:
 - **Rendimiento al año:** tasa que, aplicada a cada aporte desde su fecha, da el valor de hoy (TIR o XIRR, por
   bisección y sin librerías, en `src/wealth/calc.ts`). El saldo inicial cuenta desde `opened_on` («¿Desde cuándo la
   tienes?») o, si falta, desde el día en que se agregó. Solo se muestra con un valor anotado y 90 días o más.
-- **Hoja de la declaración anual:** `src/tax/worksheet.ts` arma, con los mismos números de `estimateAnnual`, lo que
-  pide el portal del SAT: sueldos, cada deducción con sus comprobantes (en el orden y con los nombres del portal), los
-  topes, el cálculo y una lista de lo que hay que tener a la mano. Se exporta como CSV con el menú Compartir.
-- **Facturas CFDI:** `src/cfdi/parse.ts` lee el XML (CFDI 3.3 y 4.0) con expresiones regulares, sin librerías ni
-  DTD: no hay entidades externas que resolver. Solo acepta facturas de ingreso (`TipoDeComprobante="I"`), en pesos y
-  timbradas (con UUID), de hasta 2 MB. El uso del CFDI (`D01`…`D10`) propone la deducción (`src/cfdi/deduction.ts`), y
-  pagar en efectivo marca la deducción médica como no deducible. `invoices` guarda el UUID para no repetir una factura;
-  no tiene llaves foráneas para que el gasto o la deducción se puedan borrar por su lado, y si ya no queda ninguno de los
-  dos la factura se puede volver a traer. No valida el sello ni consulta al SAT.
 - **Afore:** es una inversión con `investment_kind = 'afore'`. Su saldo se anota a mano como valor de hoy, y lo
   aportado es solo lo que la persona mete con «Pasar dinero» (aportaciones voluntarias). No se mide ganancia ni
   rendimiento (`measuresGain`): el saldo crece también con lo del patrón y el gobierno. PPR y Afore cuentan como
@@ -122,14 +125,23 @@ Reglas de dominio que conviene saber:
   vale hoy cuenta en lo que llevas, y lo que se le metió en los últimos 3 meses cuenta para el ritmo de ahorro. El PPR
   se marca como no disponible (`isLocked`): sacarlo antes de los 65 años causa impuestos; en la meta de casa se avisa.
   Lo apartado no se ajusta solo: si ya habías apartado ese dinero, la pantalla pide sacarlo para no contarlo dos veces.
-- **Patrimonio neto** (`src/repos/wealth.ts`): efectivo y bancos + valor de inversiones + subcuenta Infonavit de la
-  meta de casa − tarjetas y préstamos. Lo apartado en metas no se suma porque ya está en las cuentas. El historial
+- **Patrimonio neto** (`src/repos/wealth.ts`): efectivo y bancos + valor de inversiones + dinero para el retiro (PPR
+  y Afore, en su propia línea) + subcuenta Infonavit de la meta de casa − tarjetas y préstamos. Lo apartado en metas no se suma porque ya está en las cuentas. El historial
   (hasta 12 meses) va al cierre de cada mes, sin Infonavit (solo se sabe su saldo de hoy), y cuenta los saldos
   iniciales en todos los meses para que agregar una cuenta no parezca que subió o bajó tu dinero.
-- **Recibos:** pagar crea el movimiento y el pago en una sola transacción; deshacer quita ambos.
-- **Metas:** lo apartado vive en `goal_contributions` (no mueve cuentas). La meta de casa suma el saldo de
-  Infonavit. El ritmo es el promedio de los últimos 3 meses.
-- **Impuestos:** ver [Impuestos](#impuestos).
+
+### Declaración y facturas
+
+- **Declaración anual:** ver [Impuestos](#impuestos) para el cálculo, los topes y los avisos.
+- **Hoja de la declaración anual:** `src/tax/worksheet.ts` arma, con los mismos números de `estimateAnnual`, lo que
+  pide el portal del SAT: sueldos, cada deducción con sus comprobantes (en el orden y con los nombres del portal), los
+  topes, el cálculo y una lista de lo que hay que tener a la mano. Se exporta como CSV con el menú Compartir.
+- **Facturas CFDI:** `src/cfdi/parse.ts` lee el XML (CFDI 3.3 y 4.0) con expresiones regulares, sin librerías ni
+  DTD: no hay entidades externas que resolver. Solo acepta facturas de ingreso (`TipoDeComprobante="I"`), en pesos y
+  timbradas (con UUID), de hasta 2 MB. El uso del CFDI (`D01`…`D10`) propone la deducción (`src/cfdi/deduction.ts`), y
+  pagar en efectivo marca la deducción médica como no deducible. `invoices` guarda el UUID para no repetir una factura;
+  no tiene llaves foráneas para que el gasto o la deducción se puedan borrar por su lado, y si ya no queda ninguno de los
+  dos la factura se puede volver a traer. No valida el sello ni consulta al SAT.
 
 ## Respaldo
 
@@ -161,8 +173,11 @@ Reglas de dominio que conviene saber:
   - `pprRoom` dice cuánto más se puede aportar al PPR y cuánto impuesto se ahorra.
 - `reminders.ts`: avisos el 1 y 23 de abril mientras la declaración no se presente, y el 1 de diciembre por el PPR.
   Se programan junto con los de recibos en `bills/sync.ts`, porque programar avisos reemplaza todos los pendientes.
-- Limitaciones conocidas: no considera otros ingresos (RESICO, arrendamiento, intereses), subsidio al empleo ni
-  el tope de 750,000 UDIS de intereses hipotecarios; el tope de donativos usa el ingreso del año.
+- `worksheet.ts`: la hoja para el portal del SAT (ver reglas de dominio). Facturas: `src/cfdi/`.
+- `src/repos/taxes.ts`: `retirementTransfers` suma lo que se pasó en el año a PPR o Afore, para ofrecer anotarlo.
+- Limitaciones conocidas: solo asalariados (RESICO en el backlog); no considera otros ingresos (arrendamiento,
+  intereses), subsidio al empleo ni el tope de 750,000 UDIS de intereses hipotecarios; el tope de donativos usa el
+  ingreso del año; las facturas no se validan contra el SAT (ni sello ni estado de cancelación).
 
 ## Predicción de gastos
 
@@ -196,13 +211,16 @@ Reglas de dominio que conviene saber:
 
 - Unitarias y de base de datos con Vitest y `node:sqlite` (`npm test`). Cada repositorio y cálculo tiene las suyas.
 - CI (GitHub Actions): `npm ci`, typecheck, pruebas, `vite build` y `npm audit` de dependencias de producción.
-- Antes de un PR con cambios de pantalla, se recorre la app en el navegador a tamaño de teléfono.
-- Falta probar en Android e iOS reales los avisos y el menú Compartir.
+- Antes de un PR con cambios de pantalla, se recorre la app en el navegador a tamaño de teléfono (390 × 844) con
+  el reloj fijo, revisando que no haya errores en la consola.
+- El APK firmado se probó en un teléfono Android real con [la lista de revisión](PRUEBA-TELEFONO.md). Falta probar
+  en un iPhone real (avisos, menú Compartir y selector de archivos).
 
 ## Deuda técnica conocida
 
-- Algunas pantallas nuevas (impuestos, respaldo, cuentas) todavía tienen textos escritos directo en el componente
-  en lugar de `src/i18n/es-MX.ts`. Hay que moverlos antes de traducir la app.
+- Varias pantallas (impuestos y su hoja, facturas, respaldo, cuentas, inversiones, «Todo lo que tienes» y la parte
+  de inversiones de una meta) todavía tienen textos escritos directo en el componente en lugar de
+  `src/i18n/es-MX.ts`. Hay que moverlos antes de traducir la app.
 - Una tabla `tax_years` por ejercicio guarda una sola constancia (suma de patrones si hubo varios).
 
 ## Roadmap
@@ -237,5 +255,9 @@ Reglas de dominio que conviene saber:
   5. ✅ Afore: saldo, aportaciones voluntarias y su deducción
   6. ✅ Importar facturas CFDI (XML)
   7. ✅ Hoja de trabajo de la declaración anual
-- **Fase 3, ecosistema**: sincronización entre equipos sin servidor, multimoneda, proyecciones.
-- **Backlog sin fecha**: mover textos a traducciones e inglés; RESICO (ingresos, ISR mensual y aviso antes del día 17).
+- **Fase 3, ecosistema** (sin empezar; el alcance y el orden se deciden antes de arrancar):
+  - Sincronización entre equipos sin servidor
+  - Multimoneda
+  - Proyecciones a largo plazo
+- **Backlog sin fecha**: mover textos a traducciones e inglés; RESICO (ingresos, ISR mensual y aviso
+  antes del día 17); probar en iPhone real.

@@ -30,7 +30,15 @@ En este orden, cada paso usa lo anterior:
 | `src/ui/screens/HomeScreen.tsx` | Qué pasa cada vez que se abre Inicio (fijos, avisos, predicción) |
 
 Después, cada carpeta de `src/` es un tema independiente (recibos, tarjetas, metas, impuestos, predicción…);
-lee la que te interese.
+lee la que te interese. Dos recorridos que cruzan carpetas:
+
+- **Inversiones:** `src/repos/investments.ts` (lo aportado y lo que vale hoy) → `src/wealth/calc.ts` (rendimiento
+  al año) → `src/repos/wealth.ts` (patrimonio neto) → `src/repos/goals.ts` (metas con inversiones) →
+  `src/ui/screens/InvestmentScreen.tsx` y `WealthScreen.tsx`.
+- **Impuestos:** `src/tax/tables.ts` (datos del SAT) → `src/tax/calc.ts` (`estimateAnnual`) → `src/repos/taxes.ts`
+  → `src/tax/worksheet.ts` (hoja para el portal) y `src/cfdi/` (leer facturas) → `src/ui/screens/TaxScreen.tsx`.
+
+Para saber qué hace la app desde el lado de quien la usa, lee [GUIA-DE-USO.md](GUIA-DE-USO.md).
 
 ## Cómo viaja un gasto
 
