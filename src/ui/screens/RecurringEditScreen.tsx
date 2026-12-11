@@ -16,6 +16,7 @@ import { Choice } from '../Choice';
 import { useDb } from '../DbContext';
 import { MoneyInput } from '../MoneyInput';
 import { today } from '../useMonth';
+import { syncBillReminders } from '../../bills/sync';
 
 type Kind = 'expense' | 'income';
 
@@ -83,12 +84,14 @@ export function RecurringEditScreen() {
     const input = { kind, name, amount, accountId, categoryId, frequency, day: frequency === 'monthly' ? day : 0 };
     if (existing) await updateRecurring(db, existing.id, input, today());
     else await addRecurring(db, input, today());
+    void syncBillReminders(db, today());
     navigate('/fijos', { state: { saved: `Guardado: ${name.trim()}, ${formatMoney(amount)}.` } });
   }
 
   async function togglePause() {
     if (!existing) return;
     await setRecurringActive(db, existing.id, !existing.active, today());
+    void syncBillReminders(db, today());
     navigate('/fijos', {
       state: { saved: existing.active ? `${existing.name} quedó en pausa.` : `${existing.name} se vuelve a anotar desde hoy.` },
     });
@@ -97,6 +100,7 @@ export function RecurringEditScreen() {
   async function remove() {
     if (!existing) return;
     await deleteRecurring(db, existing.id);
+    void syncBillReminders(db, today());
     navigate('/fijos', { state: { saved: `Quitamos ${existing.name}. Lo que ya estaba anotado se queda.` } });
   }
 

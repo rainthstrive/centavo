@@ -6,8 +6,11 @@ import { taxReminders } from '../tax/reminders';
 import { cardReminders } from '../cards/reminders';
 import { listAccounts } from '../repos/accounts';
 import { cardOverview } from '../repos/cards';
+import { forecastMonth } from '../repos/forecast';
+import { shortfallReminders } from '../forecast/reminders';
+import { about } from '../ui/forecastText';
 
-/** Vuelve a programar todos los avisos: recibos activos y fechas fiscales. Se llama tras cualquier cambio. */
+/** Vuelve a programar todos los avisos: recibos, tarjetas, fechas fiscales y saldo que no alcanza. Se llama tras cualquier cambio. */
 export async function syncBillReminders(db: Db, today: string, askPermission = false) {
   try {
     const bills = await listBills(db, today);
@@ -21,6 +24,7 @@ export async function syncBillReminders(db: Db, today: string, askPermission = f
       ...buildReminders(bills, today),
       ...taxReminders(today, new Set(filed.map((r) => r.year))),
       ...cardReminders(cards, today),
+      ...shortfallReminders((await forecastMonth(db, today)).plan.shortfall, today, about),
     ];
     return await scheduleReminders(reminders, askPermission);
   } catch (err) {

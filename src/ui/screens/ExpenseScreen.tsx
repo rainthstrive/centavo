@@ -120,7 +120,8 @@ function MovementScreen({ kind }: { kind: Kind }) {
     setShowTag(false);
     setMsiMonths(null);
     loadLabels();
-    if (isCredit) void syncBillReminders(db, date);
+    // El saldo cambió: el aviso de "no te alcanza" puede aparecer o quitarse.
+    void syncBillReminders(db, today());
   }
 
   async function undo() {

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { about, forecastHeadline, forecastReasons } from './forecastText';
+import { about, forecastHeadline, forecastReasons, planText } from './forecastText';
 import type { MonthForecast } from '../repos/forecast';
 
 const base: MonthForecast = {
   today: '2026-12-11', endDate: '2026-12-31', haveNow: 10_000_00, incoming: 0, fixedOut: 0, cardsOut: 0, dailyOut: 0,
   end: 10_000_00, low: null, high: null, monthsOfData: 0, items: [], billsWithoutAmount: [], categories: [],
+  plan: { days: [], lowest: { date: '2026-12-11', balance: 10_000_00 }, shortfall: null },
 };
 
 describe('textos de la predicción', () => {
@@ -16,6 +17,22 @@ describe('textos de la predicción', () => {
   it('avisa si no alcanza', () => {
     expect(forecastHeadline({ ...base, end: -1_520_00 })).toEqual({ text: 'Si sigues así, a fin de mes te faltarían unos $1,500', tone: 'warn' });
     expect(forecastHeadline(base).tone).toBe('good');
+  });
+
+  it('si un pago no alcanza, Inicio lo dice primero', () => {
+    const plan = { ...base.plan, shortfall: { date: '2026-12-20', names: ['Renta'], missing: 512_00 } };
+    expect(forecastHeadline({ ...base, plan })).toEqual({ text: 'Ojo: el 20 de diciembre no te alcanza para Renta', tone: 'warn' });
+    expect(planText({ ...base, plan })).toEqual({
+      text: 'El 20 de diciembre, cuando salga Renta, te faltarían unos $510 en efectivo y bancos. Puedes pasar dinero de otra cuenta, aplazar un gasto o revisar si te llega otro ingreso antes.',
+      tone: 'warn',
+    });
+  });
+
+  it('si todo alcanza, dice cuál es el día más justo', () => {
+    const plan = { ...base.plan, lowest: { date: '2026-12-14', balance: 1_234_00 } };
+    expect(planText({ ...base, plan }).text).toBe('Te alcanza para todos tus pagos de este mes. El día más justo es el 14 de diciembre, con unos $1,200.');
+    const broke = { ...base.plan, lowest: { date: '2026-12-29', balance: -50_00 } };
+    expect(planText({ ...base, plan: broke }).text).toBe('Tus pagos fijos alcanzan, pero al ritmo de siempre tu efectivo y bancos se acabarían alrededor del 29 de diciembre.');
   });
 
   it('explica que sin historia solo cuenta lo seguro', () => {

@@ -3,6 +3,7 @@ import type { Cents } from '../money/money';
 import { addMonths, daysBetween } from '../bills/dates';
 import { dueDates } from '../recurring/dates';
 import { historyMonths, remainingInCategory, spread, typicalMonth } from '../forecast/calc';
+import { dailyPlan, type DailyPlan } from '../forecast/daily';
 import { listAccounts, ownMoney, type Account } from './accounts';
 import { listBills } from './bills';
 import { cardOverview } from './cards';
@@ -57,6 +58,8 @@ export interface MonthForecast {
   /** Recibos que vencen este mes pero que nunca has pagado, así que no sabemos cuánto llegan. */
   billsWithoutAmount: string[];
   categories: CategoryForecast[];
+  /** Efectivo y bancos día por día hasta fin de mes, y si algún pago no alcanza. */
+  plan: DailyPlan;
 }
 
 /** Con menos meses que estos, el promedio engaña y solo se usa lo que ya está programado. */
@@ -220,8 +223,16 @@ export async function forecastMonth(db: Db, today: string): Promise<MonthForecas
     }
   }
 
+  const plan = dailyPlan(
+    haveNow,
+    today,
+    endDate,
+    items.filter((i) => i.ownMoney).map((i) => ({ date: i.date, name: i.name, amount: i.kind === 'income' ? i.amount : -i.amount })),
+    dailyOut,
+  );
+
   return {
     today, endDate, haveNow, incoming, fixedOut, cardsOut, dailyOut, end, low, high,
-    monthsOfData, items, billsWithoutAmount, categories,
+    monthsOfData, items, billsWithoutAmount, categories, plan,
   };
 }

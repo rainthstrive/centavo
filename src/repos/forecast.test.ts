@@ -47,6 +47,9 @@ describe('predicción de fin de mes', () => {
     expect(f.dailyOut).toBe(0);
     expect(f.end).toBe(19_500_00 + 20_000_00 - 6_500_00 - 3_000_00);
     expect(f.low).toBeNull();
+    expect(f.plan.lowest).toEqual({ date: '2026-12-14', balance: 19_000_00 });
+    expect(f.plan.shortfall).toBeNull();
+    expect(f.plan.days.at(-1)!.balance).toBe(f.end);
     expect(f.billsWithoutAmount).toEqual(['Agua']);
     expect(f.items.map((i) => [i.date, i.name, i.kind, i.ownMoney])).toEqual([
       ['2026-12-14', 'Luz', 'bill', true],
@@ -90,5 +93,13 @@ describe('predicción de fin de mes', () => {
     expect(f.monthsOfData).toBe(2);
     expect(f.dailyOut).toBe(0);
     expect(f.low).toBeNull(); // con 2 meses todavía no hay rango
+  });
+
+  it('avisa si la renta no alcanza antes de la nómina', async () => {
+    await addRecurring(db, { kind: 'expense', name: 'Renta', amount: 25_000_00, accountId: bank, categoryId: cat['Renta o hipoteca']!, frequency: 'monthly', day: 14 }, '2026-12-12');
+    await addRecurring(db, { kind: 'income', name: 'Nómina', amount: 10_000_00, accountId: bank, categoryId: cat['Sueldo']!, frequency: 'biweekly', day: 0 }, '2026-12-12');
+    const f = await forecastMonth(db, today);
+    expect(f.plan.shortfall).toEqual({ date: '2026-12-14', names: ['Renta'], missing: 5_000_00 });
+    expect(f.end).toBe(20_000_00 - 25_000_00 + 20_000_00);
   });
 });
