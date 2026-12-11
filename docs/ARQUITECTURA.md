@@ -60,6 +60,7 @@ nunca se edita una migración publicada.
 | 10 | columna `transactions.split_id` (partes de un gasto dividido) |
 | 11 | columna `accounts.investment_kind` y tabla `investment_values` (valor de una inversión anotado a mano) |
 | 12 | columna `accounts.opened_on` (desde cuándo se tiene una inversión, para su rendimiento al año) |
+| 13 | `goal_investments` (qué inversión es para qué meta; una inversión, una sola meta) |
 
 Reglas de dominio que conviene saber:
 
@@ -101,6 +102,10 @@ Reglas de dominio que conviene saber:
 - **Rendimiento al año:** tasa que, aplicada a cada aporte desde su fecha, da el valor de hoy (TIR o XIRR, por
   bisección y sin librerías, en `src/wealth/calc.ts`). El saldo inicial cuenta desde `opened_on` («¿Desde cuándo la
   tienes?») o, si falta, desde el día en que se agregó. Solo se muestra con un valor anotado y 90 días o más.
+- **Metas con inversiones:** una inversión se liga a una sola meta (`goal_investments`, llave `account_id`). Lo que
+  vale hoy cuenta en lo que llevas, y lo que se le metió en los últimos 3 meses cuenta para el ritmo de ahorro. El PPR
+  se marca como no disponible (`isLocked`): sacarlo antes de los 65 años causa impuestos; en la meta de casa se avisa.
+  Lo apartado no se ajusta solo: si ya habías apartado ese dinero, la pantalla pide sacarlo para no contarlo dos veces.
 - **Patrimonio neto** (`src/repos/wealth.ts`): efectivo y bancos + valor de inversiones + subcuenta Infonavit de la
   meta de casa − tarjetas y préstamos. Lo apartado en metas no se suma porque ya está en las cuentas. El historial
   (hasta 12 meses) va al cierre de cada mes, sin Infonavit (solo se sabe su saldo de hoy), y cuenta los saldos
@@ -212,7 +217,7 @@ Reglas de dominio que conviene saber:
   1. ✅ Dividir un gasto en varias categorías
   2. ✅ Inversiones: CETES, fondos, acciones y PPR con lo aportado y su valor de hoy (capturado a mano)
   3. ✅ Rendimiento y patrimonio neto
-  4. Metas ligadas a inversiones (lo que se puede retirar y lo que no)
+  4. ✅ Metas ligadas a inversiones (lo que se puede retirar y lo que no)
   5. Afore: saldo y proyección al retiro
   6. RESICO: ingresos, ISR mensual y aviso antes del día 17
   7. Importar facturas CFDI (XML)
