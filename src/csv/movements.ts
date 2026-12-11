@@ -5,8 +5,16 @@ import { listAccounts } from '../repos/accounts';
 import { listCategories, type Category } from '../repos/categories';
 import { parseCsv, toCsv } from './csv';
 
+/**
+ * Exportar movimientos a CSV (para Excel) e importar estados de cuenta del banco.
+ * Importar va en dos pasos: `planImport` revisa el archivo y dice qué agregaría sin tocar la base, y
+ * `applyImport` lo guarda todo junto. `undoImport` lo quita si la persona se arrepiente.
+ */
+
+/** Máximo de filas por archivo. */
 export const MAX_IMPORT_ROWS = 5000;
 
+/** Columnas del CSV que exporta Centavo (y que también sabe importar). */
 const HEADERS = ['Fecha', 'Tipo', 'Importe', 'Categoría', 'Cuenta', 'Descripción', 'Etiqueta'];
 
 /** Todos los movimientos, del más viejo al más nuevo. Importe con signo: gastos en negativo. */
@@ -30,6 +38,7 @@ export async function exportMovementsCsv(db: Db): Promise<{ text: string; count:
   return { text: toCsv([HEADERS, ...body]), count: rows.length };
 }
 
+/** Nombre del archivo, por ejemplo 'centavo-movimientos-2026-12-11.csv'. */
 export function movementsFileName(now = new Date()): string {
   const d = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   return `centavo-movimientos-${d}.csv`;
@@ -37,6 +46,7 @@ export function movementsFileName(now = new Date()): string {
 
 // ---------- Importar ----------
 
+/** Normaliza un encabezado para compararlo: minúsculas, sin acentos ni espacios de sobra. */
 const norm = (s: string) =>
   s
     .normalize('NFD')
@@ -46,6 +56,7 @@ const norm = (s: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
+/** Nombres con que los bancos y hojas de cálculo suelen llamar a cada columna, ya normalizados con `norm`. */
 const COLUMN_NAMES: Record<'date' | 'description' | 'amount' | 'charge' | 'credit' | 'category' | 'type' | 'account' | 'tag', string[]> = {
   date: ['fecha', 'fecha operacion', 'fecha de operacion', 'fecha movimiento', 'dia', 'date'],
   description: ['descripcion', 'concepto', 'detalle', 'comercio', 'establecimiento', 'nota', 'referencia', 'description'],
@@ -58,8 +69,13 @@ const COLUMN_NAMES: Record<'date' | 'description' | 'amount' | 'charge' | 'credi
   tag: ['etiqueta', 'etiquetas'],
 };
 
+/** En qué número de columna está cada dato que se reconoció. */
 type Columns = Partial<Record<keyof typeof COLUMN_NAMES, number>>;
 
+/**
+ * Busca en el encabezado las columnas conocidas (fecha, importe, cargo, abono, descripción…),
+ * con los nombres que usan los bancos mexicanos.
+ */
 function findColumns(header: string[]): Columns {
   const cols: Columns = {};
   header.forEach((h, i) => {
@@ -71,6 +87,7 @@ function findColumns(header: string[]): Columns {
   return cols;
 }
 
+/** Meses abreviados, para fechas como '05-dic-2026' que usan algunos bancos. */
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 /** 2026-12-01, 01/12/2026, 1-12-26, 01/dic/2026. En México el día va primero. */
@@ -111,6 +128,7 @@ export function parseSignedAmount(input: string): Cents | null | typeof NaN {
   return negative ? -cents : cents;
 }
 
+/** Una fila del archivo lista para agregarse. */
 export interface PlannedRow {
   line: number;
   date: string;
@@ -123,6 +141,7 @@ export interface PlannedRow {
   tag: string;
 }
 
+/** Qué se haría al importar: filas nuevas, cuántas se saltan y qué líneas tienen problemas. */
 export interface ImportPlan {
   rows: PlannedRow[];
   /** Ya estaban en Centavo (misma cuenta, fecha e importe): no se repiten. */
@@ -132,6 +151,7 @@ export interface ImportPlan {
   problems: { line: number; reason: string }[];
 }
 
+/** El archivo no se puede importar (por ejemplo, no tiene columna de fecha o de importe). */
 export class CsvImportError extends Error {}
 
 /**
@@ -239,6 +259,7 @@ export async function applyImport(db: Db, rows: PlannedRow[], now = new Date()):
   return ids;
 }
 
+/** Borra los movimientos que agregó una importación. */
 export async function undoImport(db: Db, ids: string[]): Promise<void> {
   await db.transaction(async () => {
     for (const id of ids) await db.run('DELETE FROM transactions WHERE id = ?', [id]);

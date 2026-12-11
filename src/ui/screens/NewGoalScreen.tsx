@@ -9,8 +9,13 @@ import { useDb } from '../DbContext';
 import { MoneyInput } from '../MoneyInput';
 import { today } from '../useMonth';
 
+/** Plazos que se ofrecen como botones, en años. */
 const horizons = [1, 2, 3, 5];
 
+/**
+ * Pantalla "Nueva meta" (`#/metas/nueva`): una meta general (juntar una cantidad) o comprar casa
+ * (precio, % de enganche y % de escrituración), con plazo opcional.
+ */
 export function NewGoalScreen() {
   const db = useDb();
   const navigate = useNavigate();
@@ -29,6 +34,7 @@ export function NewGoalScreen() {
     setErrors({});
   }
 
+  /** Valida y crea la meta. La fecha meta es hoy más el plazo elegido; sin plazo, la meta no tiene fecha. */
   async function save(e: FormEvent) {
     e.preventDefault();
     const amount = parseAmount(amountText);

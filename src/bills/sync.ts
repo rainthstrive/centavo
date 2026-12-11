@@ -10,6 +10,11 @@ import { forecastMonth } from '../repos/forecast';
 import { shortfallReminders } from '../forecast/reminders';
 import { about } from '../ui/forecastText';
 
+/**
+ * Punto único para programar los avisos del teléfono. Android e iOS reemplazan todos los avisos pendientes
+ * al programar, así que aquí se juntan los de recibos, tarjetas, impuestos y saldo que no alcanza.
+ */
+
 /** Vuelve a programar todos los avisos: recibos, tarjetas, fechas fiscales y saldo que no alcanza. Se llama tras cualquier cambio. */
 export async function syncBillReminders(db: Db, today: string, askPermission = false) {
   try {

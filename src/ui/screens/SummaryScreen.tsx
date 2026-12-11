@@ -22,7 +22,9 @@ import { fullDate } from '../goalText';
 import { UndoToast } from '../UndoToast';
 import { currentMonth } from '../useMonth';
 
+/** Lo que manda la pantalla de límites al regresar, para mostrar el mensaje y poder deshacer. */
 type BudgetChange = { message: string; categoryId: string; previous: number | null };
+/** Una acción que se puede deshacer, con su mensaje. */
 type Undo = { message: string; run: () => Promise<void> };
 
 /** Cuánto entró, cuánto salió y en qué, mes por mes. Legible sin saber leer gráficas. */
@@ -49,6 +51,7 @@ export function SummaryScreen() {
   );
   const [message, setMessage] = useState(change?.message ?? '');
 
+  /** Carga todo lo del mes elegido. */
   async function load() {
     // La tendencia siempre termina en el mes actual para poder saltar a cualquiera de los últimos 12.
     const [l, tr, [tot], mv, tg, py] = await Promise.all([
@@ -73,6 +76,7 @@ export function SummaryScreen() {
     setConfirmId(null);
   }, [db, month]);
 
+  /** Cambia de mes (queda en la dirección como `?mes=2026-11`). */
   function goTo(m: string) {
     setParams(m === thisMonth ? {} : { mes: m }, { replace: true });
     setMessage('');
@@ -80,6 +84,7 @@ export function SummaryScreen() {
     window.scrollTo(0, 0);
   }
 
+  /** Ejecuta el Deshacer pendiente (un límite cambiado o un movimiento borrado). */
   async function runUndo() {
     if (!undo) return;
     await undo.run();
@@ -89,6 +94,7 @@ export function SummaryScreen() {
     await load();
   }
 
+  /** Borra un movimiento (y la otra mitad si era transferencia) con opción de deshacer. */
   async function remove(id: string) {
     const rows = await removeTransaction(db, id);
     setConfirmId(null);
@@ -268,6 +274,7 @@ export function SummaryScreen() {
   );
 }
 
+/** Barra horizontal proporcional a `value` frente a `max`, con la cantidad escrita a un lado. */
 function TrendBar({ value, max, className }: { value: number; max: number; className: string }) {
   return (
     <span aria-hidden="true" className="flex items-center gap-2">
@@ -279,6 +286,7 @@ function TrendBar({ value, max, className }: { value: number; max: number; class
   );
 }
 
+/** Frase de cuánto ahorraste en el mes, sin tecnicismos y sin números negativos. */
 function savingsText(rate: number | null, totals: MonthTotals): string {
   if (rate === null) {
     return totals.expense > 0

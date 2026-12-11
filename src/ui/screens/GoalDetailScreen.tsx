@@ -21,8 +21,13 @@ import { MoneyInput } from '../MoneyInput';
 import { UndoToast } from '../UndoToast';
 import { today } from '../useMonth';
 
+/** Centavos a texto para un campo editable: 150000 → '1500.00'; cero → vacío. */
 const toText = (cents: number) => (cents ? (cents / 100).toFixed(2) : '');
 
+/**
+ * Pantalla de una meta (`#/metas/:id`): avance, consejo de cuánto apartar, apartar o sacar dinero con
+ * Deshacer, historial y, en la meta de casa, desglose, saldo de Infonavit y simulador de crédito.
+ */
 export function GoalDetailScreen() {
   const db = useDb();
   const { id = '' } = useParams();
@@ -35,6 +40,7 @@ export function GoalDetailScreen() {
   const [message, setMessage] = useState('');
   const [confirmRemove, setConfirmRemove] = useState(false);
 
+  /** Recarga la meta y sus movimientos; devuelve la meta para usarla en el mensaje. */
   async function load() {
     const g = await getGoal(db, id, today());
     setGoal(g ?? null);
@@ -46,6 +52,10 @@ export function GoalDetailScreen() {
     load();
   }, [db, id]);
 
+  /**
+   * Aparta (`sign` 1) o saca (`sign` -1) lo escrito. Si se intenta sacar más de lo apartado, el error se muestra
+   * junto al campo.
+   */
   async function move(sign: 1 | -1) {
     const amount = parseAmount(amountText);
     if (!amount) {
@@ -67,6 +77,7 @@ export function GoalDetailScreen() {
     }
   }
 
+  /** Deshace el último apartar o sacar. */
   async function undo() {
     if (!last) return;
     await undoContribution(db, last);
@@ -75,6 +86,7 @@ export function GoalDetailScreen() {
     await load();
   }
 
+  /** Archiva la meta y regresa a Mis metas, que ofrece deshacer. */
   async function remove() {
     await archiveGoal(db, id);
     navigate('/metas', { state: { archived: id } });
@@ -166,6 +178,7 @@ function HomeSection({ goal, onChange }: { goal: GoalOverview; onChange: () => P
   const [years, setYears] = useState(20);
   const [incomeText, setIncomeText] = useState('');
 
+  /** Guarda el saldo de Infonavit; cuenta como parte de lo que llevas para la casa. */
   async function saveInfonavit() {
     const amount = infonavitText.trim() === '' ? 0 : parseAmount(infonavitText);
     if (amount === null) {

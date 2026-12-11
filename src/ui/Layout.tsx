@@ -1,6 +1,7 @@
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { t, type MessageKey } from '../i18n';
 
+/** Las cinco secciones del menú de abajo. */
 const items: { to: string; icon: string; label: MessageKey }[] = [
   { to: '/', icon: '🏠', label: 'nav.home' },
   { to: '/gasto', icon: '➕', label: 'nav.expense' },

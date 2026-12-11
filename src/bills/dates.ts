@@ -3,15 +3,18 @@
  * sin zonas horarias: un recibo vence un día del calendario, no a una hora.
  */
 
+/** '2026-12-11' → [2026, 12, 11]. */
 function parts(iso: string): [number, number, number] {
   const [y, m, d] = iso.split('-').map(Number);
   return [y!, m!, d!];
 }
 
+/** [2026, 12, 1] → '2026-12-01'. */
 function fmt(y: number, m: number, d: number): string {
   return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
 
+/** Días del mes `m` (1 a 12) del año `y`; toma en cuenta años bisiestos. */
 function daysInMonth(y: number, m: number): number {
   return new Date(Date.UTC(y, m, 0)).getUTCDate();
 }
@@ -38,6 +41,7 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86_400_000);
 }
 
+/** Cuándo vence un recibo: el primer vencimiento y cada cuántos meses se repite. */
 export interface BillSchedule {
   firstDueDate: string;
   frequencyMonths: number;
@@ -50,8 +54,10 @@ export function nextDueDate(bill: BillSchedule, lastPaidDueDate: string | null):
   return addMonths(lastPaidDueDate, bill.frequencyMonths, bill.dueDay);
 }
 
+/** Qué tan urgente es un vencimiento: vencido, hoy, pronto (dentro de los días de aviso) o después. */
 export type DueStatus = 'overdue' | 'today' | 'soon' | 'later';
 
+/** Estado de un vencimiento y cuántos días faltan (negativo si ya pasó). */
 export function dueStatus(dueDate: string, today: string, reminderDays: number): { status: DueStatus; days: number } {
   const days = daysBetween(today, dueDate);
   if (days < 0) return { status: 'overdue', days };

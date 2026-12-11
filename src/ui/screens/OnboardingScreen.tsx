@@ -11,6 +11,7 @@ import { useDb } from '../DbContext';
 import { MoneyInput } from '../MoneyInput';
 import { today } from '../useMonth';
 
+/** 0 = pantalla de bienvenida, 1 a 3 = las preguntas, 4 = terminado. */
 type Step = 0 | 1 | 2 | 3 | 4;
 
 /**
@@ -29,11 +30,13 @@ export function OnboardingScreen() {
     });
   }, [db, navigate]);
 
+  /** Marca la bienvenida como hecha y lleva a Inicio. */
   async function finish() {
     await setOnboardingStep(db, 'done');
     navigate('/', { replace: true });
   }
 
+  /** Salta al paso `next` guardándolo, para retomar ahí si se cierra la app. */
   async function skipTo(next: 2 | 3 | 4) {
     if (next === 4) await setOnboardingStep(db, 'done');
     else await setOnboardingStep(db, next);
@@ -59,6 +62,7 @@ export function OnboardingScreen() {
   );
 }
 
+/** Primera pantalla: qué es Centavo y dos botones, empezar o ir directo al inicio. */
 function Welcome({ onStart, onSkip }: { onStart: () => void; onSkip: () => void }) {
   return (
     <div className="flex flex-col gap-6">
@@ -78,6 +82,7 @@ function Welcome({ onStart, onSkip }: { onStart: () => void; onSkip: () => void 
   );
 }
 
+/** Marco común de cada paso: "Paso n de 3", título, explicación, el formulario y el botón de saltar. */
 function StepFrame({
   n,
   title,
@@ -109,6 +114,7 @@ function StepFrame({
   );
 }
 
+/** Pregunta de sí o no con dos botones grandes. */
 function YesNo({ legend, value, onChange }: { legend: string; value: boolean | null; onChange: (v: boolean) => void }) {
   return (
     <fieldset className="flex flex-col gap-3">
@@ -121,6 +127,7 @@ function YesNo({ legend, value, onChange }: { legend: string; value: boolean | n
   );
 }
 
+/** Campo de texto grande con su etiqueta. */
 function TextField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   const id = useId();
   return (
@@ -137,6 +144,7 @@ function TextField({ label, value, onChange }: { label: string; value: string; o
   );
 }
 
+/** Campo para un día del mes (1 a 31) con ayuda y mensaje de error. */
 function DayField({ label, hint, value, onChange, error }: { label: string; hint: string; value: string; onChange: (v: string) => void; error?: boolean }) {
   const id = useId();
   return (
@@ -163,12 +171,14 @@ function amountOrZero(text: string): number | null {
   return text.trim() === '' ? 0 : parseAmount(text);
 }
 
+/** Día opcional: vacío → null; 1 a 31 → el número; otra cosa → undefined (error). */
 function optionalDay(text: string): number | null | undefined {
   if (text === '') return null;
   const d = Number(text);
   return d >= 1 && d <= 31 ? d : undefined;
 }
 
+/** Paso 1: cuánto dinero tienes hoy en efectivo, banco y tarjeta. */
 function AccountsStep({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }) {
   const db = useDb();
   const [cashText, setCashText] = useState('');
@@ -230,6 +240,7 @@ function AccountsStep({ onDone, onSkip }: { onDone: () => void; onSkip: () => vo
   );
 }
 
+/** Paso 2: tu sueldo, cada cuándo llega y a qué cuenta; queda como ingreso fijo. */
 function SalaryStep({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }) {
   const db = useDb();
   const [accounts, setAccounts] = useState<Account[]>([]);
@@ -309,9 +320,12 @@ function SalaryStep({ onDone, onSkip }: { onDone: () => void; onSkip: () => void
   );
 }
 
+/** Metas que se ofrecen en la bienvenida: casa, fondo de emergencia u otra. */
 type GoalChoice = 'home' | 'emergency' | 'other';
+/** Plazos que se ofrecen para la meta, en años. */
 const horizons = [1, 2, 3, 5];
 
+/** Paso 3: primera meta (casa u otra) con su plazo. */
 function GoalStep({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }) {
   const db = useDb();
   const [choice, setChoice] = useState<GoalChoice | null>(null);

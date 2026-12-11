@@ -6,6 +6,7 @@ import { budgetOverview, type BudgetLine } from '../../repos/budgets';
 import { useDb } from '../DbContext';
 import { currentMonth } from '../useMonth';
 
+/** Pantalla "Límites de gasto" (`#/presupuesto`): todas las categorías con su límite, para elegir cuál cambiar. */
 export function BudgetListScreen() {
   const db = useDb();
   const [lines, setLines] = useState<BudgetLine[]>([]);

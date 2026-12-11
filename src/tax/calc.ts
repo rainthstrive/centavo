@@ -1,6 +1,13 @@
 import type { Cents } from '../money/money';
 import type { TaxYear, TuitionLevel } from './tables';
 
+/**
+ * Cálculo de la declaración anual de un asalariado en México (Ley del ISR).
+ * Funciones puras: reciben lo de la constancia y las deducciones y devuelven el impuesto, sin base de datos.
+ * Los datos que cambian cada año (tarifa, UMA, topes) están en `tables.ts`.
+ */
+
+/** Tipos de deducción personal. `retirement` es el PPR (Plan Personal de Retiro). */
 export type DeductionKind =
   | 'medical'
   | 'insurance'
@@ -11,6 +18,7 @@ export type DeductionKind =
   | 'tuition'
   | 'retirement';
 
+/** Una deducción para el cálculo. */
 export interface DeductionInput {
   kind: DeductionKind;
   amount: Cents;
@@ -21,6 +29,7 @@ export interface DeductionInput {
   level?: TuitionLevel | null;
 }
 
+/** Lo de la constancia de sueldos del año. `multipleEmployers` o `leftJob` obligan a declarar. */
 export interface SalaryInput {
   /** Ingresos gravados por sueldos del año (vienen en la constancia de retenciones). */
   taxable: Cents;
@@ -32,6 +41,7 @@ export interface SalaryInput {
   leftJob?: boolean;
 }
 
+/** Desglose del cálculo anual. `Claimed` es lo que la persona capturó y `Cap` el tope que permite la ley. */
 export interface AnnualResult {
   /** Deducciones generales que sí cuentan, después del tope global. */
   general: Cents;
@@ -55,6 +65,7 @@ export interface AnnualResult {
   mustFile: boolean;
 }
 
+/** Porcentaje en puntos base de un importe (1000 = 10 %), redondeado hacia abajo al centavo para no prometer de más. */
 const pct = (amount: Cents, bp: number) => Math.floor((amount * bp) / 10_000);
 
 /** ISR anual según la tarifa del art. 152 LISR. */

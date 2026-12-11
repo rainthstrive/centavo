@@ -3,8 +3,17 @@ import type { Db } from '../db/types';
 import { estimatedDate, homeTarget, planGoal, type GoalPlan } from '../goals/calc';
 import type { Cents } from '../money/money';
 
+/**
+ * Metas de ahorro, incluida la de comprar casa.
+ * Lo apartado vive en `goal_contributions` y no mueve dinero entre cuentas: es una "alcancía" de la app.
+ * La meta de casa calcula cuánto juntar (enganche + escrituración) a partir del precio y suma el saldo de
+ * Infonavit. Los cálculos puros están en `goals/calc.ts`.
+ */
+
+/** `general` (juntar una cantidad) o `home` (comprar casa, con enganche y escrituración). */
 export type GoalKind = 'general' | 'home';
 
+/** Datos para crear o editar una meta. Los porcentajes van como número normal (10 = 10 %). */
 export interface NewGoal {
   name: string;
   kind: GoalKind;
@@ -18,8 +27,10 @@ export interface NewGoal {
   closingCostsPct?: number;
 }
 
+/** Porcentaje a puntos base: 10 → 1000. Así no se guardan decimales. */
 const toBp = (pct: number) => Math.round(pct * 100);
 
+/** Revisa los datos antes de guardar; lanza un error con un mensaje para la persona. */
 function validate(g: NewGoal) {
   if (!g.name.trim()) throw new Error('La meta necesita un nombre');
   if (g.kind === 'home') {
@@ -32,6 +43,7 @@ function validate(g: NewGoal) {
   }
 }
 
+/** Crea una meta y devuelve su id. Los porcentajes se guardan en puntos base (10 % = 1000). */
 export async function addGoal(db: Db, g: NewGoal, now = new Date()): Promise<string> {
   validate(g);
   const id = newId();
@@ -54,6 +66,7 @@ export async function addGoal(db: Db, g: NewGoal, now = new Date()): Promise<str
   return id;
 }
 
+/** Cambia los datos de una meta. Lo ya apartado no se toca. */
 export async function updateGoal(db: Db, id: string, g: NewGoal): Promise<void> {
   validate(g);
   await db.run(
@@ -77,10 +90,12 @@ export async function setInfonavitBalance(db: Db, id: string, amount: Cents): Pr
   await db.run('UPDATE goals SET infonavit_balance = ? WHERE id = ?', [amount, id]);
 }
 
+/** Oculta la meta (por ejemplo, al lograrla) sin borrar lo apartado. */
 export async function archiveGoal(db: Db, id: string): Promise<void> {
   await db.run('UPDATE goals SET archived = 1 WHERE id = ?', [id]);
 }
 
+/** Deshace `archiveGoal`. */
 export async function restoreGoal(db: Db, id: string): Promise<void> {
   await db.run('UPDATE goals SET archived = 0 WHERE id = ?', [id]);
 }
@@ -109,10 +124,12 @@ export async function contribute(db: Db, goalId: string, amount: Cents, date: st
   return id;
 }
 
+/** Deshace un "apartar" o "sacar". */
 export async function undoContribution(db: Db, id: string): Promise<void> {
   await db.run('DELETE FROM goal_contributions WHERE id = ?', [id]);
 }
 
+/** Una meta con su avance, el plan para llegar y, si es de casa, el desglose. */
 export interface GoalOverview {
   id: string;
   name: string;
@@ -137,6 +154,7 @@ export interface GoalOverview {
   };
 }
 
+/** Fila de la consulta de metas tal como la devuelve SQLite. */
 interface GoalRow {
   id: string;
   name: string;
@@ -152,11 +170,13 @@ interface GoalRow {
   recent: number;
 }
 
+/** La fecha de hace 3 meses, para calcular el ritmo de ahorro reciente. */
 function threeMonthsBefore(today: string): string {
   const [y, m, d] = today.split('-').map(Number);
   return new Date(Date.UTC(y!, m! - 4, d!)).toISOString().slice(0, 10);
 }
 
+/** Metas activas (o todas con `includeArchived`) con su avance al día `today` ('YYYY-MM-DD'). */
 export async function listGoals(db: Db, today: string, opts: { includeArchived?: boolean } = {}): Promise<GoalOverview[]> {
   const rows = await db.query<GoalRow>(
     `SELECT g.*,
@@ -196,16 +216,19 @@ export async function listGoals(db: Db, today: string, opts: { includeArchived?:
   });
 }
 
+/** Una meta por id, aunque esté archivada. */
 export async function getGoal(db: Db, id: string, today: string): Promise<GoalOverview | undefined> {
   return (await listGoals(db, today, { includeArchived: true })).find((g) => g.id === id);
 }
 
+/** Un movimiento de la meta: positivo si se apartó, negativo si se sacó. */
 export interface Contribution {
   id: string;
   date: string;
   amount: Cents;
 }
 
+/** Movimientos de una meta, del más reciente al más viejo. */
 export function listContributions(db: Db, goalId: string): Promise<Contribution[]> {
   return db.query<Contribution>(
     'SELECT id, date, amount FROM goal_contributions WHERE goal_id = ? ORDER BY date DESC, created_at DESC',

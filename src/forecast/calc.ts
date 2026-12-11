@@ -5,6 +5,7 @@ import type { Cents } from '../money/money';
  * sumas, promedios y una mediana. Todo pasa en el teléfono.
  */
 
+/** El valor de en medio al ordenar; con cantidad par, el promedio de los dos de en medio. */
 function median(values: number[]): number {
   const s = [...values].sort((a, b) => a - b);
   const mid = Math.floor(s.length / 2);

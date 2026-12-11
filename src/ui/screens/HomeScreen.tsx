@@ -20,6 +20,12 @@ import { currentMonth, today } from '../useMonth';
 import { forecastMonth, rememberForecast } from '../../repos/forecast';
 import { forecastHeadline } from '../forecastText';
 
+/**
+ * Pantalla de Inicio (`#/`). Al abrir:
+ * 1. Si la persona empieza de cero, la manda a la bienvenida.
+ * 2. Anota los pagos e ingresos fijos que ya tocaron y avisa qué anotó, con Deshacer.
+ * 3. Muestra lo gastado en el mes, el dinero de hoy, la predicción de fin de mes y avisos en cada botón.
+ */
 export function HomeScreen() {
   const db = useDb();
   const [spent, setSpent] = useState<number | null>(null);
@@ -35,6 +41,9 @@ export function HomeScreen() {
   const [ready, setReady] = useState(false);
   const navigate = useNavigate();
 
+  /**
+   * Lo de la tarjeta de arriba: gastado en el mes, dinero de hoy y predicción (que se guarda para medir el acierto).
+   */
   async function loadSpent() {
     const rows = await spendByCategory(db, currentMonth());
     setSpent(rows.reduce((sum, r) => sum + r.spent, 0));
@@ -44,6 +53,7 @@ export function HomeScreen() {
     setForecast(forecastHeadline(f));
   }
 
+  /** Quita los fijos que se acaban de anotar solos. Su siguiente fecha ya avanzó, así que no se vuelven a crear. */
   async function undoAutoRuns() {
     for (const r of autoRuns) await deleteTransaction(db, r.transactionId);
     setAutoRuns([]);
@@ -78,6 +88,7 @@ export function HomeScreen() {
       });
   }, [db, ready]);
 
+  /** Las líneas de aviso de cada botón: recibos por vencer, límites, impuestos, respaldo y avance de la meta. */
   function refresh() {
     listBills(db, today()).then((bills) => {
       const overdue = bills.filter((b) => b.status === 'overdue').length;

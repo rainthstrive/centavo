@@ -7,6 +7,11 @@ import { getTaxYear, listDeductions } from '../repos/taxes';
 import { estimateAnnual } from '../tax/calc';
 import { today } from './useMonth';
 
+/**
+ * Nombres, iconos y ayudas de las deducciones personales, y frases de impuestos para Inicio.
+ */
+
+/** Cada tipo de deducción con el texto que ve la persona y una ayuda de qué cuenta y qué pedir. */
 export const deductionKinds: { kind: DeductionKind; icon: string; label: string; hint: string }[] = [
   { kind: 'medical', icon: '🩺', label: 'Doctor, dentista, psicólogo, nutriólogo u hospital', hint: 'Pide factura con tu RFC. Solo cuenta si pagaste con tarjeta o transferencia, no en efectivo. También cuentan lentes graduados y análisis.' },
   { kind: 'insurance', icon: '🛡️', label: 'Seguro de gastos médicos', hint: 'La prima que pagaste en el año. Pide la factura a la aseguradora.' },
@@ -18,8 +23,10 @@ export const deductionKinds: { kind: DeductionKind; icon: string; label: string;
   { kind: 'schoolTransport', icon: '🚌', label: 'Transporte escolar obligatorio', hint: 'Solo si la escuela lo exige a todos los alumnos. Pide factura.' },
 ];
 
+/** Datos de un tipo de deducción. */
 export const kindInfo = (k: DeductionKind) => deductionKinds.find((d) => d.kind === k)!;
 
+/** Niveles escolares en palabras. */
 export const tuitionLevels: { level: TuitionLevel; label: string }[] = [
   { level: 'preescolar', label: 'Preescolar' },
   { level: 'primaria', label: 'Primaria' },

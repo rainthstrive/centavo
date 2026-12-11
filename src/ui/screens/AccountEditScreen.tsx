@@ -10,12 +10,14 @@ import { syncBillReminders } from '../../bills/sync';
 import { today as todayIso } from '../useMonth';
 import { MoneyInput } from '../MoneyInput';
 
+/** Tipos de cuenta que se ofrecen (inversión y préstamo llegan en la fase 2). */
 const types: { type: AccountType; label: 'account.cash' | 'account.debit' | 'account.credit' }[] = [
   { type: 'cash', label: 'account.cash' },
   { type: 'debit', label: 'account.debit' },
   { type: 'credit', label: 'account.credit' },
 ];
 
+/** Centavos a texto para un campo editable; cero se deja vacío. */
 const toText = (cents: number) => (cents === 0 ? '' : String(cents / 100));
 
 /** Alta y cambio de una cuenta. El saldo de hoy se pide en positivo; en tarjetas es lo que se debe. */
@@ -55,6 +57,10 @@ export function AccountEditScreen() {
 
   const isCredit = type === 'credit';
 
+  /**
+   * La persona escribe el saldo de HOY; se guarda como saldo inicial = hoy − lo que se movió desde el alta,
+   * así los movimientos ya registrados siguen sumando bien.
+   */
   async function save(e: FormEvent) {
     e.preventDefault();
     const typed = balanceText.trim() === '' ? 0 : parseAmount(balanceText);
@@ -86,6 +92,7 @@ export function AccountEditScreen() {
     navigate('/cuentas', { state: { saved: `${t('account.saved')}: ${name.trim()}` } });
   }
 
+  /** Archiva la cuenta (sus movimientos se quedan) y regresa a Mis cuentas, que ofrece deshacer. */
   async function remove() {
     if (!id) return;
     await archiveAccount(db, id);
@@ -182,6 +189,7 @@ export function AccountEditScreen() {
   );
 }
 
+/** Campo para un día del mes (corte o pago de tarjeta). */
 function DayInput({ label, value, onChange, error }: { label: string; value: string; onChange: (v: string) => void; error?: boolean }) {
   const id = useId();
   return (

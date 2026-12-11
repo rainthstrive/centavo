@@ -3,8 +3,10 @@
  * separador coma, punto y coma o tabulador; comillas dobles; saltos de línea dentro de comillas; BOM.
  */
 
+/** Tamaño máximo de archivo que se acepta (2 MB), para no trabar el teléfono con un archivo enorme. */
 export const MAX_CSV_BYTES = 2_000_000;
 
+/** Elige el separador que más aparece en la primera línea. Excel en español suele usar punto y coma. */
 function detectDelimiter(text: string): string {
   // Se cuenta en la primera línea fuera de comillas.
   const counts: Record<string, number> = { ',': 0, ';': 0, '\t': 0 };
@@ -18,6 +20,10 @@ function detectDelimiter(text: string): string {
   return n > 0 ? best : ',';
 }
 
+/**
+ * Convierte el texto de un CSV en filas y columnas. Detecta solo si el separador es coma, punto y coma
+ * o tabulador, respeta comillas y quita el BOM que agrega Excel.
+ */
 export function parseCsv(input: string): string[][] {
   const text = input.replace(/^﻿/, '');
   const sep = detectDelimiter(text);
@@ -62,6 +68,7 @@ function safeText(value: string): string {
   return /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
 }
 
+/** Pone comillas si el valor las necesita (tiene separador, comillas o salto de línea). */
 function quote(value: string): string {
   return /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
 }

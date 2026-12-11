@@ -18,12 +18,15 @@ import { BigLink } from '../BigButton';
 import { fullDate } from '../goalText';
 import { today } from '../useMonth';
 
+/** "1 movimiento", "3 movimientos". */
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
+/** Pasos de recuperar: pedir contraseña (si el archivo va cifrado) y luego confirmar qué se va a reemplazar. */
 type Restore =
   | { step: 'password'; file: EncryptedBackup; error?: boolean }
   | { step: 'confirm'; backup: Backup };
 
+/** Hace cuánto fue el último respaldo, en palabras; con 7 días o más, con aviso. */
 function lastBackupText(days: number | null): string {
   if (days === null) return t('backup.never');
   if (days === 0) return 'Tu último respaldo fue hoy.';
@@ -48,6 +51,7 @@ export function BackupScreen() {
     daysSinceBackup(db).then(setDays);
   }, [db]);
 
+  /** Arma el respaldo, lo cifra si hay contraseña y abre el menú Compartir para guardarlo. */
   async function makeBackup() {
     setBusy(true);
     setMessage(t('backup.making'));
@@ -66,6 +70,7 @@ export function BackupScreen() {
     }
   }
 
+  /** Revisa que el contenido sea un respaldo válido y pasa a confirmar; si no, explica por qué. */
   function check(value: unknown) {
     try {
       setRestore({ step: 'confirm', backup: parseBackup(value) });
@@ -76,6 +81,7 @@ export function BackupScreen() {
     }
   }
 
+  /** Lee el archivo elegido. Si está cifrado pide la contraseña antes de revisarlo. */
   async function onFile(file: File | undefined) {
     setMessage('');
     setRestorePassword('');
@@ -95,6 +101,7 @@ export function BackupScreen() {
     if (fileInput.current) fileInput.current.value = '';
   }
 
+  /** Descifra con la contraseña escrita; si no es correcta, lo dice sin borrar lo escrito. */
   async function unlock() {
     if (restore?.step !== 'password') return;
     setBusy(true);
@@ -107,6 +114,7 @@ export function BackupScreen() {
     }
   }
 
+  /** Reemplaza todos los datos por los del respaldo (todo o nada) y reprograma los avisos. */
   async function confirmRestore() {
     if (restore?.step !== 'confirm') return;
     setBusy(true);

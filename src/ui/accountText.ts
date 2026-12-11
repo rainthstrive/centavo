@@ -1,6 +1,11 @@
 import type { Account, AccountType } from '../repos/accounts';
 import { formatMoney } from '../money/money';
 
+/**
+ * Cómo se muestran las cuentas: icono por tipo y saldo en palabras.
+ */
+
+/** Icono de cada tipo de cuenta. Siempre va acompañado de texto. */
 export const accountIcon: Record<AccountType, string> = {
   cash: '💵',
   debit: '🏦',

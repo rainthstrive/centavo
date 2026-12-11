@@ -49,7 +49,16 @@ Marca cada punto. Si algo falla, anota el modelo del teléfono y la versión de 
       `/data/data/mx.centavo.app/databases/` no se puede abrir como SQLite (está cifrado).
       Solo si tienes un teléfono de pruebas con acceso de depuración.
 
+**Tarjetas y predicción**
+
+- [ ] Agrega una tarjeta con su deuda de hoy, día de corte y día de pago: "Mi tarjeta" dice cuánto pagar y para cuándo.
+- [ ] En Inicio sale "Si sigues así, a fin de mes…"; al tocar "¿Por qué?" se ve la cuenta y el día por día.
+- [ ] Agrega un pago fijo más grande de lo que tienes: Inicio dice "Ojo: el … no te alcanza para …" y, dos días
+      antes, llega la notificación.
+
 **Uso**
+
+- [ ] El gesto de regresar (deslizar desde la orilla) vuelve a la pantalla anterior y no cierra la app.
 
 - [ ] Letras y botones se leen bien con el tamaño de letra del sistema en "Grande".
 - [ ] TalkBack lee los botones con su texto.

@@ -2,8 +2,15 @@ import type { Db } from '../db/types';
 import { newId } from '../db/id';
 import type { Cents } from '../money/money';
 
+/**
+ * Cuentas: efectivo, débito (banco), tarjeta de crédito, inversión y préstamo.
+ * El saldo nunca se guarda: se calcula como saldo inicial + suma de movimientos, así no se descuadra.
+ */
+
+/** Tipos de cuenta. `credit` y `loan` son deudas: su saldo negativo es lo que se debe. */
 export type AccountType = 'cash' | 'debit' | 'credit' | 'investment' | 'loan';
 
+/** Una cuenta con su saldo de hoy, en centavos. */
 export interface Account {
   id: string;
   name: string;
@@ -18,12 +25,14 @@ export interface Account {
   creditLimit: Cents | null;
 }
 
+/** Consulta base de cuentas: suma los movimientos de cada una para obtener su saldo de hoy. */
 const select = `SELECT a.id, a.name, a.type, a.currency, a.opening_balance AS openingBalance, a.archived,
                        a.statement_day AS statementDay, a.payment_due_day AS paymentDay, a.credit_limit AS creditLimit,
                        a.opening_balance + COALESCE(SUM(t.amount), 0) AS balance
                   FROM accounts a
                   LEFT JOIN transactions t ON t.account_id = a.id`;
 
+/** SQLite guarda los sí/no como 0 y 1; aquí se convierten a true/false. */
 const toAccount = (r: Account): Account => ({ ...r, archived: Boolean(r.archived) });
 
 /** Cuentas activas con su saldo: saldo inicial más la suma de sus movimientos. */
@@ -37,11 +46,13 @@ export function ownMoney(accounts: Account[]): Cents {
   return accounts.filter((a) => a.type !== 'credit' && a.type !== 'loan').reduce((sum, a) => sum + a.balance, 0);
 }
 
+/** Una cuenta por id, incluso si está archivada; undefined si no existe. */
 export async function getAccount(db: Db, id: string): Promise<Account | undefined> {
   const [row] = await db.query<Account>(`${select} WHERE a.id = ? GROUP BY a.id`, [id]);
   return row && toAccount(row);
 }
 
+/** Lo que la persona escribe al crear o editar una cuenta. */
 export interface AccountInput {
   name: string;
   type: AccountType;
@@ -52,6 +63,7 @@ export interface AccountInput {
   creditLimit?: Cents | null;
 }
 
+/** Revisa los datos antes de guardar; lanza un error con un mensaje para la persona. */
 function check(a: AccountInput) {
   if (!a.name.trim()) throw new Error('La cuenta necesita un nombre');
   if (!Number.isSafeInteger(a.openingBalance)) throw new Error('Saldo inválido');
@@ -65,6 +77,7 @@ function check(a: AccountInput) {
 const cardFields = (a: AccountInput) =>
   a.type === 'credit' ? [a.statementDay ?? null, a.paymentDay ?? null, a.creditLimit ?? null] : [null, null, null];
 
+/** Crea una cuenta y devuelve su id. Los datos de tarjeta solo se guardan si es tarjeta de crédito. */
 export async function addAccount(db: Db, a: AccountInput, now = new Date()): Promise<string> {
   check(a);
   const id = newId();
@@ -76,6 +89,7 @@ export async function addAccount(db: Db, a: AccountInput, now = new Date()): Pro
   return id;
 }
 
+/** Cambia nombre, tipo, saldo inicial o datos de tarjeta. Los movimientos no se tocan. */
 export async function updateAccount(db: Db, id: string, a: AccountInput): Promise<void> {
   check(a);
   await db.run(
@@ -91,6 +105,7 @@ export async function archiveAccount(db: Db, id: string): Promise<void> {
   await db.run('UPDATE accounts SET archived = 1 WHERE id = ?', [id]);
 }
 
+/** Deshace `archiveAccount`. */
 export async function restoreAccount(db: Db, id: string): Promise<void> {
   await db.run('UPDATE accounts SET archived = 0 WHERE id = ?', [id]);
 }

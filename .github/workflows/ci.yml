@@ -1,3 +1,5 @@
+# Revisión automática de cada PR y de main: tipos, pruebas, compilación y dependencias con fallas
+# de seguridad conocidas. Si algo falla, el PR no debería fusionarse.
 name: CI
 
 on:

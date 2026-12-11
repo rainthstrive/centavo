@@ -1,7 +1,14 @@
 import type { Db } from '../db/types';
 import type { Cents } from '../money/money';
 
+/**
+ * Comercios ("¿Dónde fue?") y etiquetas libres ("Vacaciones") de los movimientos.
+ * Sirven para elegir con un toque lo de la última vez, sugerir la categoría y ver en qué se gasta más.
+ */
+
+/** Comercios de gastos o de ingresos. */
 type Kind = 'expense' | 'income';
+/** Condición SQL para quedarse solo con gastos (negativos) o ingresos (positivos). */
 const sign = (kind: Kind) => (kind === 'expense' ? 't.amount < 0' : 't.amount > 0');
 
 /** Comercios usados hace poco, para elegirlos con un toque. */
@@ -37,6 +44,7 @@ export async function recentTags(db: Db, limit = 6): Promise<string[]> {
   return rows.map((r) => r.tag);
 }
 
+/** Total gastado con una etiqueta o en un comercio, y en cuántos movimientos. */
 export interface LabelTotal {
   label: string;
   spent: Cents;

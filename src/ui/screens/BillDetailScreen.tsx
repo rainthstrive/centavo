@@ -20,6 +20,10 @@ import { useDb } from '../DbContext';
 import { UndoToast } from '../UndoToast';
 import { today } from '../useMonth';
 
+/**
+ * Pantalla de un recibo (`#/recibos/:id`): cuándo vence, "Ya lo pagué" con el importe sugerido,
+ * historial de pagos en barras y quitar el recibo.
+ */
 export function BillDetailScreen() {
   const db = useDb();
   const { id = '' } = useParams();
@@ -35,6 +39,7 @@ export function BillDetailScreen() {
   const [message, setMessage] = useState('');
   const [confirmRemove, setConfirmRemove] = useState(false);
 
+  /** Recarga el recibo y sus pagos. Con `resetAmount` sugiere el importe del último pago. */
   async function load(resetAmount: boolean) {
     const b = await getBill(db, id, today());
     setBill(b ?? null);
@@ -51,6 +56,7 @@ export function BillDetailScreen() {
     });
   }, [db, id]);
 
+  /** Registra el pago (crea el gasto) y avanza al siguiente vencimiento; los avisos se reprograman. */
   async function pay(e: FormEvent) {
     e.preventDefault();
     const amount = parseAmount(amountText);
@@ -63,6 +69,7 @@ export function BillDetailScreen() {
     await syncBillReminders(db, today());
   }
 
+  /** Deshace el último pago: borra el gasto y el recibo vuelve a quedar pendiente. */
   async function undo() {
     if (!lastPaymentId) return;
     await undoPayment(db, lastPaymentId);
@@ -72,6 +79,7 @@ export function BillDetailScreen() {
     await syncBillReminders(db, today());
   }
 
+  /** Quita el recibo de la lista (se archiva) y regresa a Mis recibos, que ofrece deshacer. */
   async function remove() {
     await archiveBill(db, id);
     await syncBillReminders(db, today());

@@ -17,6 +17,7 @@ export function AccountsScreen() {
   const [accounts, setAccounts] = useState<Account[] | null>(null);
   const [message, setMessage] = useState(state?.archived ? t('accounts.archived') : state?.saved ?? '');
 
+  /** Lee las cuentas con su saldo de hoy. */
   async function load() {
     setAccounts(await listAccounts(db));
   }
@@ -25,6 +26,7 @@ export function AccountsScreen() {
     load();
   }, [db]);
 
+  /** Regresa la cuenta que se acaba de quitar. */
   async function undoArchive() {
     if (!state?.archived) return;
     await restoreAccount(db, state.archived);
@@ -33,6 +35,7 @@ export function AccountsScreen() {
     await load();
   }
 
+  /** Tarjetas y préstamos son deuda: se suman aparte de lo que tienes. */
   const isDebt = (a: Account) => a.type === 'credit' || a.type === 'loan';
   const have = (accounts ?? []).filter((a) => !isDebt(a)).reduce((sum, a) => sum + a.balance, 0);
   const owe = (accounts ?? []).filter(isDebt).reduce((sum, a) => sum - a.balance, 0);

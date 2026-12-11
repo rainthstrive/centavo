@@ -56,23 +56,35 @@ Sin Android Studio también se puede probar en un teléfono: GitHub Actions gene
 
 ```
 src/
+  main.tsx   punto de entrada: monta la app de React
   db/        conexión a SQLite (nativa y de pruebas), migraciones y datos iniciales
   money/     dinero en centavos: convertir y dar formato
-  repos/     consultas SQL por tema: cuentas, categorías, movimientos, recibos,
-             fijos, límites, metas, impuestos y ajustes
-  bills/     fechas de vencimiento y avisos locales del teléfono
+  repos/     consultas SQL por tema: cuentas, categorías, movimientos, recibos, fijos,
+             límites, metas, impuestos, etiquetas, bienvenida, predicción y ajustes
+  bills/     fechas de vencimiento y avisos locales del teléfono (todos se programan en sync.ts)
   cards/     tarjetas: corte, fecha límite, pago sin intereses, meses sin intereses
   recurring/ fechas de pagos e ingresos fijos (cada mes o cada quincena)
   goals/     cálculos de metas: ritmo de ahorro, fecha estimada, crédito hipotecario
   tax/       tablas del SAT por año, cálculo de la declaración anual y avisos fiscales
+  forecast/  predicción de gastos: promedios, temporadas, saldo día por día y su aviso
   csv/       leer y escribir CSV; exportar e importar movimientos
   backup/    exportar, validar y recuperar respaldos; cifrado con contraseña
   i18n/      textos de la app (español de México)
-  ui/        pantallas (ui/screens) y componentes de React
-android/     proyecto nativo de Android (Capacitor)
+  ui/        pantallas (ui/screens), componentes compartidos y textos armados (*Text.ts)
+android/     proyecto nativo de Android (Capacitor); la versión se sube en app/build.gradle
 ios/         proyecto nativo de iOS (Capacitor)
-docs/        arquitectura y decisiones
+docs/        arquitectura, guía del código y prueba en teléfono
+.github/     CI (pruebas en cada PR) y generación del APK firmado
 ```
+
+## Documentación
+
+- [docs/GUIA-DEL-CODIGO.md](docs/GUIA-DEL-CODIGO.md): por dónde empezar a leer el código y cómo viaja un gasto
+  desde la pantalla hasta la base. Recomendada si es tu primera vez en el proyecto.
+- [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md): decisiones, tablas, reglas de dominio y roadmap.
+- [docs/PRUEBA-TELEFONO.md](docs/PRUEBA-TELEFONO.md): instalar el APK y qué revisar en un teléfono.
+- Cada archivo de `src/` empieza con un comentario que dice para qué sirve, y las funciones que se usan desde
+  otros archivos explican qué reciben y qué devuelven.
 
 ## Contribuir
 

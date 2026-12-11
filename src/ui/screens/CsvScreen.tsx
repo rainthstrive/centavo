@@ -9,6 +9,7 @@ import { useDb } from '../DbContext';
 import { fullDate } from '../goalText';
 import { UndoToast } from '../UndoToast';
 
+/** "1 movimiento", "3 movimientos". */
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** Llevar los movimientos a una hoja de cálculo, y traer los del banco. Todo con archivos, nunca por Internet. */
@@ -33,6 +34,7 @@ export function CsvScreen() {
     });
   }, [db]);
 
+  /** Exporta todos los movimientos y abre el menú Compartir para guardar el archivo. */
   async function doExport() {
     setBusy(true);
     try {
@@ -48,6 +50,7 @@ export function CsvScreen() {
     }
   }
 
+  /** Lee el CSV elegido y arma el plan (qué se agregaría). Todavía no guarda nada. */
   async function onFile(file: File | undefined) {
     setPlan(null);
     setError('');
@@ -64,6 +67,7 @@ export function CsvScreen() {
     }
   }
 
+  /** Guarda lo del plan. Los ids quedan para poder deshacer. */
   async function confirm() {
     if (!plan) return;
     setBusy(true);
@@ -77,6 +81,7 @@ export function CsvScreen() {
     }
   }
 
+  /** Quita todo lo que se acaba de importar. */
   async function undo() {
     await undoImport(db, imported);
     setImported([]);

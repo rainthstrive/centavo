@@ -14,20 +14,29 @@ Decisiones tomadas el 11 de diciembre de 2026 y estado actual del código.
 | Idioma y moneda | Español de México y MXN por defecto |
 | Usuarios fiscales | Asalariados en el MVP; RESICO después |
 | Inversiones | Fase 2 |
+| Predicción de gastos | Fase 1.5, terminada: sumas y promedios en el teléfono, sin librerías ni modelos externos |
+| Firma de Android | Siempre la misma llave, guardada solo en los secretos del repositorio; nunca en el código |
+| Idioma | Solo español de México; traducciones e inglés en el backlog sin fecha |
 | Licencia | MIT |
 
 ## Capas
 
 ```
 Pantallas (React)  →  repositorios (SQL plano)  →  Db (interfaz)  →  SQLite nativo (Capacitor)
-        ↓                                                  ↘  node:sqlite en pruebas
-cálculos puros (goals/, tax/, bills/dates)
+   ↓        ↓                    ↓                          ↘  node:sqlite en pruebas
+textos   avisos (bills/sync)   cálculos puros: goals/, tax/, cards/calc, bills/dates,
+(*Text.ts)                     recurring/dates, forecast/, csv/csv, money/
 ```
 
 - La interfaz nunca toca SQLite directo. `src/db/types.ts` define la interfaz `Db` (`execute`, `run`, `query`,
   `transaction`); hay una implementación nativa (`capacitor.ts`) y una para pruebas (`node.ts`), así las mismas
   consultas se prueban con SQLite real sin teléfono.
-- Los cálculos (metas, crédito hipotecario, ISR, fechas de recibos) son funciones puras sin base de datos.
+- Los cálculos (metas, crédito hipotecario, ISR, fechas de recibos y tarjetas, predicción) son funciones puras sin
+  base de datos: reciben datos y devuelven resultados, así se prueban sin preparar nada.
+- Las frases que ve la persona y dependen de números (por ejemplo "te faltarían unos $2,000") se arman en
+  `src/ui/*Text.ts`, fuera de las pantallas, para probarlas solas. Los textos fijos van en `src/i18n/es-MX.ts`.
+- Todos los avisos del teléfono (recibos, tarjetas, impuestos, saldo que no alcanza) se programan juntos en
+  `src/bills/sync.ts`, porque programar reemplaza todos los pendientes.
 - En el navegador de desarrollo, jeep-sqlite guarda en IndexedDB; `capacitor.ts` llama `saveToStore` al cerrar cada
   transacción porque jeep-sqlite no lo hace solo.
 

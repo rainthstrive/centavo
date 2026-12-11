@@ -2,6 +2,11 @@ import { daysBetween } from '../bills/dates';
 import { longDate, stableId, type Reminder } from '../bills/reminders';
 import { formatMoney, type Cents } from '../money/money';
 
+/**
+ * Avisos del teléfono para pagar la tarjeta antes de la fecha límite.
+ */
+
+/** Lo mínimo de una tarjeta para armar sus avisos. */
 export interface CardReminderInput {
   id: string;
   name: string;
@@ -35,6 +40,7 @@ export function cardReminders(cards: CardReminderInput[], today: string): Remind
   return out;
 }
 
+/** Suma (o resta) días a una fecha 'YYYY-MM-DD'. */
 function shift(iso: string, days: number): string {
   const [y, m, d] = iso.split('-').map(Number);
   return new Date(Date.UTC(y!, m! - 1, d! + days)).toISOString().slice(0, 10);

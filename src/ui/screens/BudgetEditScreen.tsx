@@ -6,6 +6,10 @@ import { budgetFor, removeBudget, setBudget, type BudgetLine } from '../../repos
 import { useDb } from '../DbContext';
 import { currentMonth } from '../useMonth';
 
+/**
+ * Pantalla para poner o quitar el límite mensual de una categoría (`#/presupuesto/:categoryId`).
+ * El cambio vale desde este mes. Al terminar regresa al Resumen con un mensaje y la opción de deshacer.
+ */
 export function BudgetEditScreen() {
   const db = useDb();
   const { categoryId = '' } = useParams();
@@ -23,6 +27,7 @@ export function BudgetEditScreen() {
     });
   }, [db, categoryId, month]);
 
+  /** Regresa al Resumen pasando el límite anterior, para que Deshacer lo pueda restaurar. */
   function back(message: string) {
     navigate('/resumen', { state: { budgetChange: { message, categoryId, previous: line?.limit ?? null } } });
   }

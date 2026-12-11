@@ -25,9 +25,12 @@ export const TABLES = [
   'forecast_snapshots',
 ] as const;
 
+/** Ajuste donde se guarda cuándo fue el último respaldo (no viaja en el archivo). */
 export const LAST_BACKUP_KEY = 'last_backup_at';
+/** Cada cuántos días Inicio recuerda hacer un respaldo. */
 export const BACKUP_EVERY_DAYS = 7;
 
+/** Contenido del archivo de respaldo: todas las tablas como listas de filas. */
 export interface Backup {
   app: 'centavo';
   format: 1;
@@ -36,6 +39,7 @@ export interface Backup {
   tables: Record<string, Record<string, SqlValue>[]>;
 }
 
+/** Lee todas las tablas de `TABLES` y arma el respaldo. */
 export async function exportData(db: Db, now = new Date()): Promise<Backup> {
   const [v] = await db.query<{ user_version: number }>('PRAGMA user_version');
   const tables: Backup['tables'] = {};
@@ -48,6 +52,7 @@ export async function exportData(db: Db, now = new Date()): Promise<Backup> {
   return { app: 'centavo', format: 1, schemaVersion: v?.user_version ?? 0, exportedAt: now.toISOString(), tables };
 }
 
+/** Por qué no se pudo leer un respaldo: no es de Centavo, es de una versión más nueva o está dañado. */
 export class BackupError extends Error {
   constructor(readonly reason: 'notCentavo' | 'newer' | 'corrupt') {
     super(reason);
@@ -110,6 +115,7 @@ export async function restoreData(db: Db, backup: Backup): Promise<void> {
   });
 }
 
+/** Anota que se acaba de hacer un respaldo, para no recordarlo en una semana. */
 export async function markBackedUp(db: Db, now = new Date()): Promise<void> {
   await setSetting(db, LAST_BACKUP_KEY, now.toISOString());
 }

@@ -14,6 +14,7 @@ export function monthsUntil(today: string, targetDate: string): number {
   return Math.max(0, months);
 }
 
+/** Cómo va una meta y cuánto apartar para llegar a tiempo. */
 export interface GoalPlan {
   saved: Cents;
   target: Cents;
@@ -29,6 +30,7 @@ export interface GoalPlan {
   late: boolean;
 }
 
+/** Plan de una meta: lo apartado contra lo que se necesita y, si tiene fecha, cuánto apartar por mes y quincena. */
 export function planGoal(saved: Cents, target: Cents, today: string, targetDate: string | null): GoalPlan {
   const remaining = Math.max(0, target - saved);
   const reached = target > 0 && saved >= target;
@@ -74,6 +76,7 @@ export function mortgagePayment(principal: Cents, annualRatePct: number, years: 
   return Math.ceil((principal * r) / (1 - (1 + r) ** -n));
 }
 
+/** Desglose de la meta de casa: enganche, gastos de escrituración y lo que se pediría de crédito. */
 export interface HomeGoalNumbers {
   /** Precio de la casa. */
   price: Cents;

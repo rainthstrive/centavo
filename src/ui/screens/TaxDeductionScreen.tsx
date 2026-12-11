@@ -10,6 +10,10 @@ import { MoneyInput } from '../MoneyInput';
 import { deductionKinds, kindInfo, tuitionLevels, useTaxYear } from '../taxText';
 import { today } from '../useMonth';
 
+/**
+ * Pantalla para agregar una deducción personal del año (`#/impuestos/deduccion?anio=`): tipo, importe y fecha.
+ * En gastos médicos pregunta si se pagó en efectivo (no cuenta) y en colegiaturas el alumno y el nivel.
+ */
 export function TaxDeductionScreen() {
   const db = useDb();
   const navigate = useNavigate();

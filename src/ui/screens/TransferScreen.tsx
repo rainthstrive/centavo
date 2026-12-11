@@ -27,6 +27,7 @@ export function TransferScreen() {
   const [message, setMessage] = useState('');
   const [lastId, setLastId] = useState<string | null>(null);
 
+  /** Lee las cuentas para elegir de cuál a cuál. */
   async function load() {
     setAccounts(await listAccounts(db));
   }
@@ -35,6 +36,7 @@ export function TransferScreen() {
     load();
   }, [db]);
 
+  /** Valida y registra la transferencia (no cuenta como gasto ni ingreso). */
   async function save(e: FormEvent) {
     e.preventDefault();
     const amount = parseAmount(amountText);
@@ -50,6 +52,7 @@ export function TransferScreen() {
     await load();
   }
 
+  /** Borra la transferencia completa (las dos mitades). */
   async function undo() {
     if (!lastId) return;
     await deleteTransfer(db, lastId);

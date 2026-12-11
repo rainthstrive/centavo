@@ -1,5 +1,9 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
+/**
+ * Configuración de Capacitor: la app web compilada (`dist/`) se empaqueta dentro de las apps de Android e iOS.
+ * `appId` no se puede cambiar una vez publicada la app: Android la identifica por él.
+ */
 const config: CapacitorConfig = {
   appId: 'mx.centavo.app',
   appName: 'Centavo',
@@ -9,6 +13,7 @@ const config: CapacitorConfig = {
     webContentsDebuggingEnabled: false,
   },
   plugins: {
+    // La base se cifra en ambos sistemas con una llave que se genera en el teléfono.
     CapacitorSQLite: {
       iosDatabaseLocation: 'Library/CapacitorDatabase',
       iosIsEncryption: true,

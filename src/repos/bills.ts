@@ -3,6 +3,13 @@ import { newId } from '../db/id';
 import type { Db } from '../db/types';
 import type { Cents } from '../money/money';
 
+/**
+ * Recibos de servicios (luz, agua, gas, internet, teléfono) y sus pagos.
+ * Un recibo se repite cada `frequency_months` meses el día `due_day`. Cada vencimiento pagado es una fila en
+ * `bill_payments` ligada al gasto que se registró; el siguiente vencimiento se calcula a partir del último pagado.
+ */
+
+/** Tipos de recibo. Definen icono, categoría y si suele ser mensual o bimestral. */
 export type BillKind = 'electricity' | 'water' | 'gas' | 'internet' | 'phone' | 'other';
 
 /** Recibos más comunes en México, con su categoría y frecuencia habituales. */
@@ -15,10 +22,12 @@ export const billPresets: { kind: BillKind; name: string; icon: string; category
   { kind: 'other', name: 'Otro recibo', icon: '🧾', category: 'Otros gastos', frequencyMonths: 1 },
 ];
 
+/** Icono del tipo de recibo, o 🧾 si no se reconoce. */
 export function billIcon(kind: BillKind): string {
   return billPresets.find((p) => p.kind === kind)?.icon ?? '🧾';
 }
 
+/** Datos para dar de alta un recibo. `dueDay` es el día del mes en que vence (1 a 31). */
 export interface NewBill {
   kind: BillKind;
   name: string;
@@ -29,6 +38,7 @@ export interface NewBill {
   accountId?: string;
 }
 
+/** Da de alta un recibo con la categoría que le toca. El primer vencimiento es este mes o el siguiente. */
 export async function addBill(db: Db, b: NewBill, today: string, now = new Date()): Promise<string> {
   if (!b.name.trim()) throw new Error('El recibo necesita un nombre');
   if (!Number.isInteger(b.dueDay) || b.dueDay < 1 || b.dueDay > 31) throw new Error('Día de pago inválido');
@@ -63,10 +73,12 @@ export async function archiveBill(db: Db, id: string): Promise<void> {
   await db.run('UPDATE bills SET active = 0 WHERE id = ?', [id]);
 }
 
+/** Deshace `archiveBill`. */
 export async function restoreBill(db: Db, id: string): Promise<void> {
   await db.run('UPDATE bills SET active = 1 WHERE id = ?', [id]);
 }
 
+/** Un pago hecho: qué vencimiento cubrió, cuánto y cuándo se pagó. */
 export interface BillPayment {
   id: string;
   dueDate: string;
@@ -74,6 +86,7 @@ export interface BillPayment {
   paidDate: string;
 }
 
+/** Un recibo con su próximo vencimiento y qué tan urgente es. */
 export interface BillOverview {
   id: string;
   name: string;
@@ -90,6 +103,7 @@ export interface BillOverview {
   lastAmount: Cents | null;
 }
 
+/** Fila de la consulta de recibos tal como la devuelve SQLite (nombres de columna en snake_case). */
 interface BillRow {
   id: string;
   name: string;
@@ -136,10 +150,12 @@ export async function listBills(db: Db, today: string): Promise<BillOverview[]> 
     .sort((a, b) => a.nextDue.localeCompare(b.nextDue) || a.name.localeCompare(b.name));
 }
 
+/** Un recibo activo con su estado de hoy. */
 export async function getBill(db: Db, id: string, today: string): Promise<BillOverview | undefined> {
   return (await listBills(db, today)).find((b) => b.id === id);
 }
 
+/** Historial de pagos del recibo, del más reciente al más viejo. */
 export function listPayments(db: Db, billId: string): Promise<BillPayment[]> {
   return db.query<BillPayment>(
     `SELECT id, due_date AS dueDate, amount, paid_date AS paidDate

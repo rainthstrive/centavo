@@ -3,6 +3,7 @@
  * (incluido en el sistema; sin dependencias). AES-GCM con llave derivada por PBKDF2-SHA256.
  */
 
+/** Respaldo cifrado tal como se guarda en el archivo. Todo en base64 salvo las iteraciones. */
 export interface EncryptedBackup {
   app: 'centavo';
   encrypted: true;
@@ -13,10 +14,16 @@ export interface EncryptedBackup {
   data: string;
 }
 
+/** Vueltas de PBKDF2 para convertir la contraseña en llave. Más vueltas = más difícil adivinarla a la fuerza. */
 export const ITERATIONS = 600_000;
 
+/** Texto base64 (como se guarda en el archivo) a bytes. */
 const fromB64 = (s: string): Uint8Array<ArrayBuffer> => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
+/**
+ * Convierte la contraseña en una llave AES con PBKDF2-SHA256. La sal evita que dos respaldos con la misma
+ * contraseña tengan la misma llave.
+ */
 async function deriveKey(password: string, salt: Uint8Array<ArrayBuffer>, iterations: number): Promise<CryptoKey> {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey(
@@ -28,6 +35,7 @@ async function deriveKey(password: string, salt: Uint8Array<ArrayBuffer>, iterat
   );
 }
 
+/** Cifra `text` con la contraseña (AES-GCM 256). Cada vez usa sal y vector nuevos, al azar. */
 export async function encryptText(text: string, password: string, iterations = ITERATIONS): Promise<EncryptedBackup> {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -43,6 +51,7 @@ export async function decryptText(e: EncryptedBackup, password: string): Promise
   return new TextDecoder().decode(plain);
 }
 
+/** ¿El archivo es un respaldo cifrado? Se usa para pedir la contraseña antes de abrirlo. */
 export function isEncrypted(value: unknown): value is EncryptedBackup {
   const v = value as Partial<EncryptedBackup> | null;
   return !!v && v.app === 'centavo' && v.encrypted === true && typeof v.data === 'string' && typeof v.salt === 'string'

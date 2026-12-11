@@ -8,6 +8,10 @@ import { listAccounts } from '../../repos/accounts';
 import { useDb } from '../DbContext';
 import { today } from '../useMonth';
 
+/**
+ * Pantalla "Agregar recibo" (`#/recibos/nuevo`): elegir el tipo (luz, agua…), el día en que vence y cada
+ * cuánto llega. Al guardar programa sus avisos y, si es el primero, pide permiso de notificaciones.
+ */
 export function AddBillScreen() {
   const db = useDb();
   const navigate = useNavigate();
@@ -25,6 +29,7 @@ export function AddBillScreen() {
     listAccounts(db).then((a) => setAccountId(a[0]?.id));
   }, [db]);
 
+  /** Al elegir un tipo, se llenan nombre y frecuencia típicos (la luz de CFE es bimestral). */
   function pick(k: BillKind) {
     setErrors((er) => ({ ...er, kind: false }));
     const preset = billPresets.find((p) => p.kind === k)!;
@@ -33,6 +38,7 @@ export function AddBillScreen() {
     setFrequency(preset.frequencyMonths);
   }
 
+  /** Valida, guarda y programa los avisos. `true` pide permiso de notificaciones si aún no se tiene. */
   async function save(e: FormEvent) {
     e.preventDefault();
     const dueDay = Number(dueDayText);

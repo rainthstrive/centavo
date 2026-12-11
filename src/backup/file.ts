@@ -33,6 +33,7 @@ export async function deliverFile(fileName: string, text: string, title: string,
   }
 }
 
+/** Nombre del archivo, por ejemplo 'centavo-respaldo-2026-12-11.json'. */
 export function backupFileName(now = new Date()): string {
   const d = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   return `centavo-respaldo-${d}.json`;

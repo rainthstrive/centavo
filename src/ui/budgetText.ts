@@ -1,6 +1,10 @@
 import type { BudgetLine } from '../repos/budgets';
 import { formatMoney } from '../money/money';
 
+/**
+ * Frases sobre límites de gasto y nombres de meses.
+ */
+
 /** Cómo va una categoría contra su límite, en palabras y con estilo (nunca solo color). */
 export function describeBudget(l: BudgetLine): { text: string; bar: string; textClass: string } | null {
   if (l.limit === null || l.remaining === null || l.ratio === null) return null;
@@ -35,8 +39,10 @@ export function budgetAlert(l: BudgetLine | undefined): string | null {
   return null;
 }
 
+/** Nombres de los meses con mayúscula inicial, para títulos. */
 const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
+/** '2026-12' → 'Diciembre 2026'. */
 export function monthLabel(month: string): string {
   return `${monthNames.at(Number(month.slice(5, 7)) - 1)} ${month.slice(0, 4)}`;
 }

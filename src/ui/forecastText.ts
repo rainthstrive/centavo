@@ -5,6 +5,11 @@ import { estimatedDate } from '../goals/calc';
 import type { GoalOverview } from '../repos/goals';
 import { monthLabel } from './budgetText';
 
+/**
+ * Frases de la predicción de gastos: lo que se lee en Inicio y en "¿Cómo voy a terminar el mes?".
+ * Se arman aquí y no en la pantalla para poder probarlas solas.
+ */
+
 /** Una predicción no es exacta: se redondea a cientos de pesos (a decenas si es poco) para que se lea como "unos". */
 export function about(cents: Cents): string {
   const step = Math.abs(cents) >= 1_000_00 ? 100_00 : 10_00;
@@ -24,6 +29,7 @@ export function monthEndText(f: MonthForecast): { text: string; tone: 'good' | '
   return { text: `Si sigues así, a fin de mes te quedan unos ${about(f.end)}`, tone: 'good' };
 }
 
+/** Rango posible cuando los gastos varían de un mes a otro, o null si no hay suficiente historia. */
 export function rangeText(f: MonthForecast): string | null {
   if (f.low === null || f.high === null) return null;
   return `Puede ser entre ${about(f.low)} y ${about(f.high)}, porque tus gastos cambian de un mes a otro.`;
@@ -66,6 +72,7 @@ export function forecastReasons(f: MonthForecast): string[] {
   return out;
 }
 
+/** Texto de un pago o ingreso en la lista: fecha y nombre por un lado, importe con signo por otro. */
 export function itemLine(i: MonthForecast['items'][number]): { label: string; amount: string } {
   const sign = i.kind === 'income' ? '+' : '−';
   return { label: `${longDate(i.date)}: ${i.name}`, amount: `${sign}${formatMoney(i.amount)}` };
@@ -101,6 +108,7 @@ export function goalPace(g: GoalOverview, monthNet: Cents, today: string): strin
   return `${g.name}: si apartas eso cada mes, llegarías en ${monthYear(date.slice(0, 7))}.`;
 }
 
+/** Cuánto te sobraría (o faltaría) en el mes, en una frase. */
 export function monthNetText(monthNet: Cents): string {
   if (monthNet > 0) return `Este mes te sobrarían unos ${about(monthNet)}.`;
   if (monthNet < 0) return `Este mes saldría más de lo que entra: unos ${about(-monthNet)}. Por ahora no te alcanzaría para apartar.`;

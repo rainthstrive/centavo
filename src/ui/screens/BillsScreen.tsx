@@ -10,10 +10,12 @@ import { useDb } from '../DbContext';
 import { UndoToast } from '../UndoToast';
 import { today } from '../useMonth';
 
+/** Pantalla "Mis recibos" (`#/recibos`): todos los recibos del más urgente al menos urgente. */
 export function BillsScreen() {
   const db = useDb();
   const location = useLocation();
   const navigate = useNavigate();
+  /** Si venimos de quitar un recibo, llega su id para ofrecer Deshacer. */
   const archivedId = (location.state as { archived?: string } | null)?.archived;
   const [bills, setBills] = useState<BillOverview[] | null>(null);
   const [message, setMessage] = useState(archivedId ? t('bills.archived') : '');
@@ -26,6 +28,7 @@ export function BillsScreen() {
     load();
   }, [db]);
 
+  /** Regresa el recibo que se acaba de quitar. */
   async function undoArchive() {
     if (!archivedId) return;
     await restoreBill(db, archivedId);

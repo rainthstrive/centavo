@@ -4,6 +4,13 @@ import type { Cents } from '../money/money';
 import { dueDates, followingOccurrence, nextOccurrence, type Frequency } from '../recurring/dates';
 import { addExpense, addIncome } from './transactions';
 
+/**
+ * Pagos e ingresos fijos: nómina, renta, suscripciones.
+ * Cada regla guarda la siguiente fecha que toca (`next_date`). Al abrir Inicio, `runDueRecurring` crea los
+ * movimientos de todas las fechas que ya pasaron y avanza la fecha, así se anotan solos.
+ */
+
+/** Lo que la persona escribe al crear o editar un fijo. `amount` siempre positivo; `kind` dice si entra o sale. */
 export interface RecurringInput {
   kind: 'expense' | 'income';
   name: string;
@@ -15,6 +22,7 @@ export interface RecurringInput {
   day: number;
 }
 
+/** Un fijo guardado, con la siguiente fecha y los nombres de su cuenta y categoría. */
 export interface Recurring extends RecurringInput {
   id: string;
   nextDate: string;
@@ -24,6 +32,7 @@ export interface Recurring extends RecurringInput {
   accountName: string;
 }
 
+/** Revisa los datos antes de guardar; lanza un error con un mensaje para la persona. */
 function check(r: RecurringInput) {
   if (!r.name.trim()) throw new Error('Ponle un nombre');
   if (!Number.isSafeInteger(r.amount) || r.amount <= 0) throw new Error('El importe debe ser mayor a cero');
@@ -43,6 +52,7 @@ export async function addRecurring(db: Db, r: RecurringInput, from: string, now 
   return id;
 }
 
+/** Cambia un fijo. La siguiente fecha se recalcula desde hoy; lo ya anotado no se toca. */
 export async function updateRecurring(db: Db, id: string, r: RecurringInput, today: string): Promise<void> {
   check(r);
   const day = r.frequency === 'monthly' ? r.day : 0;
@@ -67,6 +77,7 @@ export async function deleteRecurring(db: Db, id: string): Promise<void> {
   await db.run('DELETE FROM recurring WHERE id = ?', [id]);
 }
 
+/** Todos los fijos: activos primero, luego ingresos antes que gastos, por fecha. */
 export async function listRecurring(db: Db): Promise<Recurring[]> {
   const rows = await db.query<Omit<Recurring, 'active'> & { active: number }>(
     `SELECT r.id, r.kind, r.name, r.amount, r.account_id AS accountId, r.category_id AS categoryId, r.frequency, r.day,
@@ -79,10 +90,12 @@ export async function listRecurring(db: Db): Promise<Recurring[]> {
   return rows.map((r) => ({ ...r, active: Boolean(r.active) }));
 }
 
+/** Un fijo por id. */
 export async function getRecurring(db: Db, id: string): Promise<Recurring | undefined> {
   return (await listRecurring(db)).find((r) => r.id === id);
 }
 
+/** Un movimiento que se anotó solo; Inicio lo muestra con opción de deshacer. */
 export interface AutoRun {
   recurringId: string;
   transactionId: string;

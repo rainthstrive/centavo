@@ -24,6 +24,7 @@ import { MoneyInput } from '../MoneyInput';
 import { kindInfo, useTaxYear } from '../taxText';
 import { today } from '../useMonth';
 
+/** Centavos a texto para un campo editable; cero se deja vacío. */
 const toText = (c: number) => (c ? String(c / 100) : '');
 
 /** Declaración anual de asalariados: cuánto te saldría, deducciones, PPR y devolución. */
@@ -35,6 +36,7 @@ export function TaxScreen() {
   const [deductions, setDeductions] = useState<Deduction[]>([]);
   const [confirmId, setConfirmId] = useState<string | null>(null);
 
+  /** Lee lo capturado del año y sus deducciones. */
   async function load() {
     const [r, d] = await Promise.all([getTaxYear(db, year), listDeductions(db, year)]);
     setRecord(r);
@@ -226,12 +228,14 @@ function FilingSection({ record, estimate, onChange }: { record: TaxYearRecord; 
     });
   }, [db]);
 
+  /** Abre el formulario de presentar o de depósito con el importe sugerido. */
   function start(what: 'file' | 'paid', amount: number) {
     setOpen(what);
     setAmountText(toText(Math.max(0, amount)));
     setError(false);
   }
 
+  /** Guarda la declaración presentada o el depósito de la devolución. */
   async function submit() {
     const typed = amountText.trim() === '' ? 0 : parseAmount(amountText);
     if (typed === null || (open === 'paid' && !typed)) return setError(true);
