@@ -4,11 +4,16 @@ import type { Cents } from '../money/money';
 
 /**
  * Cuentas: efectivo, débito (banco), tarjeta de crédito, inversión y préstamo.
+ * En una inversión el saldo es lo que has aportado; lo que vale hoy se anota aparte (ver investments.ts).
  * El saldo nunca se guarda: se calcula como saldo inicial + suma de movimientos, así no se descuadra.
  */
 
 /** Tipos de cuenta. `credit` y `loan` son deudas: su saldo negativo es lo que se debe. */
 export type AccountType = 'cash' | 'debit' | 'credit' | 'investment' | 'loan';
+
+/** Qué clase de inversión es. Solo sirve para el icono y el texto; todas se calculan igual. */
+export type InvestmentKind = 'cetes' | 'fondo' | 'acciones' | 'ppr' | 'otra';
+export const INVESTMENT_KINDS: InvestmentKind[] = ['cetes', 'fondo', 'acciones', 'ppr', 'otra'];
 
 /** Una cuenta con su saldo de hoy, en centavos. */
 export interface Account {
@@ -23,11 +28,14 @@ export interface Account {
   statementDay: number | null;
   paymentDay: number | null;
   creditLimit: Cents | null;
+  /** Solo inversiones. */
+  investmentKind: InvestmentKind | null;
 }
 
 /** Consulta base de cuentas: suma los movimientos de cada una para obtener su saldo de hoy. */
 const select = `SELECT a.id, a.name, a.type, a.currency, a.opening_balance AS openingBalance, a.archived,
                        a.statement_day AS statementDay, a.payment_due_day AS paymentDay, a.credit_limit AS creditLimit,
+                       a.investment_kind AS investmentKind,
                        a.opening_balance + COALESCE(SUM(t.amount), 0) AS balance
                   FROM accounts a
                   LEFT JOIN transactions t ON t.account_id = a.id`;
@@ -41,9 +49,15 @@ export async function listAccounts(db: Db): Promise<Account[]> {
   return rows.map(toAccount);
 }
 
-/** Lo que tienes: efectivo, banco e inversiones (sin tarjetas ni préstamos, que son deuda). */
+/**
+ * ¿Es dinero que puedes gastar hoy? Solo efectivo y banco. Las tarjetas y préstamos son deuda,
+ * y las inversiones son ahorro: se cuentan aparte para que la predicción no las trate como efectivo.
+ */
+export const isSpendable = (a: Pick<Account, 'type'>) => a.type === 'cash' || a.type === 'debit';
+
+/** Lo que tienes para gastar: efectivo y banco (sin tarjetas, préstamos ni inversiones). */
 export function ownMoney(accounts: Account[]): Cents {
-  return accounts.filter((a) => a.type !== 'credit' && a.type !== 'loan').reduce((sum, a) => sum + a.balance, 0);
+  return accounts.filter(isSpendable).reduce((sum, a) => sum + a.balance, 0);
 }
 
 /** Una cuenta por id, incluso si está archivada; undefined si no existe. */
@@ -61,6 +75,8 @@ export interface AccountInput {
   statementDay?: number | null;
   paymentDay?: number | null;
   creditLimit?: Cents | null;
+  /** Solo inversiones; si falta se guarda como 'otra'. */
+  investmentKind?: InvestmentKind | null;
 }
 
 /** Revisa los datos antes de guardar; lanza un error con un mensaje para la persona. */
@@ -71,7 +87,11 @@ function check(a: AccountInput) {
     if (d != null && (!Number.isInteger(d) || d < 1 || d > 31)) throw new Error('Día inválido');
   }
   if (a.creditLimit != null && (!Number.isSafeInteger(a.creditLimit) || a.creditLimit < 0)) throw new Error('Límite inválido');
+  if (a.investmentKind != null && !INVESTMENT_KINDS.includes(a.investmentKind)) throw new Error('Tipo de inversión inválido');
 }
+
+/** La clase de inversión solo se guarda en inversiones. */
+const kindField = (a: AccountInput) => (a.type === 'investment' ? a.investmentKind ?? 'otra' : null);
 
 /** Los datos de tarjeta solo se guardan en tarjetas de crédito. */
 const cardFields = (a: AccountInput) =>
@@ -82,9 +102,9 @@ export async function addAccount(db: Db, a: AccountInput, now = new Date()): Pro
   check(a);
   const id = newId();
   await db.run(
-    `INSERT INTO accounts (id, name, type, currency, opening_balance, statement_day, payment_due_day, credit_limit, created_at)
-     VALUES (?, ?, ?, 'MXN', ?, ?, ?, ?, ?)`,
-    [id, a.name.trim(), a.type, a.openingBalance, ...cardFields(a), now.toISOString()],
+    `INSERT INTO accounts (id, name, type, currency, opening_balance, statement_day, payment_due_day, credit_limit, investment_kind, created_at)
+     VALUES (?, ?, ?, 'MXN', ?, ?, ?, ?, ?, ?)`,
+    [id, a.name.trim(), a.type, a.openingBalance, ...cardFields(a), kindField(a), now.toISOString()],
   );
   return id;
 }
@@ -93,8 +113,8 @@ export async function addAccount(db: Db, a: AccountInput, now = new Date()): Pro
 export async function updateAccount(db: Db, id: string, a: AccountInput): Promise<void> {
   check(a);
   await db.run(
-    'UPDATE accounts SET name = ?, type = ?, opening_balance = ?, statement_day = ?, payment_due_day = ?, credit_limit = ? WHERE id = ?',
-    [a.name.trim(), a.type, a.openingBalance, ...cardFields(a), id],
+    'UPDATE accounts SET name = ?, type = ?, opening_balance = ?, statement_day = ?, payment_due_day = ?, credit_limit = ?, investment_kind = ? WHERE id = ?',
+    [a.name.trim(), a.type, a.openingBalance, ...cardFields(a), kindField(a), id],
   );
 }
 

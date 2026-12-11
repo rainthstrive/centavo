@@ -5,7 +5,7 @@ import { seedIfEmpty } from '../db/seed';
 import type { Db } from '../db/types';
 import { addAccount } from './accounts';
 import { listCategories } from './categories';
-import { addExpense, addIncome } from './transactions';
+import { addExpense, addIncome, addTransfer } from './transactions';
 import { addRecurring } from './recurring';
 import { addBill, payBill } from './bills';
 import { forecastChecks, forecastMonth, rememberForecast } from './forecast';
@@ -139,5 +139,14 @@ describe('predicción de fin de mes', () => {
       { month: '2026-11', madeOn: '2026-11-01', predicted: 4_000_00, actual: 5_000_00, hit: hitRate(4_000_00, 5_000_00) },
     ]);
     expect(checks[0]!.hit).toBe(80);
+  });
+
+  it('las inversiones no cuentan como efectivo, y pasarles dinero cuenta como ahorro', async () => {
+    const cetes = await addAccount(db, { name: 'CETES', type: 'investment', investmentKind: 'cetes', openingBalance: 50_000_00 }, new Date('2026-08-01T12:00:00Z'));
+    await addTransfer(db, { fromAccountId: bank, toAccountId: cetes, amount: 5_000_00, date: '2026-12-03' });
+    const f = await forecastMonth(db, today);
+    expect(f.haveNow).toBe(15_000_00); // solo el banco: 20,000 − 5,000
+    expect(f.end).toBe(15_000_00);
+    expect(f.monthNet).toBe(0); // los 5,000 se ahorraron, no se gastaron
   });
 });

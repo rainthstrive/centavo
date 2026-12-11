@@ -4,7 +4,7 @@ import { addMonths, daysBetween } from '../bills/dates';
 import { dueDates } from '../recurring/dates';
 import { historyMonths, hitRate, remainingInCategory, seasonalTypical, shiftMonth, spread, typicalMonth } from '../forecast/calc';
 import { dailyPlan, type DailyPlan } from '../forecast/daily';
-import { listAccounts, ownMoney, type Account } from './accounts';
+import { isSpendable, listAccounts, ownMoney, type Account } from './accounts';
 import { listBills } from './bills';
 import { cardOverview } from './cards';
 import { listRecurring } from './recurring';
@@ -81,8 +81,8 @@ export interface Season {
 /** Con menos meses que estos, el promedio engaña y solo se usa lo que ya está programado. */
 export const MIN_MONTHS = 2;
 
-/** ¿Es efectivo, banco o inversión? (no tarjeta ni préstamo). */
-const isOwn = (a: Account | undefined) => !!a && a.type !== 'credit' && a.type !== 'loan';
+/** ¿Sale de efectivo o banco? (no de tarjeta, préstamo ni inversión). */
+const isOwn = (a: Account | undefined) => !!a && isSpendable(a);
 
 /**
  * Lo que ya se sabe que pasará entre hoy y `endDate`: fijos, recibos y pagos de tarjeta, ordenado por fecha.
@@ -173,7 +173,7 @@ export async function forecastMonth(db: Db, today: string): Promise<MonthForecas
 
   const rows = await db.query<SpendRow>(
     `SELECT c.id AS categoryId, c.name, c.icon, substr(t.date, 1, 7) AS month,
-            CASE WHEN a.type IN ('credit', 'loan') THEN 0 ELSE 1 END AS own,
+            CASE WHEN a.type IN ('cash', 'debit') THEN 1 ELSE 0 END AS own,
             -SUM(t.amount) AS spent
        FROM transactions t
        JOIN categories c ON c.id = t.category_id
@@ -188,7 +188,7 @@ export async function forecastMonth(db: Db, today: string): Promise<MonthForecas
   const hasLastYear = !!first?.first && first.first <= `${lastYear}-05` && useHistory;
   const lastYearRows = hasLastYear
     ? await db.query<{ categoryId: string; kind: string; name: string; own: number; spent: number }>(
-        `SELECT c.id AS categoryId, c.kind, c.name, CASE WHEN a.type IN ('credit', 'loan') THEN 0 ELSE 1 END AS own,
+        `SELECT c.id AS categoryId, c.kind, c.name, CASE WHEN a.type IN ('cash', 'debit') THEN 1 ELSE 0 END AS own,
                 -SUM(t.amount) AS spent
            FROM transactions t
            JOIN categories c ON c.id = t.category_id
@@ -279,10 +279,19 @@ export async function forecastMonth(db: Db, today: string): Promise<MonthForecas
   // Lo que te sobra en el mes: final esperado menos con lo que empezaste el mes.
   const [soFar] = await db.query<{ net: number | null }>(
     `SELECT SUM(t.amount) AS net FROM transactions t JOIN accounts a ON a.id = t.account_id
-      WHERE a.archived = 0 AND a.type NOT IN ('credit', 'loan') AND t.date >= ? AND t.date <= ?`,
+      WHERE a.archived = 0 AND a.type IN ('cash', 'debit') AND t.date >= ? AND t.date <= ?`,
     [`${month}-01`, today],
   );
-  const monthNet = end - (haveNow - (soFar?.net ?? 0));
+  // Pasar dinero a una inversión no es gastarlo: se suma de regreso para que cuente como lo que te sobró.
+  const [invested] = await db.query<{ net: number | null }>(
+    `SELECT -SUM(t.amount) AS net FROM transactions t
+       JOIN accounts a ON a.id = t.account_id
+       JOIN transactions o ON o.transfer_id = t.transfer_id AND o.id <> t.id
+       JOIN accounts oa ON oa.id = o.account_id
+      WHERE a.archived = 0 AND a.type IN ('cash', 'debit') AND oa.type = 'investment' AND t.date >= ? AND t.date <= ?`,
+    [`${month}-01`, today],
+  );
+  const monthNet = end - (haveNow - (soFar?.net ?? 0)) + (invested?.net ?? 0);
 
   let season: Season | null = null;
   if (hasLastYear) {

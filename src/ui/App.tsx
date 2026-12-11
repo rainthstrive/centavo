@@ -25,6 +25,7 @@ import { OnboardingScreen } from './screens/OnboardingScreen';
 import { RecurringScreen } from './screens/RecurringScreen';
 import { RecurringEditScreen } from './screens/RecurringEditScreen';
 import { ForecastScreen } from './screens/ForecastScreen';
+import { InvestmentScreen } from './screens/InvestmentScreen';
 
 /**
  * Raíz de la interfaz: abre la base (DbProvider) y define qué pantalla corresponde a cada ruta.
@@ -51,6 +52,7 @@ export function App() {
             <Route path="cuentas" element={<AccountsScreen />} />
             <Route path="cuentas/nueva" element={<AccountEditScreen />} />
             <Route path="cuentas/:id" element={<AccountEditScreen />} />
+            <Route path="inversion/:id" element={<InvestmentScreen />} />
             <Route path="recibos" element={<BillsScreen />} />
             <Route path="recibos/nuevo" element={<AddBillScreen />} />
             <Route path="recibos/:id" element={<BillDetailScreen />} />
