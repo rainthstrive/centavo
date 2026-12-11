@@ -1,0 +1,26 @@
+@import 'tailwindcss';
+
+/* Letra grande por defecto (18 px) y respeto del tamaño de letra del sistema. */
+html {
+  font-size: 112.5%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  @apply bg-stone-50 text-stone-900 antialiased;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+/* Foco siempre visible para quien navega con teclado o lector de pantalla. */
+:focus-visible {
+  outline: 3px solid #0f5132;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
