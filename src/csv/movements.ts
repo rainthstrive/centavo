@@ -7,12 +7,12 @@ import { parseCsv, toCsv } from './csv';
 
 export const MAX_IMPORT_ROWS = 5000;
 
-const HEADERS = ['Fecha', 'Tipo', 'Importe', 'Categoría', 'Cuenta', 'Descripción'];
+const HEADERS = ['Fecha', 'Tipo', 'Importe', 'Categoría', 'Cuenta', 'Descripción', 'Etiqueta'];
 
 /** Todos los movimientos, del más viejo al más nuevo. Importe con signo: gastos en negativo. */
 export async function exportMovementsCsv(db: Db): Promise<{ text: string; count: number }> {
-  const rows = await db.query<{ date: string; amount: number; category: string | null; account: string; payee: string | null; note: string | null; transfer_id: string | null }>(
-    `SELECT t.date, t.amount, c.name AS category, a.name AS account, t.payee, t.note, t.transfer_id
+  const rows = await db.query<{ date: string; amount: number; category: string | null; account: string; payee: string | null; note: string | null; tag: string | null; transfer_id: string | null }>(
+    `SELECT t.date, t.amount, c.name AS category, a.name AS account, t.payee, t.note, t.tag, t.transfer_id
        FROM transactions t
        JOIN accounts a ON a.id = t.account_id
        LEFT JOIN categories c ON c.id = t.category_id
@@ -25,6 +25,7 @@ export async function exportMovementsCsv(db: Db): Promise<{ text: string; count:
     r.category ?? '',
     r.account,
     r.payee ?? r.note ?? '',
+    r.tag ?? '',
   ]);
   return { text: toCsv([HEADERS, ...body]), count: rows.length };
 }
@@ -45,7 +46,7 @@ const norm = (s: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-const COLUMN_NAMES: Record<'date' | 'description' | 'amount' | 'charge' | 'credit' | 'category' | 'type' | 'account', string[]> = {
+const COLUMN_NAMES: Record<'date' | 'description' | 'amount' | 'charge' | 'credit' | 'category' | 'type' | 'account' | 'tag', string[]> = {
   date: ['fecha', 'fecha operacion', 'fecha de operacion', 'fecha movimiento', 'dia', 'date'],
   description: ['descripcion', 'concepto', 'detalle', 'comercio', 'establecimiento', 'nota', 'referencia', 'description'],
   amount: ['importe', 'monto', 'cantidad', 'amount'],
@@ -54,6 +55,7 @@ const COLUMN_NAMES: Record<'date' | 'description' | 'amount' | 'charge' | 'credi
   category: ['categoria'],
   type: ['tipo'],
   account: ['cuenta'],
+  tag: ['etiqueta', 'etiquetas'],
 };
 
 type Columns = Partial<Record<keyof typeof COLUMN_NAMES, number>>;
@@ -118,6 +120,7 @@ export interface PlannedRow {
   categoryId: string;
   categoryName: string;
   description: string;
+  tag: string;
 }
 
 export interface ImportPlan {
@@ -213,6 +216,7 @@ export async function planImport(db: Db, text: string, accountId: string): Promi
       categoryId: category.id,
       categoryName: category.name,
       description: cell(r, cols.description).replace(/\s+/g, ' ').slice(0, 200),
+      tag: cell(r, cols.tag).replace(/\s+/g, ' ').slice(0, 60),
     });
   });
   return plan;
@@ -225,9 +229,9 @@ export async function applyImport(db: Db, rows: PlannedRow[], now = new Date()):
     for (const r of rows) {
       const id = newId();
       await db.run(
-        `INSERT INTO transactions (id, account_id, date, amount, category_id, payee, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [id, r.accountId, r.date, r.amount, r.categoryId, r.description || null, now.toISOString()],
+        `INSERT INTO transactions (id, account_id, date, amount, category_id, payee, tag, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [id, r.accountId, r.date, r.amount, r.categoryId, r.description || null, r.tag || null, now.toISOString()],
       );
       ids.push(id);
     }

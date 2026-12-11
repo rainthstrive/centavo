@@ -3,7 +3,7 @@
 Finanzas personales **local-first**, **mobile-first** y pensada para **México**.
 Tus datos viven solo en tu teléfono: sin cuentas, sin servidores y sin conexión a Internet.
 
-> Estado: MVP en desarrollo (v0.0.1). Ya están gastos e ingresos, cuentas, transferencias, tarjetas con meses sin intereses, pagos e ingresos fijos, primer uso guiado, CSV, recibos, límites de gasto, metas (incluida la casa), estadísticas, respaldo e impuestos de asalariados. Lo que sigue, en orden, está en el [roadmap](docs/ARQUITECTURA.md#roadmap): primero etiquetas y comercios; la versión instalable en Android va al final, con el MVP completo.
+> Estado: MVP en desarrollo (v0.0.1). Ya están gastos e ingresos, cuentas, transferencias, tarjetas con meses sin intereses, pagos e ingresos fijos, primer uso guiado, CSV, comercios y etiquetas, recibos, límites de gasto, metas (incluida la casa), estadísticas, respaldo e impuestos de asalariados. Lo que sigue, en orden, está en el [roadmap](docs/ARQUITECTURA.md#roadmap): primero pasar los textos a traducciones e inglés; la versión instalable en Android va al final, con el MVP completo.
 
 ## Principios
 
@@ -19,12 +19,12 @@ Tus datos viven solo en tu teléfono: sin cuentas, sin servidores y sin conexió
 | --- | --- |
 | **Bienvenida** | La primera vez: tres preguntas (tu dinero de hoy, tu sueldo y tu primera meta) para que la app no abra vacía. Cada paso se puede saltar y todo se cambia después. Si ya hay datos, por ejemplo al recuperar un respaldo, no sale. |
 | **Inicio** | Lo gastado en el mes y accesos grandes a todo. Avisa de recibos por vencer, límites rebasados, saldo a favor de impuestos y si toca hacer respaldo. |
-| **Gasté** / **Me llegó dinero** | Registrar un gasto o un ingreso en una sola pantalla: cuánto, en qué y de qué cuenta. Siempre con Deshacer. Si el gasto acerca o rebasa un límite, lo dice al guardar. |
+| **Gasté** / **Me llegó dinero** | Registrar un gasto o un ingreso en una sola pantalla: cuánto, dónde (opcional), en qué y de qué cuenta. Si ya compraste en ese lugar, elige sola la categoría de la última vez. Etiqueta opcional, como «Vacaciones». Siempre con Deshacer. Si el gasto acerca o rebasa un límite, lo dice al guardar. |
 | **Mis cuentas** | Efectivo, cuenta de banco y tarjeta de crédito con su saldo de hoy. En tarjetas se muestra lo que debes. **Pasar dinero** de una cuenta a otra (cajero, pagar la tarjeta) sin que cuente como gasto. |
 | **Mi tarjeta** | Con tu día de corte y de pago: cuánto pagar para no generar intereses y para cuándo, crédito disponible, compras a meses sin intereses con su avance y aviso 3 días antes de la fecha límite. Al registrar un gasto con tarjeta puedes decir que fue a 3, 6, 9, 12, 18 o 24 meses. |
 | **Pagos e ingresos fijos** | Sueldo, renta o suscripciones que se repiten cada mes (un día que eliges) o cada quincena (el 15 y el último día). Centavo los anota solo al abrir, aunque hayas pasado días sin entrar, y en Inicio avisa qué anotó con Deshacer. Se pueden pausar o quitar. |
 | **Mis recibos** | Luz (CFE), agua, gas, internet y teléfono, mensuales o bimestrales. Aviso en el teléfono días antes y el día que vencen; "Ya lo pagué" registra el gasto. |
-| **Resumen** | Por mes: te llegó, gastaste, te quedó y porcentaje ahorrado; gasto por categoría con su límite; últimos 12 meses; lista de movimientos con borrar y deshacer. |
+| **Resumen** | Por mes: te llegó, gastaste, te quedó y porcentaje ahorrado; gasto por categoría con su límite, por etiqueta y dónde gastaste más; últimos 12 meses; lista de movimientos con borrar y deshacer. |
 | **Límites de gasto** | Un límite mensual por categoría que se repite cada mes. Aviso al 80 % y al pasarse. |
 | **Mis metas** | Cuánto apartar por quincena para llegar a tiempo. La meta de casa calcula enganche y escrituración, suma tu subcuenta Infonavit y trae un simulador de crédito hipotecario. |
 | **Mis impuestos** | Declaración anual de asalariados: con tu constancia de sueldos estima si te sale a favor o a pagar. Registra deducciones con sus topes (médicos, colegiaturas, PPR, intereses de la casa…), dice cuánto más puedes poner en tu PPR y da seguimiento a la devolución. Avisos en abril y diciembre. |
