@@ -225,6 +225,11 @@ export const migrations: string[] = [
   );
   CREATE INDEX idx_investment_values_account ON investment_values(account_id, date);
   `,
+  // 12: desde cuándo existe el saldo inicial de una cuenta ('YYYY-MM-DD'). Sirve para calcular cuánto rinde
+  // al año una inversión que ya tenías antes de usar la app. Si falta, se usa el día en que se agregó la cuenta.
+  `
+  ALTER TABLE accounts ADD COLUMN opened_on TEXT;
+  `,
 ];
 
 /** Aplica las migraciones pendientes usando PRAGMA user_version como contador. */

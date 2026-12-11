@@ -13,7 +13,7 @@ import {
 import { BigLink } from '../BigButton';
 import { useDb } from '../DbContext';
 import { fullDate } from '../goalText';
-import { contributedText, gainText, investmentKinds, valuedText } from '../investmentText';
+import { annualText, contributedText, gainText, investmentKinds, valuedText } from '../investmentText';
 import { MoneyInput } from '../MoneyInput';
 import { UndoToast } from '../UndoToast';
 import { today } from '../useMonth';
@@ -35,7 +35,7 @@ export function InvestmentScreen() {
 
   /** Recarga la inversión y sus valores anotados. */
   async function load() {
-    setInv((await getInvestment(db, id)) ?? null);
+    setInv((await getInvestment(db, id, today())) ?? null);
     setValues(await listValues(db, id));
   }
 
@@ -70,6 +70,7 @@ export function InvestmentScreen() {
   if (inv === null) return <p className="text-xl">Esta inversión ya no está en tu lista.</p>;
   const kind = investmentKinds[inv.kind];
   const gain = gainText(inv);
+  const annual = annualText(inv.annualBp);
 
   return (
     <div className="flex flex-col gap-6">
@@ -83,6 +84,11 @@ export function InvestmentScreen() {
         <p className="text-lg text-stone-700">Vale hoy</p>
         <p className="text-4xl font-bold">{formatMoney(inv.value)}</p>
         <p className={`text-xl ${gain.className}`}>{gain.text}</p>
+        {annual ? (
+          <p className="text-lg font-semibold">{annual}</p>
+        ) : (
+          inv.valuedOn && <p className="text-base text-stone-700">Cuánto rinde al año lo verás cuando la tengas 3 meses o más.</p>
+        )}
         <p className="mt-2 text-lg">{contributedText(inv.contributed)}</p>
         <p className="text-base text-stone-700">{valuedText(inv.valuedOn)}</p>
       </section>

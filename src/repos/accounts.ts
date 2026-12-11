@@ -30,12 +30,15 @@ export interface Account {
   creditLimit: Cents | null;
   /** Solo inversiones. */
   investmentKind: InvestmentKind | null;
+  /** Desde cuándo existe el saldo inicial: el que escribió la persona o, si no, el día en que se agregó la cuenta. */
+  openedOn: string;
 }
 
 /** Consulta base de cuentas: suma los movimientos de cada una para obtener su saldo de hoy. */
 const select = `SELECT a.id, a.name, a.type, a.currency, a.opening_balance AS openingBalance, a.archived,
                        a.statement_day AS statementDay, a.payment_due_day AS paymentDay, a.credit_limit AS creditLimit,
                        a.investment_kind AS investmentKind,
+                       COALESCE(a.opened_on, substr(a.created_at, 1, 10)) AS openedOn,
                        a.opening_balance + COALESCE(SUM(t.amount), 0) AS balance
                   FROM accounts a
                   LEFT JOIN transactions t ON t.account_id = a.id`;
@@ -77,6 +80,8 @@ export interface AccountInput {
   creditLimit?: Cents | null;
   /** Solo inversiones; si falta se guarda como 'otra'. */
   investmentKind?: InvestmentKind | null;
+  /** Desde cuándo tienes el saldo inicial ('YYYY-MM-DD'); null o ausente = el día en que se agrega. */
+  openedOn?: string | null;
 }
 
 /** Revisa los datos antes de guardar; lanza un error con un mensaje para la persona. */
@@ -88,6 +93,7 @@ function check(a: AccountInput) {
   }
   if (a.creditLimit != null && (!Number.isSafeInteger(a.creditLimit) || a.creditLimit < 0)) throw new Error('Límite inválido');
   if (a.investmentKind != null && !INVESTMENT_KINDS.includes(a.investmentKind)) throw new Error('Tipo de inversión inválido');
+  if (a.openedOn != null && !/^\d{4}-\d{2}-\d{2}$/.test(a.openedOn)) throw new Error('Fecha inválida');
 }
 
 /** La clase de inversión solo se guarda en inversiones. */
@@ -102,19 +108,20 @@ export async function addAccount(db: Db, a: AccountInput, now = new Date()): Pro
   check(a);
   const id = newId();
   await db.run(
-    `INSERT INTO accounts (id, name, type, currency, opening_balance, statement_day, payment_due_day, credit_limit, investment_kind, created_at)
-     VALUES (?, ?, ?, 'MXN', ?, ?, ?, ?, ?, ?)`,
-    [id, a.name.trim(), a.type, a.openingBalance, ...cardFields(a), kindField(a), now.toISOString()],
+    `INSERT INTO accounts (id, name, type, currency, opening_balance, statement_day, payment_due_day, credit_limit, investment_kind, opened_on, created_at)
+     VALUES (?, ?, ?, 'MXN', ?, ?, ?, ?, ?, ?, ?)`,
+    [id, a.name.trim(), a.type, a.openingBalance, ...cardFields(a), kindField(a), a.openedOn ?? null, now.toISOString()],
   );
   return id;
 }
 
-/** Cambia nombre, tipo, saldo inicial o datos de tarjeta. Los movimientos no se tocan. */
+/** Cambia nombre, tipo, saldo inicial o datos de tarjeta. Los movimientos no se tocan. Sin `openedOn` se deja la fecha que tenía. */
 export async function updateAccount(db: Db, id: string, a: AccountInput): Promise<void> {
   check(a);
   await db.run(
-    'UPDATE accounts SET name = ?, type = ?, opening_balance = ?, statement_day = ?, payment_due_day = ?, credit_limit = ?, investment_kind = ? WHERE id = ?',
-    [a.name.trim(), a.type, a.openingBalance, ...cardFields(a), kindField(a), id],
+    `UPDATE accounts SET name = ?, type = ?, opening_balance = ?, statement_day = ?, payment_due_day = ?, credit_limit = ?,
+            investment_kind = ?, opened_on = COALESCE(?, opened_on) WHERE id = ?`,
+    [a.name.trim(), a.type, a.openingBalance, ...cardFields(a), kindField(a), a.openedOn ?? null, id],
   );
 }
 

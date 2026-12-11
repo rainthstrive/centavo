@@ -43,6 +43,8 @@ export function AccountEditScreen() {
   const [limitText, setLimitText] = useState('');
   const [kind, setKind] = useState<InvestmentKind>('cetes');
   const [valueText, setValueText] = useState('');
+  /** Mes desde el que se tiene la inversión, 'YYYY-MM' (vacío = no se sabe). */
+  const [sinceText, setSinceText] = useState('');
   const [errors, setErrors] = useState<{ name?: boolean; balance?: boolean; cut?: boolean; pay?: boolean; limit?: boolean; value?: boolean }>({});
   /** Lo que se movió desde que se creó la cuenta; se respeta al cambiar el saldo de hoy. */
   const [movedSinceOpening, setMoved] = useState(0);
@@ -59,6 +61,7 @@ export function AccountEditScreen() {
       setPayText(a.paymentDay ? String(a.paymentDay) : '');
       setLimitText(a.creditLimit ? String(a.creditLimit / 100) : '');
       if (a.investmentKind) setKind(a.investmentKind);
+      setSinceText(a.openedOn.slice(0, 7));
       setLoaded(true);
     });
     listAccounts(db).then((list) => setCanRemove(list.length > 1));
@@ -99,6 +102,7 @@ export function AccountEditScreen() {
       paymentDay: day(payText),
       creditLimit: limit,
       investmentKind: isInvestment ? kind : null,
+      openedOn: isInvestment && /^\d{4}-\d{2}$/.test(sinceText) && sinceText <= todayIso().slice(0, 7) ? `${sinceText}-01` : null,
     };
     if (id) await updateAccount(db, id, input);
     else {
@@ -181,6 +185,24 @@ export function AccountEditScreen() {
         error={errors.balance && t('account.balanceError')}
         size="normal"
       />
+
+      {isInvestment && (
+        <div className="flex flex-col gap-2">
+          <label htmlFor={`${nameId}-since`} className="text-xl font-semibold">¿Desde cuándo la tienes? (si lo sabes)</label>
+          <input
+            id={`${nameId}-since`}
+            type="month"
+            value={sinceText}
+            max={todayIso().slice(0, 7)}
+            onChange={(e) => setSinceText(e.target.value)}
+            aria-describedby={`${nameId}-since-hint`}
+            className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-2xl outline-none focus:border-emerald-800"
+          />
+          <p id={`${nameId}-since-hint`} className="text-stone-600">
+            Sirve para calcular cuánto rinde al año. Si fuiste metiendo dinero poco a poco, pon un mes de en medio.
+          </p>
+        </div>
+      )}
 
       {asksValue && (
         <MoneyInput

@@ -41,3 +41,10 @@ export function contributedText(contributed: Cents): string {
 export function valuedText(valuedOn: string | null): string {
   return valuedOn ? `Valor anotado el ${fullDate(valuedOn)}` : 'Aún no anotas cuánto vale; por ahora vale lo que pusiste';
 }
+
+/** Rendimiento al año en palabras, o null si aún no se puede decir. */
+export function annualText(annualBp: number | null): string | null {
+  if (annualBp === null) return null;
+  const pct = (Math.abs(annualBp) / 100).toLocaleString('es-MX', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return annualBp >= 0 ? `Rinde cerca de ${pct} % al año` : `Pierde cerca de ${pct} % al año`;
+}

@@ -4,11 +4,12 @@ import { t } from '../../i18n';
 import { formatMoney } from '../../money/money';
 import { isSpendable, listAccounts, restoreAccount, type Account } from '../../repos/accounts';
 import { investmentTotals, listInvestments, type Investment } from '../../repos/investments';
-import { gainText, investmentKinds } from '../investmentText';
+import { annualText, gainText, investmentKinds } from '../investmentText';
 import { BigLink } from '../BigButton';
 import { accountIcon, describeBalance } from '../accountText';
 import { useDb } from '../DbContext';
 import { UndoToast } from '../UndoToast';
+import { today } from '../useMonth';
 
 /** Cuánto hay en cada lugar (efectivo, banco, tarjeta) y el total; las inversiones van en su propia sección. */
 export function AccountsScreen() {
@@ -23,7 +24,7 @@ export function AccountsScreen() {
   /** Lee las cuentas con su saldo de hoy. */
   async function load() {
     setAccounts(await listAccounts(db));
-    setInvestments(await listInvestments(db));
+    setInvestments(await listInvestments(db, today()));
   }
 
   useEffect(() => {
@@ -96,6 +97,7 @@ export function AccountsScreen() {
                       <span className="text-xl font-semibold [overflow-wrap:anywhere]">{i.account.name}</span>
                       <span className="text-lg text-stone-800">Vale {formatMoney(i.value)}</span>
                       <span className={`text-lg ${g.className}`}>{g.text}</span>
+                      {i.annualBp !== null && <span className="text-lg text-stone-800">{annualText(i.annualBp)}</span>}
                     </span>
                     <span className="text-lg font-bold text-emerald-900 underline">Ver</span>
                   </Link>
@@ -106,6 +108,7 @@ export function AccountsScreen() {
         </section>
       )}
       {accounts && accounts.length > 1 && <BigLink to="/mover" icon="🔁" label="Pasar dinero de una cuenta a otra" primary />}
+      <BigLink to="/patrimonio" icon="⚖️" label="Todo lo que tienes" detail="Lo que tienes menos lo que debes" detailTone="info" />
       <BigLink to="/cuentas/nueva" icon="➕" label={t('accounts.add')} />
       <BigLink to="/csv" icon="📂" label="Traer movimientos del banco (CSV)" />
     </div>

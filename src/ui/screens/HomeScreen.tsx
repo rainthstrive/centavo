@@ -149,6 +149,7 @@ export function HomeScreen() {
         <BigLink to="/resumen" icon="📊" label={t('home.summary')} detail={budgetDetail} />
         <BigLink to="/impuestos" icon="🧮" label="Mis impuestos" detail={taxDetail} detailTone="info" />
         <BigLink to="/cuentas" icon="🏦" label={t('home.accounts')} />
+        <BigLink to="/patrimonio" icon="⚖️" label="Todo lo que tienes" detail="Lo que tienes menos lo que debes" detailTone="info" />
         <BigLink to="/fijos" icon="🔄" label="Pagos e ingresos fijos" />
         <BigLink to="/respaldo" icon="🛟" label={t('home.backup')} detail={backupDetail} />
       </div>
