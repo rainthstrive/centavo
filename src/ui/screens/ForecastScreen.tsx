@@ -1,0 +1,104 @@
+import { useEffect, useState } from 'react';
+import { formatMoney } from '../../money/money';
+import { forecastMonth, type MonthForecast } from '../../repos/forecast';
+import { longDate } from '../../bills/reminders';
+import { useDb } from '../DbContext';
+import { about, forecastHeadline, forecastReasons, itemLine, rangeText } from '../forecastText';
+import { today } from '../useMonth';
+
+/** ¿Con cuánto llego a fin de mes? El número, de dónde sale y lo que falta por pasar. */
+export function ForecastScreen() {
+  const db = useDb();
+  const [f, setF] = useState<MonthForecast | null>(null);
+
+  useEffect(() => {
+    forecastMonth(db, today()).then(setF);
+  }, [db]);
+
+  if (!f) return null;
+  const head = forecastHeadline(f);
+  const range = rangeText(f);
+  const rows: [string, number][] = [
+    ['Tienes hoy', f.haveNow],
+    ['Te entra (ingresos fijos)', f.incoming],
+    ['Pagos fijos y recibos', -f.fixedOut],
+    ['Pago de tarjetas', -f.cardsOut],
+    ['Gasto de todos los días (calculado)', -f.dailyOut],
+  ];
+  const cats = f.categories.filter((c) => c.typical > 0);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <h1 className="text-3xl font-bold">🔮 ¿Cómo voy a terminar el mes?</h1>
+
+      <section
+        aria-live="polite"
+        className={`flex flex-col gap-2 rounded-2xl p-5 ring-2 ${head.tone === 'warn' ? 'bg-amber-50 ring-amber-600' : 'bg-emerald-50 ring-emerald-700'}`}
+      >
+        <p className="text-lg">Al {longDate(f.endDate)}</p>
+        <p className="text-4xl font-bold">{f.end < 0 ? `−${about(-f.end)}` : about(f.end)}</p>
+        <p className="text-xl font-semibold">{head.text}.</p>
+        {range && <p className="text-lg">{range}</p>}
+      </section>
+
+      <section className="flex flex-col gap-2 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
+        <h2 className="text-2xl font-bold">La cuenta</h2>
+        <dl className="flex flex-col gap-1 text-lg">
+          {rows.filter(([, value], n) => n < 2 || value !== 0).map(([label, value]) => (
+            <div key={label} className="flex justify-between gap-4">
+              <dt>{label}</dt>
+              <dd className="whitespace-nowrap font-semibold tabular-nums">{value < 0 ? `−${formatMoney(-value)}` : formatMoney(value)}</dd>
+            </div>
+          ))}
+          <div className="mt-1 flex justify-between gap-4 border-t-2 border-stone-300 pt-2 text-xl font-bold">
+            <dt>Te quedaría</dt>
+            <dd className="whitespace-nowrap tabular-nums">{f.end < 0 ? `−${formatMoney(-f.end)}` : formatMoney(f.end)}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section className="flex flex-col gap-2 rounded-2xl bg-sky-50 p-5 ring-1 ring-sky-700">
+        <h2 className="text-2xl font-bold">¿Por qué?</h2>
+        <ul className="flex list-disc flex-col gap-2 pl-6 text-lg">
+          {forecastReasons(f).map((r) => (
+            <li key={r}>{r}</li>
+          ))}
+        </ul>
+      </section>
+
+      {f.items.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-2xl font-bold">Lo que falta este mes</h2>
+          <ul className="flex flex-col gap-2 text-lg">
+            {f.items.map((i, n) => (
+              <li key={`${i.date}-${i.name}-${n}`} className="flex justify-between gap-3 rounded-xl bg-white p-3 ring-1 ring-stone-200">
+                <span>{itemLine(i).label}</span>
+                <span className={`whitespace-nowrap font-semibold ${i.kind === 'income' ? 'text-emerald-800' : ''}`}>{itemLine(i).amount}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {cats.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-2xl font-bold">Por categoría</h2>
+          <ul className="flex flex-col gap-2 text-lg">
+            {cats.map((c) => (
+              <li key={c.categoryId} className="flex flex-col rounded-xl bg-white p-3 ring-1 ring-stone-200">
+                <span className="font-semibold">
+                  <span aria-hidden="true">{c.icon} </span>
+                  {c.name}
+                </span>
+                <span>
+                  Sueles gastar {formatMoney(c.typical)}; este mes vas en {formatMoney(c.spent)}.
+                </span>
+                {c.spent > c.typical && <span className="font-bold text-amber-900">Ya vas arriba de lo normal.</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
