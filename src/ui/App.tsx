@@ -8,6 +8,8 @@ import { ComingSoonScreen } from './screens/ComingSoonScreen';
 import { BillsScreen } from './screens/BillsScreen';
 import { AddBillScreen } from './screens/AddBillScreen';
 import { BillDetailScreen } from './screens/BillDetailScreen';
+import { BudgetListScreen } from './screens/BudgetListScreen';
+import { BudgetEditScreen } from './screens/BudgetEditScreen';
 
 export function App() {
   return (
@@ -22,6 +24,8 @@ export function App() {
             <Route path="recibos/:id" element={<BillDetailScreen />} />
             <Route path="metas" element={<ComingSoonScreen text="soon.goals" />} />
             <Route path="resumen" element={<SummaryScreen />} />
+            <Route path="presupuesto" element={<BudgetListScreen />} />
+            <Route path="presupuesto/:categoryId" element={<BudgetEditScreen />} />
           </Route>
         </Routes>
       </HashRouter>

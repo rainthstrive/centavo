@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { t } from '../../i18n';
 import { formatMoney } from '../../money/money';
 import { listBills } from '../../repos/bills';
+import { budgetOverview } from '../../repos/budgets';
 import { spendByCategory } from '../../repos/transactions';
 import { BigLink } from '../BigButton';
 import { useDb } from '../DbContext';
@@ -11,6 +12,7 @@ export function HomeScreen() {
   const db = useDb();
   const [spent, setSpent] = useState<number | null>(null);
   const [billsDetail, setBillsDetail] = useState<string | undefined>();
+  const [budgetDetail, setBudgetDetail] = useState<string | undefined>();
 
   useEffect(() => {
     spendByCategory(db, currentMonth()).then((rows) => setSpent(rows.reduce((sum, r) => sum + r.spent, 0)));
@@ -21,6 +23,14 @@ export function HomeScreen() {
       if (overdue) parts.push(`${overdue} ${overdue === 1 ? 'vencido' : 'vencidos'}`);
       if (soon) parts.push(`${soon} por vencer`);
       setBillsDetail(parts.length ? parts.join(', ') : undefined);
+    });
+    budgetOverview(db, currentMonth()).then((lines) => {
+      const over = lines.filter((l) => l.level === 'over').length;
+      const near = lines.filter((l) => l.level === 'warning').length;
+      const parts = [];
+      if (over) parts.push(`${over} ${over === 1 ? 'límite rebasado' : 'límites rebasados'}`);
+      if (near) parts.push(`${near} cerca del límite`);
+      setBudgetDetail(parts.length ? parts.join(', ') : undefined);
     });
   }, [db]);
 
@@ -35,7 +45,7 @@ export function HomeScreen() {
         <BigLink to="/gasto" icon="➕" label={t('home.addExpense')} primary />
         <BigLink to="/recibos" icon="🧾" label={t('home.bills')} detail={billsDetail} />
         <BigLink to="/metas" icon="🎯" label={t('home.goals')} />
-        <BigLink to="/resumen" icon="📊" label={t('home.summary')} />
+        <BigLink to="/resumen" icon="📊" label={t('home.summary')} detail={budgetDetail} />
       </div>
     </div>
   );

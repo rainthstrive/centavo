@@ -3,7 +3,7 @@
 Finanzas personales **local-first**, **mobile-first** y pensada para **México**.
 Tus datos viven solo en tu teléfono: sin cuentas, sin servidores y sin conexión a Internet.
 
-> Estado: esqueleto inicial (v0.0.1). Ya se puede registrar gastos, llevar tus recibos y ver el resumen del mes.
+> Estado: esqueleto inicial (v0.0.1). Ya se puede registrar gastos, llevar tus recibos, poner límites de gasto y ver el resumen del mes.
 
 ## Principios
 
@@ -18,6 +18,7 @@ Tus datos viven solo en tu teléfono: sin cuentas, sin servidores y sin conexió
 - Registrar un gasto (importe, categoría y cuenta) con opción de deshacer.
 - Categorías iniciales para México y una cuenta de efectivo.
 - Resumen del gasto del mes por categoría.
+- Límites de gasto mensuales por categoría que se repiten cada mes, con aviso al llegar al 80 % y al pasarse.
 - Recibos de luz, agua, gas, internet y teléfono: fecha de vencimiento mensual o bimestral, aviso en el teléfono días antes, pago con un toque que registra el gasto, deshacer e historial de montos.
 
 Lo que sigue está en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).

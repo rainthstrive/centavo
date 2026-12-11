@@ -3,7 +3,7 @@ import { t } from '../i18n';
 /** Mensaje de confirmación que se lee en voz alta (aria-live) y, si aplica, un botón grande de Deshacer. */
 export function UndoToast({ message, onUndo }: { message: string; onUndo?: () => void }) {
   return (
-    <div aria-live="polite" className="min-h-16">
+    <div aria-live="polite">
       {message && (
         <div className="flex items-center justify-between gap-3 rounded-2xl bg-stone-900 px-5 py-3 text-lg text-white">
           <span>{message}</span>
