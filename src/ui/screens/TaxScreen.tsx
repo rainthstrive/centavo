@@ -187,6 +187,7 @@ export function TaxScreen() {
           )}
         </div>
         <BigLink to={`/impuestos/deduccion${q}`} icon="➕" label="Agregar un gasto deducible" />
+        <BigLink to={`/impuestos/factura${q}`} icon="🧾" label="Traer una factura (XML)" detail="La lee en tu teléfono y te dice si es deducible" detailTone="info" />
         <ul className="flex flex-col gap-3">
           {deductions.map((d) => {
             const info = kindInfo(d.kind);

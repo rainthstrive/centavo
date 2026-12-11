@@ -12,7 +12,7 @@ Decisiones tomadas el 11 de diciembre de 2026 y estado actual del código.
 | Respaldos | Sin nube: Android con `allowBackup="false"` y reglas que excluyen todo. La persona exporta un archivo, con contraseña opcional |
 | Avisos | Notificaciones locales del teléfono, sin servidor de push |
 | Idioma y moneda | Español de México y MXN por defecto |
-| Usuarios fiscales | Asalariados en el MVP; RESICO después |
+| Usuarios fiscales | Solo asalariados; RESICO en el backlog sin fecha |
 | Inversiones | CETES, fondos, acciones, PPR u otra, como cuentas: lo aportado entra con «Pasar dinero» y el valor de hoy se anota a mano (sin conexión a bancos ni casas de bolsa) |
 | Predicción de gastos | Fase 1.5, terminada: sumas y promedios en el teléfono, sin librerías ni modelos externos |
 | Firma de Android | Siempre la misma llave, guardada solo en los secretos del repositorio; nunca en el código |
@@ -61,6 +61,7 @@ nunca se edita una migración publicada.
 | 11 | columna `accounts.investment_kind` y tabla `investment_values` (valor de una inversión anotado a mano) |
 | 12 | columna `accounts.opened_on` (desde cuándo se tiene una inversión, para su rendimiento al año) |
 | 13 | `goal_investments` (qué inversión es para qué meta; una inversión, una sola meta) |
+| 14 | `invoices` (facturas CFDI importadas, por folio fiscal, con su gasto y su deducción) |
 
 Reglas de dominio que conviene saber:
 
@@ -102,6 +103,12 @@ Reglas de dominio que conviene saber:
 - **Rendimiento al año:** tasa que, aplicada a cada aporte desde su fecha, da el valor de hoy (TIR o XIRR, por
   bisección y sin librerías, en `src/wealth/calc.ts`). El saldo inicial cuenta desde `opened_on` («¿Desde cuándo la
   tienes?») o, si falta, desde el día en que se agregó. Solo se muestra con un valor anotado y 90 días o más.
+- **Facturas CFDI:** `src/cfdi/parse.ts` lee el XML (CFDI 3.3 y 4.0) con expresiones regulares, sin librerías ni
+  DTD: no hay entidades externas que resolver. Solo acepta facturas de ingreso (`TipoDeComprobante="I"`), en pesos y
+  timbradas (con UUID), de hasta 2 MB. El uso del CFDI (`D01`…`D10`) propone la deducción (`src/cfdi/deduction.ts`), y
+  pagar en efectivo marca la deducción médica como no deducible. `invoices` guarda el UUID para no repetir una factura;
+  no tiene llaves foráneas para que el gasto o la deducción se puedan borrar por su lado, y si ya no queda ninguno de los
+  dos la factura se puede volver a traer. No valida el sello ni consulta al SAT.
 - **Afore:** es una inversión con `investment_kind = 'afore'`. Su saldo se anota a mano como valor de hoy, y lo
   aportado es solo lo que la persona mete con «Pasar dinero» (aportaciones voluntarias). No se mide ganancia ni
   rendimiento (`measuresGain`): el saldo crece también con lo del patrón y el gobierno. PPR y Afore cuentan como
@@ -224,9 +231,8 @@ Reglas de dominio que conviene saber:
   2. ✅ Inversiones: CETES, fondos, acciones y PPR con lo aportado y su valor de hoy (capturado a mano)
   3. ✅ Rendimiento y patrimonio neto
   4. ✅ Metas ligadas a inversiones (lo que se puede retirar y lo que no)
-  5. ✅ Afore: saldo y proyección al retiro
-  6. RESICO: ingresos, ISR mensual y aviso antes del día 17
-  7. Importar facturas CFDI (XML)
-  8. Hoja de trabajo de la declaración anual
+  5. ✅ Afore: saldo, aportaciones voluntarias y su deducción
+  6. ✅ Importar facturas CFDI (XML)
+  7. Hoja de trabajo de la declaración anual
 - **Fase 3, ecosistema**: sincronización entre equipos sin servidor, multimoneda, proyecciones.
-- **Backlog sin fecha**: mover textos a traducciones e inglés.
+- **Backlog sin fecha**: mover textos a traducciones e inglés; RESICO (ingresos, ISR mensual y aviso antes del día 17).

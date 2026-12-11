@@ -53,7 +53,7 @@ Cuando alguien toca **Guardar** en "Gasté":
 ui/screens/      lo que ve la persona; nunca escribe SQL
 ui/*Text.ts      frases armadas con números ("te faltarían unos $2,000"), probadas aparte
 repos/           una función por consulta: reciben `db` y devuelven objetos con nombres en inglés
-cálculos puros   goals/, tax/, cards/calc, bills/dates, recurring/dates, forecast/, wealth/, csv/csv:
+cálculos puros   goals/, tax/, cards/calc, bills/dates, recurring/dates, forecast/, wealth/, cfdi/, csv/csv:
                  reciben datos y devuelven resultados, sin base ni pantalla
 db/              la interfaz Db y sus dos implementaciones
 ```
@@ -85,6 +85,7 @@ Los nombres del código van en inglés (`addExpense`, `dueDate`) y los comentari
 | `annualBp` / `annualReturn` | Rendimiento al año en puntos base, tomando en cuenta cuándo entró cada aporte |
 | `goal_investments` / `isLocked` | Qué inversión es para qué meta; si se puede sacar sin castigo (PPR y Afore no) |
 | `measuresGain` | Si tiene sentido medir ganancia (en la Afore no: su saldo crece con lo del patrón) |
+| `CFDI` / `UsoCFDI` / `UUID` | Factura electrónica del SAT; para qué la usa quien la recibe (D01 médicos…); su folio fiscal |
 | `netWorth` | Patrimonio neto: lo que tienes menos lo que debes |
 | `split_id` | Marca las partes de un gasto dividido en varias categorías |
 | `forecast` | Predicción de fin de mes |

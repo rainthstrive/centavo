@@ -3,7 +3,7 @@
 Finanzas personales **local-first**, **mobile-first** y pensada para **México**.
 Tus datos viven solo en tu teléfono: sin cuentas, sin servidores y sin conexión a Internet.
 
-> Estado: MVP terminado y probado en un teléfono Android. Ya están gastos e ingresos, cuentas, transferencias, tarjetas con meses sin intereses, pagos e ingresos fijos, primer uso guiado, CSV, comercios y etiquetas, recibos, límites de gasto, metas (incluida la casa), estadísticas, respaldo e impuestos de asalariados. Ya está la predicción de gastos: con cuánto llegas a fin de mes, día por día y con aviso si algo no alcanza. De la fase 2 ya están los gastos divididos, las inversiones con su rendimiento, el patrimonio neto, las metas ligadas a inversiones y la Afore. Cada cambio genera un APK en GitHub Actions ([cómo instalarlo y qué revisar](docs/PRUEBA-TELEFONO.md)). Lo que sigue está en el [roadmap](docs/ARQUITECTURA.md#roadmap).
+> Estado: MVP terminado y probado en un teléfono Android. Ya están gastos e ingresos, cuentas, transferencias, tarjetas con meses sin intereses, pagos e ingresos fijos, primer uso guiado, CSV, comercios y etiquetas, recibos, límites de gasto, metas (incluida la casa), estadísticas, respaldo e impuestos de asalariados. Ya está la predicción de gastos: con cuánto llegas a fin de mes, día por día y con aviso si algo no alcanza. De la fase 2 ya están los gastos divididos, las inversiones con su rendimiento, el patrimonio neto, las metas ligadas a inversiones, la Afore y la importación de facturas CFDI. Cada cambio genera un APK en GitHub Actions ([cómo instalarlo y qué revisar](docs/PRUEBA-TELEFONO.md)). Lo que sigue está en el [roadmap](docs/ARQUITECTURA.md#roadmap).
 
 ## Principios
 
@@ -31,7 +31,7 @@ Tus datos viven solo en tu teléfono: sin cuentas, sin servidores y sin conexió
 | **Resumen** | Por mes: te llegó, gastaste, te quedó y porcentaje ahorrado; gasto por categoría con su límite, por etiqueta y dónde gastaste más; últimos 12 meses; lista de movimientos con borrar y deshacer. |
 | **Límites de gasto** | Un límite mensual por categoría que se repite cada mes. Aviso al 80 % y al pasarse. |
 | **Mis metas** | Cuánto apartar por quincena para llegar a tiempo. La meta de casa calcula enganche y escrituración, suma tu subcuenta Infonavit y trae un simulador de crédito hipotecario. Puedes ligar inversiones a una meta: lo que valen cuenta en lo que llevas, y se separa lo que puedes usar ya de lo que está en tu PPR. |
-| **Mis impuestos** | Declaración anual de asalariados: con tu constancia de sueldos estima si te sale a favor o a pagar. Registra deducciones con sus topes (médicos, colegiaturas, PPR, intereses de la casa…), dice cuánto más puedes poner en tu PPR y da seguimiento a la devolución. Avisos en abril y diciembre. |
+| **Mis impuestos** | Declaración anual de asalariados: con tu constancia de sueldos estima si te sale a favor o a pagar. Registra deducciones con sus topes (médicos, colegiaturas, PPR, intereses de la casa…), dice cuánto más puedes poner en tu PPR y da seguimiento a la devolución. Avisos en abril y diciembre. **Traer una factura (XML)**: la lee en el teléfono, dice si es deducible y la anota como gasto y deducción, sin repetirla. |
 | **Hoja de cálculo (CSV)** | Exporta todos los movimientos para abrirlos en Excel. Importa el estado de cuenta del banco (fecha e importe, o cargo y abono; separador coma o punto y coma; fechas día/mes/año): muestra qué encontró antes de agregar, no repite lo que ya estaba y se puede deshacer. |
 | **Respaldar mis datos** | Archivo con todos tus datos, con contraseña opcional (AES-256). Se guarda con el menú Compartir del teléfono. Recuperar reemplaza todo o no cambia nada. Recordatorio semanal. |
 
@@ -72,6 +72,7 @@ src/
   forecast/  predicción de gastos: promedios, temporadas, saldo día por día y su aviso
   wealth/    rendimiento al año de las inversiones (cálculo puro)
   csv/       leer y escribir CSV; exportar e importar movimientos
+  cfdi/      leer facturas CFDI (XML) y proponer su deducción
   backup/    exportar, validar y recuperar respaldos; cifrado con contraseña
   i18n/      textos de la app (español de México)
   ui/        pantallas (ui/screens), componentes compartidos y textos armados (*Text.ts)
