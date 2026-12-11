@@ -59,6 +59,7 @@ nunca se edita una migración publicada.
 | 9 | `forecast_snapshots` (primera predicción de cada mes, para medir qué tanto acertó) |
 | 10 | columna `transactions.split_id` (partes de un gasto dividido) |
 | 11 | columna `accounts.investment_kind` y tabla `investment_values` (valor de una inversión anotado a mano) |
+| 12 | columna `accounts.opened_on` (desde cuándo se tiene una inversión, para su rendimiento al año) |
 
 Reglas de dominio que conviene saber:
 
@@ -97,6 +98,13 @@ Reglas de dominio que conviene saber:
   lo que entró o salió después; sin valor anotado vale lo aportado. Ganancia = valor − aportado
   (`src/repos/investments.ts`). Las inversiones **no** son dinero para gastar: `ownMoney` y la predicción solo cuentan
   efectivo y banco (`isSpendable`), y pasar dinero a una inversión cuenta como lo que te sobró en el mes, no como gasto.
+- **Rendimiento al año:** tasa que, aplicada a cada aporte desde su fecha, da el valor de hoy (TIR o XIRR, por
+  bisección y sin librerías, en `src/wealth/calc.ts`). El saldo inicial cuenta desde `opened_on` («¿Desde cuándo la
+  tienes?») o, si falta, desde el día en que se agregó. Solo se muestra con un valor anotado y 90 días o más.
+- **Patrimonio neto** (`src/repos/wealth.ts`): efectivo y bancos + valor de inversiones + subcuenta Infonavit de la
+  meta de casa − tarjetas y préstamos. Lo apartado en metas no se suma porque ya está en las cuentas. El historial
+  (hasta 12 meses) va al cierre de cada mes, sin Infonavit (solo se sabe su saldo de hoy), y cuenta los saldos
+  iniciales en todos los meses para que agregar una cuenta no parezca que subió o bajó tu dinero.
 - **Recibos:** pagar crea el movimiento y el pago en una sola transacción; deshacer quita ambos.
 - **Metas:** lo apartado vive en `goal_contributions` (no mueve cuentas). La meta de casa suma el saldo de
   Infonavit. El ritmo es el promedio de los últimos 3 meses.
@@ -203,7 +211,7 @@ Reglas de dominio que conviene saber:
 - **Fase 2, inversiones y fiscal**, en este orden:
   1. ✅ Dividir un gasto en varias categorías
   2. ✅ Inversiones: CETES, fondos, acciones y PPR con lo aportado y su valor de hoy (capturado a mano)
-  3. Rendimiento y patrimonio neto
+  3. ✅ Rendimiento y patrimonio neto
   4. Metas ligadas a inversiones (lo que se puede retirar y lo que no)
   5. Afore: saldo y proyección al retiro
   6. RESICO: ingresos, ISR mensual y aviso antes del día 17

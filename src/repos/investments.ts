@@ -2,6 +2,7 @@ import type { Db } from '../db/types';
 import { newId } from '../db/id';
 import type { Cents } from '../money/money';
 import { getAccount, listAccounts, type Account, type InvestmentKind } from './accounts';
+import { annualReturn } from '../wealth/calc';
 
 /**
  * Inversiones: CETES, fondos, acciones, PPR u otra.
@@ -35,6 +36,8 @@ export interface Investment {
   gain: Cents;
   /** Ganancia en puntos base (100 = 1 %) sobre lo aportado; null si no hay nada aportado. */
   gainBp: number | null;
+  /** Rendimiento al año en puntos base (1000 = 10 %); null si aún es pronto o no hay valor anotado. */
+  annualBp: number | null;
   /** Fecha del último valor anotado; null si nunca se ha anotado. */
   valuedOn: string | null;
 }
@@ -44,11 +47,46 @@ export function gainBasisPoints(gain: Cents, contributed: Cents): number | null 
   return contributed > 0 ? Math.round((gain * 10_000) / contributed) : null;
 }
 
-/** Arma los números de una inversión con su último valor y lo que se movió después de anotarlo. */
-export function summarizeInvestment(account: Account, last: InvestmentValue | null, movedAfter: Cents): Investment {
-  const contributed = account.balance;
-  const value = last ? last.value + movedAfter : contributed;
+/** Un movimiento de la cuenta de inversión: positivo si metiste dinero, negativo si lo sacaste. */
+export interface InvestmentMove {
+  date: string;
+  amount: Cents;
+  createdAt: string;
+}
+
+/** ¿El movimiento pasó después de anotar el valor? Con la misma hora exacta (el reloj no avanzó) cuenta como después. */
+const after = (m: InvestmentMove, v: InvestmentValue) => m.date > v.date || (m.date === v.date && m.createdAt >= v.createdAt);
+
+/**
+ * Lo aportado y lo que valía una inversión al cierre de `date`.
+ * Aportado = saldo inicial + movimientos hasta ese día. El saldo inicial cuenta siempre: es lo que ya tenías
+ * antes de anotarlo en la app.
+ * Valor = último valor anotado hasta ese día + lo que entró o salió después de anotarlo; sin valor, lo aportado.
+ */
+export function valueAsOf(
+  account: Pick<Account, 'openingBalance'>,
+  moves: InvestmentMove[],
+  values: InvestmentValue[],
+  date: string,
+): { contributed: Cents; value: Cents; last: InvestmentValue | null } {
+  const upTo = moves.filter((m) => m.date <= date);
+  const contributed = account.openingBalance + upTo.reduce((s, m) => s + m.amount, 0);
+  let last: InvestmentValue | null = null;
+  for (const v of values) {
+    if (v.date > date) continue;
+    if (!last || v.date > last.date || (v.date === last.date && v.createdAt > last.createdAt)) last = v;
+  }
+  if (!last) return { contributed, value: contributed, last: null };
+  const movedAfter = upTo.filter((m) => after(m, last!)).reduce((s, m) => s + m.amount, 0);
+  return { contributed, value: last.value + movedAfter, last };
+}
+
+/** Arma los números de hoy de una inversión con sus movimientos y valores anotados. */
+export function summarizeInvestment(account: Account, moves: InvestmentMove[], values: InvestmentValue[], today: string): Investment {
+  // Hasta el fin de los tiempos: un movimiento con fecha futura ya cuenta en el saldo, y así cuadra con Mis cuentas.
+  const { contributed, value, last } = valueAsOf(account, moves, values, '9999-12-31');
   const gain = value - contributed;
+  const flows = [{ date: account.openedOn, amount: account.openingBalance }, ...moves];
   return {
     account,
     kind: account.investmentKind ?? 'otra',
@@ -56,6 +94,8 @@ export function summarizeInvestment(account: Account, last: InvestmentValue | nu
     value,
     gain,
     gainBp: gainBasisPoints(gain, contributed),
+    // Sin un valor anotado no hay ganancia que medir.
+    annualBp: last ? annualReturn(flows, value, today) : null,
     valuedOn: last?.date ?? null,
   };
 }
@@ -71,35 +111,27 @@ export async function listValues(db: Db, accountId: string): Promise<InvestmentV
   );
 }
 
-/**
- * Lo que entró o salió de la cuenta después de anotar el valor. Un movimiento del mismo día cuenta
- * solo si se registró después del valor (por ejemplo, anotas cuánto vale y luego pasas más dinero).
- * Con la misma hora exacta (el reloj no avanzó) se cuenta como posterior.
- */
-async function movedAfter(db: Db, accountId: string, v: InvestmentValue): Promise<Cents> {
-  const [row] = await db.query<{ net: number | null }>(
-    `SELECT SUM(amount) AS net FROM transactions
-      WHERE account_id = ? AND (date > ? OR (date = ? AND created_at >= ?))`,
-    [accountId, v.date, v.date, v.createdAt],
+/** Movimientos de una cuenta de inversión, del más viejo al más nuevo. */
+export function listMoves(db: Db, accountId: string): Promise<InvestmentMove[]> {
+  return db.query<InvestmentMove>(
+    'SELECT date, amount, created_at AS createdAt FROM transactions WHERE account_id = ? ORDER BY date, created_at',
+    [accountId],
   );
-  return row?.net ?? 0;
 }
 
 /** Una inversión con sus números, o undefined si la cuenta no existe o no es inversión. */
-export async function getInvestment(db: Db, accountId: string): Promise<Investment | undefined> {
+export async function getInvestment(db: Db, accountId: string, today: string): Promise<Investment | undefined> {
   const account = await getAccount(db, accountId);
   if (!account || account.type !== 'investment') return undefined;
-  const [last] = await listValues(db, accountId);
-  return summarizeInvestment(account, last ?? null, last ? await movedAfter(db, accountId, last) : 0);
+  return summarizeInvestment(account, await listMoves(db, accountId), await listValues(db, accountId), today);
 }
 
 /** Todas las inversiones activas con sus números, en el orden de Mis cuentas. */
-export async function listInvestments(db: Db): Promise<Investment[]> {
+export async function listInvestments(db: Db, today: string): Promise<Investment[]> {
   const out: Investment[] = [];
   for (const a of await listAccounts(db)) {
     if (a.type !== 'investment') continue;
-    const [last] = await listValues(db, a.id);
-    out.push(summarizeInvestment(a, last ?? null, last ? await movedAfter(db, a.id, last) : 0));
+    out.push(summarizeInvestment(a, await listMoves(db, a.id), await listValues(db, a.id), today));
   }
   return out;
 }

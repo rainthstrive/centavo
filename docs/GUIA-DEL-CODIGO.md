@@ -53,7 +53,7 @@ Cuando alguien toca **Guardar** en "Gasté":
 ui/screens/      lo que ve la persona; nunca escribe SQL
 ui/*Text.ts      frases armadas con números ("te faltarían unos $2,000"), probadas aparte
 repos/           una función por consulta: reciben `db` y devuelven objetos con nombres en inglés
-cálculos puros   goals/, tax/, cards/calc, bills/dates, recurring/dates, forecast/, csv/csv:
+cálculos puros   goals/, tax/, cards/calc, bills/dates, recurring/dates, forecast/, wealth/, csv/csv:
                  reciben datos y devuelven resultados, sin base ni pantalla
 db/              la interfaz Db y sus dos implementaciones
 ```
@@ -82,6 +82,8 @@ Los nombres del código van en inglés (`addExpense`, `dueDate`) y los comentari
 | `goal` / `contribution` | Meta de ahorro y lo que se aparta para ella |
 | `ownMoney` / `isSpendable` | Efectivo y bancos: lo que tienes para gastar, sin tarjetas, préstamos ni inversiones |
 | `investment` / `investment_values` | Cuenta de inversión (su saldo es lo aportado) y los valores de hoy que se anotan a mano |
+| `annualBp` / `annualReturn` | Rendimiento al año en puntos base, tomando en cuenta cuándo entró cada aporte |
+| `netWorth` | Patrimonio neto: lo que tienes menos lo que debes |
 | `split_id` | Marca las partes de un gasto dividido en varias categorías |
 | `forecast` | Predicción de fin de mes |
 | `PPR` | Plan Personal de Retiro: ahorro que se puede deducir de impuestos |

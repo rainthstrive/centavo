@@ -61,6 +61,8 @@ Marca cada punto. Si algo falla, anota el modelo del teléfono y la versión de 
 - [ ] Mis cuentas → Agregar una cuenta → Inversión → CETES, con lo que has puesto y lo que vale hoy: aparece en
       "Tus inversiones" con su ganancia, y **no** suma a "Tienes en efectivo y bancos".
 - [ ] En la inversión, "Meter más dinero" desde el banco: suben lo puesto y lo que vale; la ganancia no cambia.
+- [ ] Una inversión con "¿Desde cuándo la tienes?" de hace más de 3 meses dice "Rinde cerca de … % al año".
+- [ ] Inicio → Todo lo que tienes: el total es efectivo y bancos + inversiones − tarjetas.
 
 **Uso**
 
