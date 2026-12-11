@@ -6,6 +6,7 @@ import { ExpenseScreen, IncomeScreen } from './screens/ExpenseScreen';
 import { TaxScreen } from './screens/TaxScreen';
 import { TaxSalaryScreen } from './screens/TaxSalaryScreen';
 import { TaxDeductionScreen } from './screens/TaxDeductionScreen';
+import { TransferScreen } from './screens/TransferScreen';
 import { BackupScreen } from './screens/BackupScreen';
 import { AccountsScreen } from './screens/AccountsScreen';
 import { AccountEditScreen } from './screens/AccountEditScreen';
@@ -32,6 +33,7 @@ export function App() {
             <Route path="impuestos/sueldo" element={<TaxSalaryScreen />} />
             <Route path="impuestos/deduccion" element={<TaxDeductionScreen />} />
             <Route path="respaldo" element={<BackupScreen />} />
+            <Route path="mover" element={<TransferScreen />} />
             <Route path="cuentas" element={<AccountsScreen />} />
             <Route path="cuentas/nueva" element={<AccountEditScreen />} />
             <Route path="cuentas/:id" element={<AccountEditScreen />} />

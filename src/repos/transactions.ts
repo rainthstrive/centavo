@@ -119,13 +119,17 @@ export interface Movement {
   payee: string | null;
   /** Los pagos de recibos se deshacen desde el recibo, para no dejar el recibo marcado como pagado. */
   fromBill: boolean;
+  /** En una transferencia, la otra cuenta (a dónde fue o de dónde vino el dinero). */
+  transferAccount: string | null;
 }
 
 /** Movimientos del mes, del más reciente al más viejo. */
 export function listMovements(db: Db, month: string): Promise<Movement[]> {
   return db.query<Movement>(
     `SELECT t.id, t.date, t.amount, c.name AS categoryName, c.icon, a.name AS accountName, t.note, t.payee,
-            EXISTS (SELECT 1 FROM bill_payments p WHERE p.transaction_id = t.id) AS fromBill
+            EXISTS (SELECT 1 FROM bill_payments p WHERE p.transaction_id = t.id) AS fromBill,
+            (SELECT oa.name FROM transactions o JOIN accounts oa ON oa.id = o.account_id
+              WHERE o.transfer_id = t.transfer_id AND o.id <> t.id) AS transferAccount
        FROM transactions t
        JOIN accounts a ON a.id = t.account_id
        LEFT JOIN categories c ON c.id = t.category_id
@@ -148,17 +152,63 @@ interface TransactionRow {
   created_at: string;
 }
 
-/** Borra un movimiento y lo devuelve, para poder deshacer con `restoreTransaction`. */
-export async function removeTransaction(db: Db, id: string): Promise<TransactionRow | undefined> {
+/**
+ * Borra un movimiento y lo devuelve, para poder deshacer con `restoreTransaction`.
+ * Si es una transferencia, borra también la otra mitad.
+ */
+export async function removeTransaction(db: Db, id: string): Promise<TransactionRow[]> {
   const [row] = await db.query<TransactionRow>('SELECT * FROM transactions WHERE id = ?', [id]);
-  if (row) await deleteTransaction(db, id);
-  return row;
+  if (!row) return [];
+  const rows = row.transfer_id
+    ? await db.query<TransactionRow>('SELECT * FROM transactions WHERE transfer_id = ?', [row.transfer_id])
+    : [row];
+  await db.transaction(async () => {
+    for (const r of rows) await deleteTransaction(db, r.id);
+  });
+  return rows;
 }
 
-export async function restoreTransaction(db: Db, row: TransactionRow): Promise<void> {
-  await db.run(
-    `INSERT INTO transactions (id, account_id, date, amount, currency, category_id, payee, note, transfer_id, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [row.id, row.account_id, row.date, row.amount, row.currency, row.category_id, row.payee, row.note, row.transfer_id, row.created_at],
-  );
+export async function restoreTransaction(db: Db, rows: TransactionRow[]): Promise<void> {
+  await db.transaction(async () => {
+    for (const row of rows) {
+      await db.run(
+        `INSERT INTO transactions (id, account_id, date, amount, currency, category_id, payee, note, transfer_id, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [row.id, row.account_id, row.date, row.amount, row.currency, row.category_id, row.payee, row.note, row.transfer_id, row.created_at],
+      );
+    }
+  });
+}
+
+export interface NewTransfer {
+  fromAccountId: string;
+  toAccountId: string;
+  amount: Cents;
+  date: string;
+  note?: string;
+}
+
+/**
+ * Pasa dinero de una cuenta a otra: dos movimientos con el mismo `transfer_id`, sin categoría,
+ * así no cuentan como gasto ni como ingreso en el resumen ni en los límites.
+ */
+export async function addTransfer(db: Db, t: NewTransfer, now = new Date()): Promise<string> {
+  if (!Number.isSafeInteger(t.amount) || t.amount <= 0) throw new Error('El importe debe ser mayor a cero');
+  if (t.fromAccountId === t.toAccountId) throw new Error('Elige dos cuentas distintas');
+  const transferId = newId();
+  const created = now.toISOString();
+  await db.transaction(async () => {
+    for (const [accountId, amount] of [[t.fromAccountId, -t.amount], [t.toAccountId, t.amount]] as const) {
+      await db.run(
+        `INSERT INTO transactions (id, account_id, date, amount, note, transfer_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [newId(), accountId, t.date, amount, t.note ?? null, transferId, created],
+      );
+    }
+  });
+  return transferId;
+}
+
+/** Deshace una transferencia completa. */
+export async function deleteTransfer(db: Db, transferId: string): Promise<void> {
+  await db.run('DELETE FROM transactions WHERE transfer_id = ?', [transferId]);
 }

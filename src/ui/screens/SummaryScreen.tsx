@@ -80,10 +80,10 @@ export function SummaryScreen() {
   }
 
   async function remove(id: string) {
-    const row = await removeTransaction(db, id);
+    const rows = await removeTransaction(db, id);
     setConfirmId(null);
-    if (row) {
-      setUndo({ message: t('stats.deleted'), run: () => restoreTransaction(db, row) });
+    if (rows.length) {
+      setUndo({ message: t('stats.deleted'), run: () => restoreTransaction(db, rows) });
       setMessage(t('stats.deleted'));
     }
     await load();
@@ -198,9 +198,13 @@ export function SummaryScreen() {
             <li key={m.id} className="flex flex-col gap-2 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
               <span className="flex items-baseline justify-between gap-3 text-lg">
                 <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">
-                  <span aria-hidden="true">{m.icon} </span>{m.payee ?? m.categoryName ?? '—'}
+                  {m.transferAccount ? (
+                    <><span aria-hidden="true">🔁 </span>{m.amount < 0 ? `Pasaste a ${m.transferAccount}` : `Llegó de ${m.transferAccount}`}</>
+                  ) : (
+                    <><span aria-hidden="true">{m.icon} </span>{m.payee ?? m.categoryName ?? '—'}</>
+                  )}
                 </span>
-                <span className={`shrink-0 font-bold ${m.amount > 0 ? 'text-emerald-900' : ''}`}>
+                <span className={`shrink-0 font-bold ${m.amount > 0 && !m.transferAccount ? 'text-emerald-900' : ''}`}>
                   {m.amount > 0 ? '+ ' : '− '}{formatMoney(Math.abs(m.amount))}
                 </span>
               </span>
@@ -209,7 +213,9 @@ export function SummaryScreen() {
                 <span className="text-stone-700">{t('stats.fromBill')}</span>
               ) : confirmId === m.id ? (
                 <span role="group" aria-label={t('stats.deleteConfirm')} className="flex flex-col gap-2 rounded-xl bg-red-50 p-3 ring-2 ring-red-700">
-                  <span className="text-lg font-semibold text-red-900">{t('stats.deleteConfirm')}</span>
+                  <span className="text-lg font-semibold text-red-900">
+                    {t('stats.deleteConfirm')}{m.transferAccount ? ` También se quita de ${m.transferAccount}.` : ''}
+                  </span>
                   <span className="grid grid-cols-2 gap-2">
                     <button type="button" onClick={() => remove(m.id)} className="min-h-14 rounded-xl bg-red-800 px-3 text-lg font-bold text-white">
                       {t('stats.deleteYes')}
