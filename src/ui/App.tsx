@@ -2,7 +2,9 @@ import { HashRouter, Route, Routes } from 'react-router';
 import { DbProvider } from './DbContext';
 import { Layout } from './Layout';
 import { HomeScreen } from './screens/HomeScreen';
-import { ExpenseScreen } from './screens/ExpenseScreen';
+import { ExpenseScreen, IncomeScreen } from './screens/ExpenseScreen';
+import { AccountsScreen } from './screens/AccountsScreen';
+import { AccountEditScreen } from './screens/AccountEditScreen';
 import { SummaryScreen } from './screens/SummaryScreen';
 import { BillsScreen } from './screens/BillsScreen';
 import { AddBillScreen } from './screens/AddBillScreen';
@@ -21,6 +23,10 @@ export function App() {
           <Route element={<Layout />}>
             <Route index element={<HomeScreen />} />
             <Route path="gasto" element={<ExpenseScreen />} />
+            <Route path="ingreso" element={<IncomeScreen />} />
+            <Route path="cuentas" element={<AccountsScreen />} />
+            <Route path="cuentas/nueva" element={<AccountEditScreen />} />
+            <Route path="cuentas/:id" element={<AccountEditScreen />} />
             <Route path="recibos" element={<BillsScreen />} />
             <Route path="recibos/nuevo" element={<AddBillScreen />} />
             <Route path="recibos/:id" element={<BillDetailScreen />} />

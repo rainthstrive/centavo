@@ -1,90 +1,106 @@
-import { useEffect, useId, useState, type FormEvent } from 'react';
-import { t } from '../../i18n';
+import { useEffect, useState, type FormEvent } from 'react';
+import { t, type MessageKey } from '../../i18n';
 import { formatMoney, parseAmount } from '../../money/money';
 import { listAccounts, type Account } from '../../repos/accounts';
 import { listCategories, type Category } from '../../repos/categories';
-import { addExpense, deleteTransaction } from '../../repos/transactions';
+import { addExpense, addIncome, deleteTransaction } from '../../repos/transactions';
 import { budgetFor } from '../../repos/budgets';
 import { budgetAlert } from '../budgetText';
 import { useDb } from '../DbContext';
+import { MoneyInput } from '../MoneyInput';
+import { UndoToast } from '../UndoToast';
 import { today } from '../useMonth';
 
+type Kind = 'expense' | 'income';
+
+const text: Record<Kind, Record<'title' | 'amount' | 'category' | 'categoryError' | 'account' | 'save' | 'saved', MessageKey>> = {
+  expense: {
+    title: 'expense.title',
+    amount: 'expense.amount',
+    category: 'expense.category',
+    categoryError: 'expense.categoryError',
+    account: 'expense.account',
+    save: 'expense.save',
+    saved: 'expense.saved',
+  },
+  income: {
+    title: 'income.title',
+    amount: 'income.amount',
+    category: 'income.category',
+    categoryError: 'income.categoryError',
+    account: 'income.account',
+    save: 'income.save',
+    saved: 'income.saved',
+  },
+};
+
+export const ExpenseScreen = () => <MovementScreen kind="expense" />;
+export const IncomeScreen = () => <MovementScreen kind="income" />;
+
 /**
- * Registrar un gasto en tres pasos visibles en una sola pantalla:
- * cuánto, en qué y (si hay más de una) de qué cuenta. Siempre se puede deshacer.
+ * Registrar un gasto o un ingreso en una sola pantalla: cuánto, en qué
+ * y (si hay más de una) en qué cuenta. Siempre se puede deshacer.
  */
-export function ExpenseScreen() {
+function MovementScreen({ kind }: { kind: Kind }) {
   const db = useDb();
-  const amountId = useId();
+  const k = text[kind];
   const [categories, setCategories] = useState<Category[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [amountText, setAmountText] = useState('');
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [accountId, setAccountId] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ amount?: boolean; category?: boolean }>({});
-  const [lastSaved, setLastSaved] = useState<{ id: string; amount: number } | null>(null);
+  const [lastSaved, setLastSaved] = useState<string | null>(null);
   const [message, setMessage] = useState('');
 
   useEffect(() => {
-    listCategories(db, 'expense').then(setCategories);
+    listCategories(db, kind).then(setCategories);
     listAccounts(db).then((list) => {
       setAccounts(list);
       setAccountId((current) => current ?? list[0]?.id ?? null);
     });
-  }, [db]);
+  }, [db, kind]);
 
   async function save(e: FormEvent) {
     e.preventDefault();
     const amount = parseAmount(amountText);
-    const nextErrors = { amount: !amount, category: !categoryId };
-    setErrors(nextErrors);
+    setErrors({ amount: !amount, category: !categoryId });
     if (!amount || !categoryId || !accountId) return;
     const date = today();
-    const id = await addExpense(db, { accountId, categoryId, amount, date });
-    const alert = budgetAlert(await budgetFor(db, categoryId, date.slice(0, 7)));
-    setLastSaved({ id, amount });
-    setMessage(`${t('expense.saved')}: ${formatMoney(amount)}.${alert ? ` ${alert}` : ''}`);
+    const movement = { accountId, categoryId, amount, date };
+    const id = kind === 'expense' ? await addExpense(db, movement) : await addIncome(db, movement);
+    const alert = kind === 'expense' ? budgetAlert(await budgetFor(db, categoryId, date.slice(0, 7))) : null;
+    setLastSaved(id);
+    setMessage(`${t(k.saved)}: ${formatMoney(amount)}.${alert ? ` ${alert}` : ''}`);
     setAmountText('');
     setCategoryId(null);
   }
 
   async function undo() {
     if (!lastSaved) return;
-    await deleteTransaction(db, lastSaved.id);
+    await deleteTransaction(db, lastSaved);
     setLastSaved(null);
     setMessage(t('expense.undone'));
   }
 
   return (
     <form onSubmit={save} noValidate className="flex flex-col gap-6">
-      <h1 className="text-3xl font-bold">{t('expense.title')}</h1>
+      <h1 className="text-3xl font-bold">{t(k.title)}</h1>
 
-      <div className="flex flex-col gap-2">
-        <label htmlFor={amountId} className="text-xl font-semibold">{t('expense.amount')}</label>
-        <div className="flex items-center gap-2 rounded-2xl border-2 border-stone-400 bg-white px-4 focus-within:border-emerald-800">
-          <span aria-hidden="true" className="text-3xl text-stone-600">$</span>
-          <input
-            id={amountId}
-            inputMode="decimal"
-            autoComplete="off"
-            value={amountText}
-            onChange={(e) => {
-              setAmountText(e.target.value);
-              setErrors((er) => ({ ...er, amount: false }));
-            }}
-            aria-describedby={`${amountId}-hint`}
-            aria-invalid={errors.amount || undefined}
-            className="min-h-16 w-full bg-transparent text-4xl font-bold outline-none"
-          />
-        </div>
-        <p id={`${amountId}-hint`} className={errors.amount ? 'font-semibold text-red-800' : 'text-stone-600'}>
-          {errors.amount ? t('expense.amountError') : t('expense.amountHint')}
-        </p>
-      </div>
+      <MoneyInput
+        label={t(k.amount)}
+        value={amountText}
+        onChange={(v) => {
+          setAmountText(v);
+          setErrors((er) => ({ ...er, amount: false }));
+        }}
+        hint={t('expense.amountHint')}
+        error={errors.amount && t('expense.amountError')}
+      />
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-2 text-xl font-semibold">{t('expense.category')}</legend>
-        {errors.category && <p className="font-semibold text-red-800">{t('expense.categoryError')}</p>}
+        <legend className="mb-2 text-xl font-semibold">{t(k.category)}</legend>
+        {errors.category && <p className="font-semibold text-red-800">{t(k.categoryError)}</p>}
         <div className="grid grid-cols-2 gap-3">
           {categories.map((c) => {
             const selected = c.id === categoryId;
@@ -112,7 +128,7 @@ export function ExpenseScreen() {
 
       {accounts.length > 1 && (
         <label className="flex flex-col gap-2 text-xl font-semibold">
-          {t('expense.account')}
+          {t(k.account)}
           <select
             value={accountId ?? ''}
             onChange={(e) => setAccountId(e.target.value)}
@@ -126,21 +142,10 @@ export function ExpenseScreen() {
       )}
 
       <button type="submit" className="min-h-16 rounded-2xl bg-emerald-800 px-5 text-2xl font-bold text-white">
-        {t('expense.save')}
+        {t(k.save)}
       </button>
 
-      <div aria-live="polite" className="min-h-16">
-        {message && (
-          <div className="flex items-center justify-between gap-3 rounded-2xl bg-stone-900 px-5 py-3 text-lg text-white">
-            <span>{message}</span>
-            {lastSaved && (
-              <button type="button" onClick={undo} className="min-h-12 rounded-xl border-2 border-white px-4 font-bold">
-                {t('expense.undo')}
-              </button>
-            )}
-          </div>
-        )}
-      </div>
+      <UndoToast message={message} onUndo={lastSaved ? undo : undefined} />
     </form>
   );
 }

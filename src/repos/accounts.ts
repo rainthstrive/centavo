@@ -1,4 +1,5 @@
 import type { Db } from '../db/types';
+import { newId } from '../db/id';
 import type { Cents } from '../money/money';
 
 export type AccountType = 'cash' | 'debit' | 'credit' | 'investment' | 'loan';
@@ -8,18 +9,63 @@ export interface Account {
   name: string;
   type: AccountType;
   currency: string;
+  openingBalance: Cents;
   balance: Cents;
+  archived: boolean;
 }
 
+const select = `SELECT a.id, a.name, a.type, a.currency, a.opening_balance AS openingBalance, a.archived,
+                       a.opening_balance + COALESCE(SUM(t.amount), 0) AS balance
+                  FROM accounts a
+                  LEFT JOIN transactions t ON t.account_id = a.id`;
+
+const toAccount = (r: Account): Account => ({ ...r, archived: Boolean(r.archived) });
+
 /** Cuentas activas con su saldo: saldo inicial más la suma de sus movimientos. */
-export function listAccounts(db: Db): Promise<Account[]> {
-  return db.query<Account>(
-    `SELECT a.id, a.name, a.type, a.currency,
-            a.opening_balance + COALESCE(SUM(t.amount), 0) AS balance
-       FROM accounts a
-       LEFT JOIN transactions t ON t.account_id = a.id
-      WHERE a.archived = 0
-      GROUP BY a.id
-      ORDER BY a.created_at`,
+export async function listAccounts(db: Db): Promise<Account[]> {
+  const rows = await db.query<Account>(`${select} WHERE a.archived = 0 GROUP BY a.id ORDER BY a.created_at, a.rowid`);
+  return rows.map(toAccount);
+}
+
+export async function getAccount(db: Db, id: string): Promise<Account | undefined> {
+  const [row] = await db.query<Account>(`${select} WHERE a.id = ? GROUP BY a.id`, [id]);
+  return row && toAccount(row);
+}
+
+export interface AccountInput {
+  name: string;
+  type: AccountType;
+  /** Saldo con el que empieza. En tarjetas de crédito, lo que se debe va en negativo. */
+  openingBalance: Cents;
+}
+
+function check(a: AccountInput) {
+  if (!a.name.trim()) throw new Error('La cuenta necesita un nombre');
+  if (!Number.isSafeInteger(a.openingBalance)) throw new Error('Saldo inválido');
+}
+
+export async function addAccount(db: Db, a: AccountInput, now = new Date()): Promise<string> {
+  check(a);
+  const id = newId();
+  await db.run(
+    `INSERT INTO accounts (id, name, type, currency, opening_balance, created_at) VALUES (?, ?, ?, 'MXN', ?, ?)`,
+    [id, a.name.trim(), a.type, a.openingBalance, now.toISOString()],
   );
+  return id;
+}
+
+export async function updateAccount(db: Db, id: string, a: AccountInput): Promise<void> {
+  check(a);
+  await db.run('UPDATE accounts SET name = ?, type = ?, opening_balance = ? WHERE id = ?', [a.name.trim(), a.type, a.openingBalance, id]);
+}
+
+/** Oculta la cuenta sin borrar sus movimientos. Siempre debe quedar al menos una cuenta activa. */
+export async function archiveAccount(db: Db, id: string): Promise<void> {
+  const [row] = await db.query<{ n: number }>('SELECT COUNT(*) AS n FROM accounts WHERE archived = 0 AND id <> ?', [id]);
+  if ((row?.n ?? 0) === 0) throw new Error('Debe quedar al menos una cuenta');
+  await db.run('UPDATE accounts SET archived = 1 WHERE id = ?', [id]);
+}
+
+export async function restoreAccount(db: Db, id: string): Promise<void> {
+  await db.run('UPDATE accounts SET archived = 0 WHERE id = ?', [id]);
 }
