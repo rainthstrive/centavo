@@ -6,17 +6,25 @@ Gracias por ayudar. Estas reglas existen para que la app siga siendo segura, pri
 
 1. **Nada de red.** No se agregan llamadas a servidores, analíticas, reportes de errores, fuentes ni scripts externos.
 2. **Dinero en centavos.** Importes como enteros (`Cents`); nunca `float` para dinero.
-3. **Migraciones nuevas, nunca editadas.** Un cambio de esquema es una nueva entrada al final de `src/db/migrations.ts`.
+3. **Migraciones nuevas, nunca editadas.** Un cambio de esquema es una nueva entrada al final de `src/db/migrations.ts`. Si agregas una tabla, súmala también a `TABLES` en `src/backup/backup.ts` para que entre en el respaldo.
 4. **Dependencias justificadas.** Una librería nueva necesita explicar en el PR por qué no basta con código propio o APIs nativas.
-5. **Accesible por defecto.** Botones de al menos 48 px (preferimos 64), texto de al menos 18 px, contraste alto, icono siempre con texto, nada que dependa solo del color o de gestos ocultos, y una forma de deshacer.
+5. **Accesible por defecto.** Botones de al menos 48 px (preferimos 64), texto de al menos 18 px, contraste alto, icono siempre con texto, nada que dependa solo del color o de gestos ocultos, y una forma de deshacer. Nada de ventanas emergentes (`alert`, `confirm`, modales): las confirmaciones van en la misma pantalla.
 6. **Lenguaje llano.** Los textos van en `src/i18n/es-MX.ts`, escritos como habla la gente: "Gasté", no "Transacción".
 
 ## Flujo
 
 1. Crea una rama desde `main`.
 2. Agrega pruebas para la lógica nueva (`*.test.ts`). Las consultas se prueban con SQLite real.
-3. Antes del PR: `npm run typecheck && npm test`.
-4. Describe en el PR qué cambia para la persona que usa la app.
+3. Antes del PR: `npm run typecheck && npm test && npm run build`.
+4. Si cambiaste pantallas, recórrelas con `npm run dev` en el navegador a tamaño de teléfono (390 × 844) y revisa que no haya errores en la consola.
+5. Describe en el PR qué cambia para la persona que usa la app, y actualiza el README y `docs/ARQUITECTURA.md` si cambia lo que la app hace o cómo está hecha.
+
+## Dónde va cada cosa
+
+- Consultas SQL: `src/repos/`, una función por operación y con su prueba.
+- Cálculos sin base de datos: `src/goals/`, `src/tax/`, `src/bills/dates.ts`.
+- Textos: `src/i18n/es-MX.ts`.
+- Pantallas: `src/ui/screens/`; componentes compartidos (`BigLink`, `Choice`, `MoneyInput`, `UndoToast`) en `src/ui/`.
 
 ## Actualizar los datos fiscales cada año
 
