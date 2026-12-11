@@ -241,12 +241,15 @@ export function SummaryScreen() {
                 {m.payee && m.categoryName && !m.transferAccount ? ` · ${m.categoryName}` : ''}
               </span>
               {m.tag && <span className="self-start rounded-full bg-stone-100 px-3 py-1 text-base ring-1 ring-stone-300">🏷️ {m.tag}</span>}
+              {m.splitParts && <span className="text-stone-700">✂️ Parte de un gasto dividido en {m.splitParts}</span>}
               {m.fromBill ? (
                 <span className="text-stone-700">{t('stats.fromBill')}</span>
               ) : confirmId === m.id ? (
                 <span role="group" aria-label={t('stats.deleteConfirm')} className="flex flex-col gap-2 rounded-xl bg-red-50 p-3 ring-2 ring-red-700">
                   <span className="text-lg font-semibold text-red-900">
-                    {t('stats.deleteConfirm')}{m.transferAccount ? ` También se quita de ${m.transferAccount}.` : ''}
+                    {t('stats.deleteConfirm')}
+                    {m.transferAccount ? ` También se quita de ${m.transferAccount}.` : ''}
+                    {m.splitParts ? ` Se quita el gasto completo, con sus ${m.splitParts} partes.` : ''}
                   </span>
                   <span className="grid grid-cols-2 gap-2">
                     <button type="button" onClick={() => remove(m.id)} className="min-h-14 rounded-xl bg-red-800 px-3 text-lg font-bold text-white">

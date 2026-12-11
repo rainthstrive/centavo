@@ -57,6 +57,7 @@ nunca se edita una migración publicada.
 | 7 | `recurring` (pagos e ingresos fijos y la siguiente fecha que toca) |
 | 8 | columna `transactions.tag` e índices por etiqueta y comercio |
 | 9 | `forecast_snapshots` (primera predicción de cada mes, para medir qué tanto acertó) |
+| 10 | columna `transactions.split_id` (partes de un gasto dividido) |
 
 Reglas de dominio que conviene saber:
 
@@ -84,6 +85,11 @@ Reglas de dominio que conviene saber:
   antepone `'` a textos que empiezan con `= + - @` para evitar fórmulas). Importar primero arma un plan sin tocar la
   base; un movimiento con la misma cuenta, fecha e importe que uno existente se cuenta como repetido. Las
   transferencias no se importan. Todo entra en una transacción y Deshacer borra esos ids.
+- **Gastos divididos:** un ticket con varias categorías son varios gastos normales, uno por categoría, con el mismo
+  `split_id` (`addSplitExpense`). Por eso el resumen, los límites, la predicción y el CSV no necesitan nada especial.
+  Borrar una parte desde el Resumen borra el gasto completo, y Deshacer lo regresa igual. Un gasto dividido no se
+  puede marcar a meses sin intereses. En la pantalla, la categoría elegida arriba se queda con lo que no se repartió
+  (`src/ui/split.ts`).
 - **Recibos:** pagar crea el movimiento y el pago en una sola transacción; deshacer quita ambos.
 - **Metas:** lo apartado vive en `goal_contributions` (no mueve cuentas). La meta de casa suma el saldo de
   Infonavit. El ritmo es el promedio de los últimos 3 meses.
@@ -187,6 +193,14 @@ Reglas de dominio que conviene saber:
     con su "¿por qué?" (`src/repos/forecast.ts`, `src/forecast/calc.ts`)
   - ✅ P2: saldo día por día hasta fin de mes y aviso cuando un pago no alcanza (`src/forecast/daily.ts`)
   - ✅ P3: temporadas (mismo mes del año pasado), fecha estimada de la meta con lo que te sobra y "qué tanto acertó"
-- **Fase 2, inversiones**: dividir un gasto en varias categorías, CETES, fondos, Afore, rendimiento, patrimonio neto, RESICO, CFDI y hoja de la anual.
+- **Fase 2, inversiones y fiscal**, en este orden:
+  1. ✅ Dividir un gasto en varias categorías
+  2. Inversiones: CETES, fondos, acciones y PPR con lo aportado y su valor de hoy (capturado a mano)
+  3. Rendimiento y patrimonio neto
+  4. Metas ligadas a inversiones (lo que se puede retirar y lo que no)
+  5. Afore: saldo y proyección al retiro
+  6. RESICO: ingresos, ISR mensual y aviso antes del día 17
+  7. Importar facturas CFDI (XML)
+  8. Hoja de trabajo de la declaración anual
 - **Fase 3, ecosistema**: sincronización entre equipos sin servidor, multimoneda, proyecciones.
 - **Backlog sin fecha**: mover textos a traducciones e inglés.
