@@ -1,0 +1,57 @@
+name: APK de Android
+
+# Genera un APK de prueba (firmado con la llave de depuración) para instalarlo en un teléfono.
+# Se descarga desde la pestaña Actions, en "Artifacts" de cada ejecución.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+      - name: Compilar APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+      - name: Revisar que la app no pida Internet
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          AAPT2=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2
+          "$AAPT2" dump permissions "$APK" | tee permisos.txt
+          if grep -q "android.permission.INTERNET" permisos.txt; then
+            echo "::error::El APK pide permiso de Internet y Centavo no debe usarlo"
+            exit 1
+          fi
+          "$AAPT2" dump xmltree "$APK" --file AndroidManifest.xml | grep -E "allowBackup" | tee backup.txt
+          grep -q "=false" backup.txt || { echo "::error::allowBackup debe ser false"; exit 1; }
+      - name: Nombre del archivo
+        run: |
+          VERSION=$(grep -oP 'versionName "\K[^"]+' android/app/build.gradle)
+          mv android/app/build/outputs/apk/debug/app-debug.apk "centavo-$VERSION-prueba-${GITHUB_SHA::7}.apk"
+          sha256sum centavo-*.apk | tee centavo-sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: centavo-apk-prueba
+          path: |
+            centavo-*.apk
+            centavo-sha256.txt
+          retention-days: 30

@@ -3,7 +3,7 @@
 Finanzas personales **local-first**, **mobile-first** y pensada para **México**.
 Tus datos viven solo en tu teléfono: sin cuentas, sin servidores y sin conexión a Internet.
 
-> Estado: MVP en desarrollo (v0.0.1). Ya están gastos e ingresos, cuentas, transferencias, tarjetas con meses sin intereses, pagos e ingresos fijos, primer uso guiado, CSV, comercios y etiquetas, recibos, límites de gasto, metas (incluida la casa), estadísticas, respaldo e impuestos de asalariados. Lo que sigue, en orden, está en el [roadmap](docs/ARQUITECTURA.md#roadmap): primero pasar los textos a traducciones e inglés; la versión instalable en Android va al final, con el MVP completo.
+> Estado: MVP en desarrollo (v0.0.1). Ya están gastos e ingresos, cuentas, transferencias, tarjetas con meses sin intereses, pagos e ingresos fijos, primer uso guiado, CSV, comercios y etiquetas, recibos, límites de gasto, metas (incluida la casa), estadísticas, respaldo e impuestos de asalariados. Falta probar la versión instalable en un teléfono real: cada cambio genera un APK de prueba en GitHub Actions ([cómo instalarlo y qué revisar](docs/PRUEBA-TELEFONO.md)). El inglés quedó para después; el resto está en el [roadmap](docs/ARQUITECTURA.md#roadmap).
 
 ## Principios
 
@@ -48,6 +48,8 @@ npm run ios        # compila, sincroniza y abre el proyecto en Xcode
 ```
 
 El modo navegador es solo para desarrollar: ahí la base no va cifrada, no hay avisos y el respaldo se descarga como archivo. La app que usan las personas es la nativa de Android o iOS. En el navegador conviene usar el tamaño de un teléfono (por ejemplo 390 × 844).
+
+Sin Android Studio también se puede probar en un teléfono: GitHub Actions genera un APK de prueba en cada cambio ([cómo instalarlo y qué revisar](docs/PRUEBA-TELEFONO.md)).
 
 ## Estructura
 

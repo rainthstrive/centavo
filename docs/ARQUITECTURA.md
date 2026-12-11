@@ -143,8 +143,8 @@ Reglas de dominio que conviene saber:
   - ✅ Comercios, etiquetas y sugerir la última categoría
   - ✅ Impuestos de asalariados: anual, deducciones, PPR, devolución
   - Pendiente, en orden de prioridad:
-    1. Mover textos a traducciones e inglés.
-    2. Versión instalable: APK de Android generado en CI y prueba en teléfono real
-       (avisos, base cifrada, respaldo con Compartir), con el MVP completo.
+    1. Versión instalable: APK de Android generado en CI (`.github/workflows/android.yml`) y prueba en
+       teléfono real con [la guía](PRUEBA-TELEFONO.md). Después, firmar la versión de publicación.
+  - Pospuesto: mover textos a traducciones e inglés.
 - **Fase 2, inversiones**: dividir un gasto en varias categorías, CETES, fondos, Afore, rendimiento, patrimonio neto, RESICO, CFDI y hoja de la anual.
 - **Fase 3, ecosistema**: sincronización entre equipos sin servidor, multimoneda, proyecciones.

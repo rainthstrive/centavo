@@ -13,4 +13,6 @@ public/assets/sql-wasm.wasm
 
 # Salida de `tsc -b` (no se versiona: Vite tomaría estos .js en lugar de los .ts)
 src/**/*.js
+/vite.config.js
+/capacitor.config.js
 *.tsbuildinfo
