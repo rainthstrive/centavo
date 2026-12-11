@@ -9,6 +9,16 @@ export interface NewExpense {
   amount: Cents;
   date: string;
   note?: string;
+  /** Dónde fue: "OXXO", "Farmacia Guadalajara". */
+  payee?: string | null;
+  /** Etiqueta libre: "Vacaciones", "Boda de Ana". */
+  tag?: string | null;
+}
+
+/** Quita espacios de sobra; vacío es null. */
+export function cleanLabel(text: string | null | undefined): string | null {
+  const t = (text ?? '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  return t === '' ? null : t;
 }
 
 export async function addExpense(db: Db, e: NewExpense, now = new Date()): Promise<string> {
@@ -17,9 +27,9 @@ export async function addExpense(db: Db, e: NewExpense, now = new Date()): Promi
   }
   const id = newId();
   await db.run(
-    `INSERT INTO transactions (id, account_id, date, amount, category_id, note, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [id, e.accountId, e.date, -e.amount, e.categoryId, e.note ?? null, now.toISOString()],
+    `INSERT INTO transactions (id, account_id, date, amount, category_id, note, payee, tag, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [id, e.accountId, e.date, -e.amount, e.categoryId, e.note ?? null, cleanLabel(e.payee), cleanLabel(e.tag), now.toISOString()],
   );
   return id;
 }
@@ -58,6 +68,8 @@ export interface NewIncome {
   amount: Cents;
   date: string;
   note?: string;
+  payee?: string | null;
+  tag?: string | null;
 }
 
 export async function addIncome(db: Db, i: NewIncome, now = new Date()): Promise<string> {
@@ -66,9 +78,9 @@ export async function addIncome(db: Db, i: NewIncome, now = new Date()): Promise
   }
   const id = newId();
   await db.run(
-    `INSERT INTO transactions (id, account_id, date, amount, category_id, note, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [id, i.accountId, i.date, i.amount, i.categoryId, i.note ?? null, now.toISOString()],
+    `INSERT INTO transactions (id, account_id, date, amount, category_id, note, payee, tag, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [id, i.accountId, i.date, i.amount, i.categoryId, i.note ?? null, cleanLabel(i.payee), cleanLabel(i.tag), now.toISOString()],
   );
   return id;
 }
@@ -120,6 +132,7 @@ export interface Movement {
   accountName: string;
   note: string | null;
   payee: string | null;
+  tag: string | null;
   /** Los pagos de recibos se deshacen desde el recibo, para no dejar el recibo marcado como pagado. */
   fromBill: boolean;
   /** En una transferencia, la otra cuenta (a dónde fue o de dónde vino el dinero). */
@@ -129,7 +142,7 @@ export interface Movement {
 /** Movimientos del mes, del más reciente al más viejo. */
 export function listMovements(db: Db, month: string): Promise<Movement[]> {
   return db.query<Movement>(
-    `SELECT t.id, t.date, t.amount, c.name AS categoryName, c.icon, a.name AS accountName, t.note, t.payee,
+    `SELECT t.id, t.date, t.amount, c.name AS categoryName, c.icon, a.name AS accountName, t.note, t.payee, t.tag,
             EXISTS (SELECT 1 FROM bill_payments p WHERE p.transaction_id = t.id) AS fromBill,
             (SELECT oa.name FROM transactions o JOIN accounts oa ON oa.id = o.account_id
               WHERE o.transfer_id = t.transfer_id AND o.id <> t.id) AS transferAccount
@@ -151,6 +164,7 @@ interface TransactionRow {
   category_id: string | null;
   payee: string | null;
   note: string | null;
+  tag?: string | null;
   transfer_id: string | null;
   created_at: string;
   /** Si era una compra a meses, para restaurarla igual. */
@@ -176,9 +190,9 @@ export async function restoreTransaction(db: Db, rows: TransactionRow[]): Promis
   await db.transaction(async () => {
     for (const row of rows) {
       await db.run(
-        `INSERT INTO transactions (id, account_id, date, amount, currency, category_id, payee, note, transfer_id, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [row.id, row.account_id, row.date, row.amount, row.currency, row.category_id, row.payee, row.note, row.transfer_id, row.created_at],
+        `INSERT INTO transactions (id, account_id, date, amount, currency, category_id, payee, note, tag, transfer_id, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [row.id, row.account_id, row.date, row.amount, row.currency, row.category_id, row.payee, row.note, row.tag ?? null, row.transfer_id, row.created_at],
       );
       if (row.msi_months) {
         await db.run('INSERT INTO msi_purchases (id, transaction_id, months, created_at) VALUES (?, ?, ?, ?)', [

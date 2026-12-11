@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { t } from '../../i18n';
 import { formatMoney } from '../../money/money';
 import { budgetOverview, setBudget, type BudgetLine } from '../../repos/budgets';
+import { spendByTag, topPayees, type LabelTotal } from '../../repos/labels';
 import {
   listMovements,
   monthlyTotals,
@@ -38,6 +39,8 @@ export function SummaryScreen() {
   const [trend, setTrend] = useState<MonthTotals[]>([]);
   const [totals, setTotals] = useState<MonthTotals>({ month, income: 0, expense: 0 });
   const [moves, setMoves] = useState<Movement[]>([]);
+  const [byTag, setByTag] = useState<LabelTotal[]>([]);
+  const [byPayee, setByPayee] = useState<LabelTotal[]>([]);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [undo, setUndo] = useState<Undo | null>(
     change ? { message: change.message, run: () => setBudget(db, change.categoryId, thisMonth, change.previous ?? 0) } : null,
@@ -46,12 +49,16 @@ export function SummaryScreen() {
 
   async function load() {
     // La tendencia siempre termina en el mes actual para poder saltar a cualquiera de los últimos 12.
-    const [l, tr, [tot], mv] = await Promise.all([
+    const [l, tr, [tot], mv, tg, py] = await Promise.all([
       budgetOverview(db, month),
       monthlyTotals(db, thisMonth, 12),
       monthlyTotals(db, month, 1),
       listMovements(db, month),
+      spendByTag(db, month),
+      topPayees(db, month),
     ]);
+    setByTag(tg);
+    setByPayee(py);
     setLines(l);
     setTrend(tr);
     setTotals(tot!);
@@ -166,6 +173,9 @@ export function SummaryScreen() {
         <BigLink to="/presupuesto" icon="🎚️" label={t('summary.setLimits')} />
       </section>
 
+      {byTag.length > 0 && <LabelList title="🏷️ Por etiqueta" items={byTag} />}
+      {byPayee.length > 0 && <LabelList title="🏪 Dónde gastaste más" items={byPayee} />}
+
       <section className="flex flex-col gap-3">
         <h2 className="text-2xl font-bold">{t('stats.trend')}</h2>
         <p className="text-lg text-stone-700">{t('stats.trendNote')}</p>
@@ -208,7 +218,11 @@ export function SummaryScreen() {
                   {m.amount > 0 ? '+ ' : '− '}{formatMoney(Math.abs(m.amount))}
                 </span>
               </span>
-              <span className="text-stone-700">{fullDate(m.date)} · {m.accountName}</span>
+              <span className="text-stone-700">
+                {fullDate(m.date)} · {m.accountName}
+                {m.payee && m.categoryName && !m.transferAccount ? ` · ${m.categoryName}` : ''}
+              </span>
+              {m.tag && <span className="self-start rounded-full bg-stone-100 px-3 py-1 text-base ring-1 ring-stone-300">🏷️ {m.tag}</span>}
               {m.fromBill ? (
                 <span className="text-stone-700">{t('stats.fromBill')}</span>
               ) : confirmId === m.id ? (
@@ -261,4 +275,23 @@ function savingsText(rate: number | null, totals: MonthTotals): string {
   if (rate < 0) return `Gastaste ${pct} % más de lo que te llegó.`;
   if (rate === 0) return 'Gastaste todo lo que te llegó.';
   return `Ahorraste ${pct} % de lo que te llegó.`;
+}
+
+/** Lista sencilla de totales: nombre, cuántas veces y cuánto. */
+function LabelList({ title, items }: { title: string; items: LabelTotal[] }) {
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-2xl font-bold">{title}</h2>
+      <ul className="flex flex-col gap-2">
+        {items.map((i) => (
+          <li key={i.label} className="flex items-baseline justify-between gap-3 rounded-2xl bg-white p-4 text-xl ring-1 ring-stone-200">
+            <span className="min-w-0 [overflow-wrap:anywhere]">
+              {i.label} <span className="text-lg text-stone-600">({i.count} {i.count === 1 ? 'vez' : 'veces'})</span>
+            </span>
+            <span className="shrink-0 font-bold">{formatMoney(i.spent)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }

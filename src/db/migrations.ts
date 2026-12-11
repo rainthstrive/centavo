@@ -189,6 +189,12 @@ export const migrations: string[] = [
     created_at  TEXT NOT NULL
   );
   `,
+  // 8: una etiqueta libre por movimiento (por ejemplo "Vacaciones") y búsqueda rápida por comercio.
+  `
+  ALTER TABLE transactions ADD COLUMN tag TEXT;
+  CREATE INDEX idx_transactions_tag ON transactions(tag) WHERE tag IS NOT NULL;
+  CREATE INDEX idx_transactions_payee ON transactions(payee COLLATE NOCASE) WHERE payee IS NOT NULL;
+  `,
 ];
 
 /** Aplica las migraciones pendientes usando PRAGMA user_version como contador. */

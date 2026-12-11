@@ -45,15 +45,15 @@ describe('fechas e importes', () => {
 describe('exportar', () => {
   it('escribe todos los movimientos con signo, categoría, cuenta y tipo', async () => {
     const food = (await listCategories(db, 'expense')).find((c) => c.name === 'Comida fuera')!.id;
-    await addExpense(db, { accountId: cash, categoryId: food, amount: 120_50, date: '2026-12-02', note: 'Tacos, "El Güero"' });
+    await addExpense(db, { accountId: cash, categoryId: food, amount: 120_50, date: '2026-12-02', note: 'Tacos, "El Güero"', tag: 'Viaje' });
     await addTransfer(db, { fromAccountId: bank, toAccountId: cash, amount: 500_00, date: '2026-12-03' });
     const { text, count } = await exportMovementsCsv(db);
     expect(count).toBe(3);
     expect(parseCsv(text)).toEqual([
-      ['Fecha', 'Tipo', 'Importe', 'Categoría', 'Cuenta', 'Descripción'],
-      ['2026-12-02', 'Gasto', '-120.5', 'Comida fuera', 'Efectivo', 'Tacos, "El Güero"'],
-      ['2026-12-03', 'Transferencia', '-500', '', 'BBVA', ''],
-      ['2026-12-03', 'Transferencia', '500', '', 'Efectivo', ''],
+      ['Fecha', 'Tipo', 'Importe', 'Categoría', 'Cuenta', 'Descripción', 'Etiqueta'],
+      ['2026-12-02', 'Gasto', '-120.5', 'Comida fuera', 'Efectivo', 'Tacos, "El Güero"', 'Viaje'],
+      ['2026-12-03', 'Transferencia', '-500', '', 'BBVA', '', ''],
+      ['2026-12-03', 'Transferencia', '500', '', 'Efectivo', '', ''],
     ]);
   });
 });
@@ -94,7 +94,7 @@ describe('importar', () => {
 
   it('lo exportado por Centavo regresa con su categoría y cuenta; las transferencias no', async () => {
     const food = (await listCategories(db, 'expense')).find((c) => c.name === 'Comida fuera')!.id;
-    await addExpense(db, { accountId: cash, categoryId: food, amount: 120_50, date: '2026-12-02' });
+    await addExpense(db, { accountId: cash, categoryId: food, amount: 120_50, date: '2026-12-02', payee: 'Tacos', tag: 'Viaje' });
     await addTransfer(db, { fromAccountId: bank, toAccountId: cash, amount: 500_00, date: '2026-12-03' });
     const { text } = await exportMovementsCsv(db);
     const fresh = openMemoryDb();
@@ -104,7 +104,7 @@ describe('importar', () => {
     const other = await addAccount(fresh, { name: 'BBVA', type: 'debit', openingBalance: 0 });
     const plan = await planImport(fresh, text, other);
     expect(plan.transfers).toBe(2);
-    expect(plan.rows).toMatchObject([{ amount: -120_50, categoryName: 'Comida fuera', accountId: freshCash }]);
+    expect(plan.rows).toMatchObject([{ amount: -120_50, categoryName: 'Comida fuera', accountId: freshCash, description: 'Tacos', tag: 'Viaje' }]);
   });
 
   it('avisa si faltan columnas', async () => {

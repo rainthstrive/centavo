@@ -46,6 +46,7 @@ nunca se edita una migración publicada.
 | 5 | `tax_years` (constancia, declaración y devolución por ejercicio), `tax_deductions` |
 | 6 | `msi_purchases` (en cuántos meses se cobra un gasto con tarjeta) |
 | 7 | `recurring` (pagos e ingresos fijos y la siguiente fecha que toca) |
+| 8 | columna `transactions.tag` e índices por etiqueta y comercio |
 
 Reglas de dominio que conviene saber:
 
@@ -65,6 +66,9 @@ Reglas de dominio que conviene saber:
 - **Bienvenida:** el ajuste `onboarding` guarda el paso (`1`, `2`, `3` o `done`) para retomar si se cierra la app.
   Solo sale si no hay movimientos, metas, recibos, fijos ni cuentas además de Efectivo; si ya hay datos se marca
   `done`. El sueldo queda como ingreso fijo y la meta de casa usa 10 % de enganche y 6 % de escrituración.
+- **Comercios y etiquetas:** el comercio va en `transactions.payee` y una etiqueta libre en `tag` (una por
+  movimiento). Al escribir un comercio se sugiere su última categoría (`lastCategoryFor`), salvo que la persona ya
+  haya elegido una. Las categorías no se reordenan para que no cambien de lugar.
 - **CSV:** `src/csv/csv.ts` lee y escribe sin dependencias (detecta `,` `;` o tabulador, BOM para Excel, y
   antepone `'` a textos que empiezan con `= + - @` para evitar fórmulas). Importar primero arma un plan sin tocar la
   base; un movimiento con la misma cuenta, fecha e importe que uno existente se cuenta como repetido. Las
@@ -136,11 +140,11 @@ Reglas de dominio que conviene saber:
   - ✅ Pagos e ingresos fijos: nómina quincenal, renta, suscripciones
   - ✅ Primer uso guiado: tu dinero de hoy, tu sueldo y tu primera meta
   - ✅ Exportar e importar CSV
+  - ✅ Comercios, etiquetas y sugerir la última categoría
   - ✅ Impuestos de asalariados: anual, deducciones, PPR, devolución
   - Pendiente, en orden de prioridad:
-    1. Etiquetas, comercios y sugerir la última categoría.
-    2. Mover textos a traducciones e inglés.
-    3. Versión instalable: APK de Android generado en CI y prueba en teléfono real
+    1. Mover textos a traducciones e inglés.
+    2. Versión instalable: APK de Android generado en CI y prueba en teléfono real
        (avisos, base cifrada, respaldo con Compartir), con el MVP completo.
 - **Fase 2, inversiones**: dividir un gasto en varias categorías, CETES, fondos, Afore, rendimiento, patrimonio neto, RESICO, CFDI y hoja de la anual.
 - **Fase 3, ecosistema**: sincronización entre equipos sin servidor, multimoneda, proyecciones.
