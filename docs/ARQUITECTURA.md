@@ -1,15 +1,15 @@
 # Arquitectura de Centavo
 
-Resumen de las decisiones tomadas el 11 de diciembre de 2026.
+Decisiones tomadas el 11 de diciembre de 2026 y estado actual del código.
 
 ## Decisiones
 
 | Tema | Decisión |
 | --- | --- |
-| Plataforma | App nativa Android e iOS con Capacitor 8; interfaz en React + TypeScript + Vite |
-| Datos | SQLite nativo (`@capacitor-community/sqlite`) con cifrado SQLCipher, en el almacenamiento privado de la app |
-| Red | Ninguna. Android sin permiso `INTERNET`; CSP con `connect-src 'none'` |
-| Respaldos en la nube | Desactivados (Android `allowBackup="false"`); el usuario exporta su respaldo a un archivo |
+| Plataforma | App nativa Android e iOS con Capacitor 8; interfaz en React 19 + TypeScript + Vite + Tailwind |
+| Datos | SQLite nativo (`@capacitor-community/sqlite`) con cifrado SQLCipher, en el almacenamiento privado de la app. La llave se genera en el teléfono y se guarda en Keychain / Keystore |
+| Red | Ninguna. Android sin permiso `INTERNET`; CSP con `connect-src 'none'` (solo se relaja en `npm run dev`) |
+| Respaldos | Sin nube: Android con `allowBackup="false"` y reglas que excluyen todo. La persona exporta un archivo, con contraseña opcional |
 | Avisos | Notificaciones locales del teléfono, sin servidor de push |
 | Idioma y moneda | Español de México y MXN por defecto |
 | Usuarios fiscales | Asalariados en el MVP; RESICO después |
@@ -19,19 +19,100 @@ Resumen de las decisiones tomadas el 11 de diciembre de 2026.
 ## Capas
 
 ```
-Pantallas (React)  →  repositorios (SQL plano)  →  Db (interfaz)  →  SQLite nativo
-                                                          ↘  node:sqlite en pruebas
+Pantallas (React)  →  repositorios (SQL plano)  →  Db (interfaz)  →  SQLite nativo (Capacitor)
+        ↓                                                  ↘  node:sqlite en pruebas
+cálculos puros (goals/, tax/, bills/dates)
 ```
 
-La interfaz nunca toca SQLite directo. `src/db/types.ts` define la interfaz `Db`; hay una implementación
-nativa (`capacitor.ts`) y una para pruebas (`node.ts`), así las mismas consultas se prueban sin teléfono.
+- La interfaz nunca toca SQLite directo. `src/db/types.ts` define la interfaz `Db` (`execute`, `run`, `query`,
+  `transaction`); hay una implementación nativa (`capacitor.ts`) y una para pruebas (`node.ts`), así las mismas
+  consultas se prueban con SQLite real sin teléfono.
+- Los cálculos (metas, crédito hipotecario, ISR, fechas de recibos) son funciones puras sin base de datos.
+- En el navegador de desarrollo, jeep-sqlite guarda en IndexedDB; `capacitor.ts` llama `saveToStore` al cerrar cada
+  transacción porque jeep-sqlite no lo hace solo.
+
+## Datos
+
+Convenciones: importes en **centavos** (enteros), ids de texto (UUID), fechas `YYYY-MM-DD`, porcentajes en
+puntos base (10 % = 1000). Las migraciones están en `src/db/migrations.ts` y se cuentan con `PRAGMA user_version`;
+nunca se edita una migración publicada.
+
+| Migración | Tablas |
+| --- | --- |
+| 1 | `settings`, `accounts`, `categories`, `transactions` |
+| 2 | `bills`, `bill_payments` (un pago por vencimiento) |
+| 3 | `budgets` (un límite vale desde `start_month` hasta que se cambia) |
+| 4 | `goals`, `goal_contributions` |
+| 5 | `tax_years` (constancia, declaración y devolución por ejercicio), `tax_deductions` |
+
+Reglas de dominio que conviene saber:
+
+- **Movimientos:** gastos negativos e ingresos positivos en `transactions`. El saldo de una cuenta es su
+  `opening_balance` más sus movimientos. En tarjetas, un saldo negativo es lo que se debe.
+- **Recibos:** pagar crea el movimiento y el pago en una sola transacción; deshacer quita ambos.
+- **Metas:** lo apartado vive en `goal_contributions` (no mueve cuentas). La meta de casa suma el saldo de
+  Infonavit. El ritmo es el promedio de los últimos 3 meses.
+- **Impuestos:** ver [Impuestos](#impuestos).
+
+## Respaldo
+
+`src/backup/`:
+
+- `exportData` lee todas las tablas de `TABLES` (en orden de dependencias) y la versión del esquema.
+  La fecha del último respaldo no viaja en el archivo.
+- `parseBackup` valida que sea de Centavo, que la versión no sea más nueva y que cada valor sea texto, número o nulo.
+- `restoreData` borra y vuelve a insertar todo dentro de una transacción (todo o nada). Solo usa columnas que
+  existen en la tabla, así un archivo no puede meter nombres de columna en el SQL. Un respaldo viejo funciona:
+  las columnas nuevas toman su valor por omisión.
+- `crypto.ts` cifra con AES-GCM 256 y llave PBKDF2-SHA256 (600,000 iteraciones) usando solo WebCrypto. Al abrir,
+  rechaza archivos con iteraciones fuera de 100 mil a 10 millones.
+- En el teléfono el archivo se escribe en la caché, se entrega con el menú Compartir y se borra.
+- **Al agregar una tabla nueva, agrégala a `TABLES`.**
+
+## Impuestos
+
+`src/tax/`:
+
+- `tables.ts`: datos por ejercicio (tarifa anual art. 152 LISR, UMA, tope para estar obligado a declarar,
+  topes de colegiaturas) con su fuente. Hoy: 2026. Se agrega uno cada año (ver CONTRIBUTING).
+- `calc.ts`: `estimateAnnual` calcula base, ISR y saldo a favor o a cargo:
+  - Tope global de deducciones: lo menor entre 15 % del ingreso total (con exentos) y 5 UMA anuales.
+  - PPR (art. 151 V): fuera del tope global, hasta 10 % del ingreso gravado sin pasar de 5 UMA.
+  - Colegiaturas: estímulo aparte, tope por alumno y nivel.
+  - Funerarios hasta 1 UMA; donativos hasta 7 % del ingreso; gastos médicos en efectivo no cuentan.
+  - Obligado a declarar si el ingreso total pasa de $400,000, tuvo dos patrones o dejó de trabajar.
+  - `pprRoom` dice cuánto más se puede aportar al PPR y cuánto impuesto se ahorra.
+- `reminders.ts`: avisos el 1 y 23 de abril mientras la declaración no se presente, y el 1 de diciembre por el PPR.
+  Se programan junto con los de recibos en `bills/sync.ts`, porque programar avisos reemplaza todos los pendientes.
+- Limitaciones conocidas: no considera otros ingresos (RESICO, arrendamiento, intereses), subsidio al empleo ni
+  el tope de 750,000 UDIS de intereses hipotecarios; el tope de donativos usa el ingreso del año.
+
+## Pruebas
+
+- Unitarias y de base de datos con Vitest y `node:sqlite` (`npm test`). Cada repositorio y cálculo tiene las suyas.
+- CI (GitHub Actions): `npm ci`, typecheck, pruebas, `vite build` y `npm audit` de dependencias de producción.
+- Antes de un PR con cambios de pantalla, se recorre la app en el navegador a tamaño de teléfono.
+- Falta probar en Android e iOS reales los avisos y el menú Compartir.
+
+## Deuda técnica conocida
+
+- Algunas pantallas nuevas (impuestos, respaldo, cuentas) todavía tienen textos escritos directo en el componente
+  en lugar de `src/i18n/es-MX.ts`. Hay que moverlos antes de traducir la app.
+- Una tabla `tax_years` por ejercicio guarda una sola constancia (suma de patrones si hubo varios).
 
 ## Roadmap
 
-- **Fase 0, cimientos** (este esqueleto): Capacitor, esquema SQLite, diseño accesible base, CI.
-- **Fase 1, MVP**: cuentas y tarjetas con fecha de corte, meses sin intereses, recibos (luz, agua, gas,
-  internet) con avisos, presupuestos, metas (incluida la meta de vivienda con Infonavit y simulador de
-  crédito), panel de estadísticas, CSV, respaldo, fiscal para asalariados (PPR, deducibles, anual,
-  devoluciones).
+- **Fase 0, cimientos** ✅ Capacitor, esquema SQLite cifrado, diseño accesible, CI.
+- **Fase 1, MVP**
+  - ✅ Gastos e ingresos con deshacer
+  - ✅ Cuentas (efectivo, banco, tarjeta) con saldo de hoy
+  - ✅ Recibos de luz, agua, gas, internet y teléfono con avisos
+  - ✅ Límites de gasto por categoría
+  - ✅ Metas, incluida la casa con Infonavit y simulador de crédito
+  - ✅ Estadísticas: mes a mes, tasa de ahorro, 12 meses, movimientos
+  - ✅ Respaldo y recuperación con contraseña
+  - ✅ Impuestos de asalariados: anual, deducciones, PPR, devolución
+  - ⏳ Tarjetas de crédito con fecha de corte, fecha de pago y meses sin intereses
+  - ⏳ Importar y exportar CSV
 - **Fase 2, inversiones**: CETES, fondos, Afore, rendimiento, patrimonio neto, RESICO, CFDI y hoja de la anual.
-- **Fase 3, ecosistema**: sincronización entre equipos sin servidor, respaldo cifrado, multimoneda, proyecciones.
+- **Fase 3, ecosistema**: sincronización entre equipos sin servidor, multimoneda, proyecciones.

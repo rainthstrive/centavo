@@ -3,26 +3,31 @@
 Finanzas personales **local-first**, **mobile-first** y pensada para **México**.
 Tus datos viven solo en tu teléfono: sin cuentas, sin servidores y sin conexión a Internet.
 
-> Estado: esqueleto inicial (v0.0.1). Ya se puede registrar gastos, llevar tus recibos, poner límites de gasto, ahorrar para metas (como tu casa) y ver el resumen del mes.
+> Estado: MVP en desarrollo (v0.0.1). Ya están gastos e ingresos, cuentas, recibos, límites de gasto, metas (incluida la casa), estadísticas, respaldo e impuestos de asalariados. Faltan tarjetas de crédito con meses sin intereses e importar o exportar CSV.
 
 ## Principios
 
-- **Tus datos son tuyos.** Base SQLite cifrada en el almacenamiento privado de la app. Nada sale del teléfono.
+- **Tus datos son tuyos.** Base SQLite cifrada en el almacenamiento privado de la app. Nada sale del teléfono, salvo el respaldo que tú decides guardar.
 - **Sin red.** En Android la app no tiene permiso de Internet; en todas las plataformas la política de seguridad bloquea cualquier conexión.
-- **Sencilla para todos.** Letra y botones grandes, lenguaje llano y todo se puede deshacer. Si una persona mayor no la puede usar sola, es un error.
-- **Hecha para México.** Pesos, meses sin intereses, recibos de CFE, PPR y declaración anual.
+- **Sencilla para todos.** Letra y botones grandes, lenguaje llano, sin ventanas emergentes y todo se puede deshacer. Si una persona mayor no la puede usar sola, es un error.
+- **Hecha para México.** Pesos, recibos de CFE, Infonavit, PPR y declaración anual.
 - **Pocas dependencias.** Cada librería nueva se justifica en el PR.
 
 ## Qué incluye hoy
 
-- Registrar un gasto (importe, categoría y cuenta) con opción de deshacer.
-- Categorías iniciales para México y una cuenta de efectivo.
-- Resumen del gasto del mes por categoría.
-- Metas de ahorro con cuánto apartar por quincena para llegar a tiempo. La meta de casa calcula enganche y escrituración, cuenta tu subcuenta Infonavit e incluye un simulador de crédito hipotecario.
-- Límites de gasto mensuales por categoría que se repiten cada mes, con aviso al llegar al 80 % y al pasarse.
-- Recibos de luz, agua, gas, internet y teléfono: fecha de vencimiento mensual o bimestral, aviso en el teléfono días antes, pago con un toque que registra el gasto, deshacer e historial de montos.
+| Pantalla | Qué hace |
+| --- | --- |
+| **Inicio** | Lo gastado en el mes y accesos grandes a todo. Avisa de recibos por vencer, límites rebasados, saldo a favor de impuestos y si toca hacer respaldo. |
+| **Gasté** / **Me llegó dinero** | Registrar un gasto o un ingreso en una sola pantalla: cuánto, en qué y de qué cuenta. Siempre con Deshacer. Si el gasto acerca o rebasa un límite, lo dice al guardar. |
+| **Mis cuentas** | Efectivo, cuenta de banco y tarjeta de crédito con su saldo de hoy. En tarjetas se muestra lo que debes. |
+| **Mis recibos** | Luz (CFE), agua, gas, internet y teléfono, mensuales o bimestrales. Aviso en el teléfono días antes y el día que vencen; "Ya lo pagué" registra el gasto. |
+| **Resumen** | Por mes: te llegó, gastaste, te quedó y porcentaje ahorrado; gasto por categoría con su límite; últimos 12 meses; lista de movimientos con borrar y deshacer. |
+| **Límites de gasto** | Un límite mensual por categoría que se repite cada mes. Aviso al 80 % y al pasarse. |
+| **Mis metas** | Cuánto apartar por quincena para llegar a tiempo. La meta de casa calcula enganche y escrituración, suma tu subcuenta Infonavit y trae un simulador de crédito hipotecario. |
+| **Mis impuestos** | Declaración anual de asalariados: con tu constancia de sueldos estima si te sale a favor o a pagar. Registra deducciones con sus topes (médicos, colegiaturas, PPR, intereses de la casa…), dice cuánto más puedes poner en tu PPR y da seguimiento a la devolución. Avisos en abril y diciembre. |
+| **Respaldar mis datos** | Archivo con todos tus datos, con contraseña opcional (AES-256). Se guarda con el menú Compartir del teléfono. Recuperar reemplaza todo o no cambia nada. Recordatorio semanal. |
 
-Lo que sigue está en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
+Lo que sigue está en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md#roadmap).
 
 ## Desarrollo
 
@@ -33,11 +38,12 @@ npm install        # instala dependencias y copia el motor SQLite para el navega
 npm run dev        # abre la app en el navegador (modo desarrollo, base en IndexedDB sin cifrar)
 npm test           # pruebas de lógica y base de datos con SQLite real (node:sqlite)
 npm run typecheck  # revisión de tipos
-npm run android    # compila y abre el proyecto en Android Studio
-npm run ios        # compila y abre el proyecto en Xcode
+npm run build      # typecheck + compilación web en dist/
+npm run android    # compila, sincroniza y abre el proyecto en Android Studio
+npm run ios        # compila, sincroniza y abre el proyecto en Xcode
 ```
 
-El modo navegador es solo para desarrollar. La app que usan las personas es la nativa de Android o iOS.
+El modo navegador es solo para desarrollar: ahí la base no va cifrada, no hay avisos y el respaldo se descarga como archivo. La app que usan las personas es la nativa de Android o iOS. En el navegador conviene usar el tamaño de un teléfono (por ejemplo 390 × 844).
 
 ## Estructura
 
@@ -45,11 +51,17 @@ El modo navegador es solo para desarrollar. La app que usan las personas es la n
 src/
   db/        conexión a SQLite (nativa y de pruebas), migraciones y datos iniciales
   money/     dinero en centavos: convertir y dar formato
-  repos/     consultas SQL por entidad (cuentas, categorías, movimientos)
+  repos/     consultas SQL por tema: cuentas, categorías, movimientos, recibos,
+             límites, metas, impuestos y ajustes
+  bills/     fechas de vencimiento y avisos locales del teléfono
+  goals/     cálculos de metas: ritmo de ahorro, fecha estimada, crédito hipotecario
+  tax/       tablas del SAT por año, cálculo de la declaración anual y avisos fiscales
+  backup/    exportar, validar y recuperar respaldos; cifrado con contraseña
   i18n/      textos de la app (español de México)
-  ui/        pantallas y componentes de React
+  ui/        pantallas (ui/screens) y componentes de React
 android/     proyecto nativo de Android (Capacitor)
 ios/         proyecto nativo de iOS (Capacitor)
+docs/        arquitectura y decisiones
 ```
 
 ## Contribuir
