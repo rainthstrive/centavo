@@ -1,0 +1,124 @@
+import { newId } from '../db/id';
+export async function addExpense(db, e, now = new Date()) {
+    if (!Number.isSafeInteger(e.amount) || e.amount <= 0) {
+        throw new Error('El importe debe ser mayor a cero');
+    }
+    const id = newId();
+    await db.run(`INSERT INTO transactions (id, account_id, date, amount, category_id, note, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`, [id, e.accountId, e.date, -e.amount, e.categoryId, e.note ?? null, now.toISOString()]);
+    return id;
+}
+export async function deleteTransaction(db, id) {
+    await db.transaction(async () => {
+        await db.run('DELETE FROM msi_purchases WHERE transaction_id = ?', [id]);
+        await db.run('DELETE FROM transactions WHERE id = ?', [id]);
+    });
+}
+/** Gasto del mes por categoría, de mayor a menor. `month` en formato 'YYYY-MM'. */
+export function spendByCategory(db, month) {
+    return db.query(`SELECT c.id AS categoryId, c.name, c.icon, -SUM(t.amount) AS spent
+       FROM transactions t
+       JOIN categories c ON c.id = t.category_id
+      WHERE c.kind = 'expense' AND substr(t.date, 1, 7) = ?
+      GROUP BY c.id
+      ORDER BY spent DESC`, [month]);
+}
+export async function addIncome(db, i, now = new Date()) {
+    if (!Number.isSafeInteger(i.amount) || i.amount <= 0) {
+        throw new Error('El importe debe ser mayor a cero');
+    }
+    const id = newId();
+    await db.run(`INSERT INTO transactions (id, account_id, date, amount, category_id, note, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`, [id, i.accountId, i.date, i.amount, i.categoryId, i.note ?? null, now.toISOString()]);
+    return id;
+}
+/**
+ * Lo que entró y salió en cada mes, del más viejo al más nuevo, incluyendo meses sin movimientos.
+ * Solo cuenta movimientos con categoría de gasto o de ingreso (no traspasos entre cuentas).
+ */
+export async function monthlyTotals(db, lastMonth, count) {
+    const months = Array.from({ length: count }, (_, i) => shiftMonth(lastMonth, i - count + 1));
+    const rows = await db.query(`SELECT substr(t.date, 1, 7) AS month,
+            COALESCE(SUM(CASE WHEN c.kind = 'income' THEN t.amount END), 0) AS income,
+            COALESCE(-SUM(CASE WHEN c.kind = 'expense' THEN t.amount END), 0) AS expense
+       FROM transactions t
+       JOIN categories c ON c.id = t.category_id
+      WHERE t.transfer_id IS NULL AND substr(t.date, 1, 7) BETWEEN ? AND ?
+      GROUP BY month`, [months[0], lastMonth]);
+    const byMonth = new Map(rows.map((r) => [r.month, r]));
+    return months.map((month) => byMonth.get(month) ?? { month, income: 0, expense: 0 });
+}
+/** Suma o resta meses a 'YYYY-MM'. */
+export function shiftMonth(month, delta) {
+    const total = Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7)) - 1 + delta;
+    return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, '0')}`;
+}
+/** Parte del ingreso que no se gastó (0.25 = 25 %), o null si no hubo ingresos. Puede ser negativa. */
+export function savingsRate(t) {
+    if (t.income <= 0)
+        return null;
+    return (t.income - t.expense) / t.income;
+}
+/** Movimientos del mes, del más reciente al más viejo. */
+export function listMovements(db, month) {
+    return db.query(`SELECT t.id, t.date, t.amount, c.name AS categoryName, c.icon, a.name AS accountName, t.note, t.payee,
+            EXISTS (SELECT 1 FROM bill_payments p WHERE p.transaction_id = t.id) AS fromBill,
+            (SELECT oa.name FROM transactions o JOIN accounts oa ON oa.id = o.account_id
+              WHERE o.transfer_id = t.transfer_id AND o.id <> t.id) AS transferAccount
+       FROM transactions t
+       JOIN accounts a ON a.id = t.account_id
+       LEFT JOIN categories c ON c.id = t.category_id
+      WHERE substr(t.date, 1, 7) = ?
+      ORDER BY t.date DESC, t.created_at DESC`, [month]).then((rows) => rows.map((r) => ({ ...r, fromBill: Boolean(r.fromBill) })));
+}
+/**
+ * Borra un movimiento y lo devuelve, para poder deshacer con `restoreTransaction`.
+ * Si es una transferencia, borra también la otra mitad.
+ */
+export async function removeTransaction(db, id) {
+    const select = `SELECT t.*, (SELECT months FROM msi_purchases WHERE transaction_id = t.id) AS msi_months FROM transactions t`;
+    const [row] = await db.query(`${select} WHERE t.id = ?`, [id]);
+    if (!row)
+        return [];
+    const rows = row.transfer_id ? await db.query(`${select} WHERE t.transfer_id = ?`, [row.transfer_id]) : [row];
+    await db.transaction(async () => {
+        for (const r of rows)
+            await deleteTransaction(db, r.id);
+    });
+    return rows;
+}
+export async function restoreTransaction(db, rows) {
+    await db.transaction(async () => {
+        for (const row of rows) {
+            await db.run(`INSERT INTO transactions (id, account_id, date, amount, currency, category_id, payee, note, transfer_id, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [row.id, row.account_id, row.date, row.amount, row.currency, row.category_id, row.payee, row.note, row.transfer_id, row.created_at]);
+            if (row.msi_months) {
+                await db.run('INSERT INTO msi_purchases (id, transaction_id, months, created_at) VALUES (?, ?, ?, ?)', [
+                    newId(), row.id, row.msi_months, row.created_at,
+                ]);
+            }
+        }
+    });
+}
+/**
+ * Pasa dinero de una cuenta a otra: dos movimientos con el mismo `transfer_id`, sin categoría,
+ * así no cuentan como gasto ni como ingreso en el resumen ni en los límites.
+ */
+export async function addTransfer(db, t, now = new Date()) {
+    if (!Number.isSafeInteger(t.amount) || t.amount <= 0)
+        throw new Error('El importe debe ser mayor a cero');
+    if (t.fromAccountId === t.toAccountId)
+        throw new Error('Elige dos cuentas distintas');
+    const transferId = newId();
+    const created = now.toISOString();
+    await db.transaction(async () => {
+        for (const [accountId, amount] of [[t.fromAccountId, -t.amount], [t.toAccountId, t.amount]]) {
+            await db.run(`INSERT INTO transactions (id, account_id, date, amount, note, transfer_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`, [newId(), accountId, t.date, amount, t.note ?? null, transferId, created]);
+        }
+    });
+    return transferId;
+}
+/** Deshace una transferencia completa. */
+export async function deleteTransfer(db, transferId) {
+    await db.run('DELETE FROM transactions WHERE transfer_id = ?', [transferId]);
+}

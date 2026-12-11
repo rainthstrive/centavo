@@ -6,7 +6,11 @@ import { backupDue } from '../../backup/backup';
 import { taxHomeDetail } from '../taxText';
 import { budgetOverview } from '../../repos/budgets';
 import { listGoals } from '../../repos/goals';
-import { spendByCategory } from '../../repos/transactions';
+import { deleteTransaction, spendByCategory } from '../../repos/transactions';
+import type { AutoRun } from '../../repos/recurring';
+import { syncBillReminders } from '../../bills/sync';
+import { autoRunMessage, runRecurringNow } from '../recurringRun';
+import { UndoToast } from '../UndoToast';
 import { BigLink } from '../BigButton';
 import { useDb } from '../DbContext';
 import { currentMonth, today } from '../useMonth';
@@ -19,9 +23,40 @@ export function HomeScreen() {
   const [goalDetail, setGoalDetail] = useState<string | undefined>();
   const [taxDetail, setTaxDetail] = useState<string | undefined>();
   const [backupDetail, setBackupDetail] = useState<string | undefined>();
+  const [autoRuns, setAutoRuns] = useState<AutoRun[]>([]);
+  const [autoMessage, setAutoMessage] = useState('');
+
+  async function loadSpent() {
+    const rows = await spendByCategory(db, currentMonth());
+    setSpent(rows.reduce((sum, r) => sum + r.spent, 0));
+  }
+
+  async function undoAutoRuns() {
+    for (const r of autoRuns) await deleteTransaction(db, r.transactionId);
+    setAutoRuns([]);
+    setAutoMessage('Listo, los quitamos. En esas fechas ya no se vuelven a anotar.');
+    await loadSpent();
+    refresh();
+  }
 
   useEffect(() => {
-    spendByCategory(db, currentMonth()).then((rows) => setSpent(rows.reduce((sum, r) => sum + r.spent, 0)));
+    // Primero anota los pagos e ingresos fijos que ya tocaron, y luego calcula lo demás.
+    runRecurringNow(db, today())
+      .then((runs) => {
+        if (runs.length) {
+          setAutoRuns(runs);
+          setAutoMessage(autoRunMessage(runs));
+          void syncBillReminders(db, today());
+        }
+      })
+      .catch((err) => console.error(err))
+      .finally(() => {
+        void loadSpent();
+        refresh();
+      });
+  }, [db]);
+
+  function refresh() {
     listBills(db, today()).then((bills) => {
       const overdue = bills.filter((b) => b.status === 'overdue').length;
       const soon = bills.filter((b) => b.status === 'today' || b.status === 'soon').length;
@@ -46,7 +81,7 @@ export function HomeScreen() {
       const first = goals[0];
       setGoalDetail(first ? `${first.name}: ${Math.round(first.plan.ratio * 100)} %` : undefined);
     });
-  }, [db]);
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -55,6 +90,7 @@ export function HomeScreen() {
         <p className="text-lg text-stone-700">{t('home.spentThisMonth')}</p>
         <p className="text-4xl font-bold">{spent === null ? '…' : formatMoney(spent)}</p>
       </section>
+      <UndoToast message={autoMessage} onUndo={autoRuns.length ? undoAutoRuns : undefined} />
       <div className="flex flex-col gap-4">
         <BigLink to="/gasto" icon="➕" label={t('home.addExpense')} primary />
         <BigLink to="/ingreso" icon="💰" label={t('home.addIncome')} />
@@ -63,6 +99,7 @@ export function HomeScreen() {
         <BigLink to="/resumen" icon="📊" label={t('home.summary')} detail={budgetDetail} />
         <BigLink to="/impuestos" icon="🧮" label="Mis impuestos" detail={taxDetail} detailTone="info" />
         <BigLink to="/cuentas" icon="🏦" label={t('home.accounts')} />
+        <BigLink to="/fijos" icon="🔄" label="Pagos e ingresos fijos" />
         <BigLink to="/respaldo" icon="🛟" label={t('home.backup')} detail={backupDetail} />
       </div>
     </div>

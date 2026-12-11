@@ -1,0 +1,28 @@
+import { longDate } from '../bills/reminders';
+import { formatMoney } from '../money/money';
+import { monthLabel } from './budgetText';
+export function fullDate(iso) {
+    return `${longDate(iso)} de ${iso.slice(0, 4)}`;
+}
+/** Qué tiene que hacer la persona para llegar a su meta, en una frase. */
+export function goalAdvice(g) {
+    const p = g.plan;
+    if (p.reached)
+        return { text: '🎉 ¡Lo lograste! Ya juntaste lo de tu meta.', tone: 'good' };
+    if (p.late)
+        return { text: `⚠️ La fecha ya pasó y te faltan ${formatMoney(p.remaining)}. Puedes poner una fecha nueva.`, tone: 'warn' };
+    if (p.perMonth !== null && g.targetDate) {
+        return {
+            text: `Para llegar al ${fullDate(g.targetDate)}, aparta ${formatMoney(p.perFortnight)} por quincena (${formatMoney(p.perMonth)} al mes).`,
+            tone: 'info',
+        };
+    }
+    if (g.estimated)
+        return { text: `A tu ritmo de los últimos meses llegarías en ${monthLabel(g.estimated.slice(0, 7)).toLowerCase()}.`, tone: 'info' };
+    return { text: 'Aparta dinero para ver cuándo llegarías.', tone: 'info' };
+}
+export const toneClass = {
+    good: 'bg-emerald-50 text-emerald-950 ring-emerald-700',
+    warn: 'bg-amber-50 text-amber-950 ring-amber-700',
+    info: 'bg-white text-stone-800 ring-stone-300',
+};

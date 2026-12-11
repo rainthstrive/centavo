@@ -45,6 +45,7 @@ nunca se edita una migración publicada.
 | 4 | `goals`, `goal_contributions` |
 | 5 | `tax_years` (constancia, declaración y devolución por ejercicio), `tax_deductions` |
 | 6 | `msi_purchases` (en cuántos meses se cobra un gasto con tarjeta) |
+| 7 | `recurring` (pagos e ingresos fijos y la siguiente fecha que toca) |
 
 Reglas de dominio que conviene saber:
 
@@ -57,6 +58,10 @@ Reglas de dominio que conviene saber:
   es la deuda al último corte menos lo que falta cobrar de compras a meses, menos los abonos después del corte
   (`src/cards/calc.ts`). La primera mensualidad se cobra en el primer corte después de la compra. Los avisos de
   fecha límite se programan junto con los demás en `bills/sync.ts`.
+- **Pagos e ingresos fijos:** cada regla guarda `next_date`. Al abrir Inicio, `runDueRecurring` crea en una
+  transacción por regla todos los movimientos con fecha hasta hoy (máximo 60) y avanza `next_date`. Deshacer borra
+  los movimientos pero no regresa la fecha, así que no se vuelven a crear. Pausar y reanudar sigue desde hoy, sin
+  anotar lo de la pausa. Quitar la regla deja los movimientos que ya creó. La quincena es el 15 y el último día.
 - **Recibos:** pagar crea el movimiento y el pago en una sola transacción; deshacer quita ambos.
 - **Metas:** lo apartado vive en `goal_contributions` (no mueve cuentas). La meta de casa suma el saldo de
   Infonavit. El ritmo es el promedio de los últimos 3 meses.
@@ -121,14 +126,14 @@ Reglas de dominio que conviene saber:
   - ✅ Respaldo y recuperación con contraseña
   - ✅ Transferencias entre cuentas
   - ✅ Tarjetas: corte, fecha límite, pago sin intereses, meses sin intereses y aviso
+  - ✅ Pagos e ingresos fijos: nómina quincenal, renta, suscripciones
   - ✅ Impuestos de asalariados: anual, deducciones, PPR, devolución
   - Pendiente, en orden de prioridad:
-    1. Movimientos recurrentes: nómina quincenal, renta, suscripciones.
-    2. Primer uso guiado: cuentas, sueldo y primera meta.
-    3. Exportar e importar CSV.
-    4. Etiquetas, comercios y sugerir la última categoría.
-    5. Mover textos a traducciones e inglés.
-    6. Versión instalable: APK de Android generado en CI y prueba en teléfono real
+    1. Primer uso guiado: cuentas, sueldo y primera meta.
+    2. Exportar e importar CSV.
+    3. Etiquetas, comercios y sugerir la última categoría.
+    4. Mover textos a traducciones e inglés.
+    5. Versión instalable: APK de Android generado en CI y prueba en teléfono real
        (avisos, base cifrada, respaldo con Compartir), con el MVP completo.
 - **Fase 2, inversiones**: dividir un gasto en varias categorías, CETES, fondos, Afore, rendimiento, patrimonio neto, RESICO, CFDI y hoja de la anual.
 - **Fase 3, ecosistema**: sincronización entre equipos sin servidor, multimoneda, proyecciones.

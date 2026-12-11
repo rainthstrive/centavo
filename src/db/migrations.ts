@@ -172,6 +172,23 @@ export const migrations: string[] = [
     created_at     TEXT NOT NULL
   );
   `,
+  // 7: movimientos fijos (nómina, renta, suscripciones). Cada vez que toca se crea un movimiento normal
+  // y `next_date` avanza; borrar ese movimiento no lo vuelve a crear.
+  `
+  CREATE TABLE recurring (
+    id          TEXT PRIMARY KEY,
+    kind        TEXT NOT NULL CHECK (kind IN ('expense', 'income')),
+    name        TEXT NOT NULL,
+    amount      INTEGER NOT NULL CHECK (amount > 0),
+    account_id  TEXT NOT NULL REFERENCES accounts(id),
+    category_id TEXT NOT NULL REFERENCES categories(id),
+    frequency   TEXT NOT NULL CHECK (frequency IN ('monthly', 'biweekly')),
+    day         INTEGER NOT NULL DEFAULT 0 CHECK (day BETWEEN 0 AND 31),
+    next_date   TEXT NOT NULL,
+    active      INTEGER NOT NULL DEFAULT 1,
+    created_at  TEXT NOT NULL
+  );
+  `,
 ];
 
 /** Aplica las migraciones pendientes usando PRAGMA user_version como contador. */

@@ -20,6 +20,8 @@ import { BudgetEditScreen } from './screens/BudgetEditScreen';
 import { GoalsScreen } from './screens/GoalsScreen';
 import { NewGoalScreen } from './screens/NewGoalScreen';
 import { GoalDetailScreen } from './screens/GoalDetailScreen';
+import { RecurringScreen } from './screens/RecurringScreen';
+import { RecurringEditScreen } from './screens/RecurringEditScreen';
 
 export function App() {
   return (
@@ -45,6 +47,9 @@ export function App() {
             <Route path="metas" element={<GoalsScreen />} />
             <Route path="metas/nueva" element={<NewGoalScreen />} />
             <Route path="metas/:id" element={<GoalDetailScreen />} />
+            <Route path="fijos" element={<RecurringScreen />} />
+            <Route path="fijos/nuevo" element={<RecurringEditScreen />} />
+            <Route path="fijos/:id" element={<RecurringEditScreen />} />
             <Route path="resumen" element={<SummaryScreen />} />
             <Route path="presupuesto" element={<BudgetListScreen />} />
             <Route path="presupuesto/:categoryId" element={<BudgetEditScreen />} />
