@@ -80,7 +80,9 @@ Los nombres del código van en inglés (`addExpense`, `dueDate`) y los comentari
 | `noInterest` | Lo que hay que pagar de la tarjeta para no generar intereses |
 | `budget` | Límite de gasto mensual de una categoría |
 | `goal` / `contribution` | Meta de ahorro y lo que se aparta para ella |
-| `ownMoney` | Efectivo y bancos: lo que tienes, sin tarjetas ni préstamos |
+| `ownMoney` / `isSpendable` | Efectivo y bancos: lo que tienes para gastar, sin tarjetas, préstamos ni inversiones |
+| `investment` / `investment_values` | Cuenta de inversión (su saldo es lo aportado) y los valores de hoy que se anotan a mano |
+| `split_id` | Marca las partes de un gasto dividido en varias categorías |
 | `forecast` | Predicción de fin de mes |
 | `PPR` | Plan Personal de Retiro: ahorro que se puede deducir de impuestos |
 | `UMA` | Unidad de Medida y Actualización: valor del INEGI con el que se calculan topes fiscales |

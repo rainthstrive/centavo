@@ -2,24 +2,28 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { t } from '../../i18n';
 import { formatMoney } from '../../money/money';
-import { listAccounts, restoreAccount, type Account } from '../../repos/accounts';
+import { isSpendable, listAccounts, restoreAccount, type Account } from '../../repos/accounts';
+import { investmentTotals, listInvestments, type Investment } from '../../repos/investments';
+import { gainText, investmentKinds } from '../investmentText';
 import { BigLink } from '../BigButton';
 import { accountIcon, describeBalance } from '../accountText';
 import { useDb } from '../DbContext';
 import { UndoToast } from '../UndoToast';
 
-/** Cuánto hay en cada lugar (efectivo, banco, tarjeta) y el total. */
+/** Cuánto hay en cada lugar (efectivo, banco, tarjeta) y el total; las inversiones van en su propia sección. */
 export function AccountsScreen() {
   const db = useDb();
   const location = useLocation();
   const navigate = useNavigate();
   const state = location.state as { archived?: string; saved?: string } | null;
   const [accounts, setAccounts] = useState<Account[] | null>(null);
+  const [investments, setInvestments] = useState<Investment[]>([]);
   const [message, setMessage] = useState(state?.archived ? t('accounts.archived') : state?.saved ?? '');
 
   /** Lee las cuentas con su saldo de hoy. */
   async function load() {
     setAccounts(await listAccounts(db));
+    setInvestments(await listInvestments(db));
   }
 
   useEffect(() => {
@@ -35,10 +39,12 @@ export function AccountsScreen() {
     await load();
   }
 
-  /** Tarjetas y préstamos son deuda: se suman aparte de lo que tienes. */
+  /** Tarjetas y préstamos son deuda, e inversiones son ahorro: se suman aparte de lo que tienes para gastar. */
   const isDebt = (a: Account) => a.type === 'credit' || a.type === 'loan';
-  const have = (accounts ?? []).filter((a) => !isDebt(a)).reduce((sum, a) => sum + a.balance, 0);
+  const have = (accounts ?? []).filter(isSpendable).reduce((sum, a) => sum + a.balance, 0);
   const owe = (accounts ?? []).filter(isDebt).reduce((sum, a) => sum - a.balance, 0);
+  const totals = investmentTotals(investments);
+  const totalGain = gainText(totals);
 
   return (
     <div className="flex flex-col gap-6">
@@ -55,7 +61,7 @@ export function AccountsScreen() {
       </section>
       <UndoToast message={message} onUndo={state?.archived && message ? undoArchive : undefined} />
       <ul className="flex flex-col gap-3">
-        {accounts?.map((a) => {
+        {accounts?.filter((a) => a.type !== 'investment').map((a) => {
           const b = describeBalance(a);
           return (
             <li key={a.id}>
@@ -71,6 +77,34 @@ export function AccountsScreen() {
           );
         })}
       </ul>
+      {investments.length > 0 && (
+        <section aria-labelledby="inv-title" className="flex flex-col gap-3">
+          <h2 id="inv-title" className="text-2xl font-bold">Tus inversiones</h2>
+          <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
+            <p className="text-lg text-stone-700">Valen hoy</p>
+            <p className="text-3xl font-bold">{formatMoney(totals.value)}</p>
+            <p className={`text-lg ${totalGain.className}`}>{totalGain.text}</p>
+          </div>
+          <ul className="flex flex-col gap-3">
+            {investments.map((i) => {
+              const g = gainText(i);
+              return (
+                <li key={i.account.id}>
+                  <Link to={`/inversion/${i.account.id}`} className="flex min-h-16 items-center gap-3 rounded-2xl border-2 border-stone-300 bg-white px-4 py-3">
+                    <span aria-hidden="true" className="text-3xl">{investmentKinds[i.kind].icon}</span>
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="text-xl font-semibold [overflow-wrap:anywhere]">{i.account.name}</span>
+                      <span className="text-lg text-stone-800">Vale {formatMoney(i.value)}</span>
+                      <span className={`text-lg ${g.className}`}>{g.text}</span>
+                    </span>
+                    <span className="text-lg font-bold text-emerald-900 underline">Ver</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
       {accounts && accounts.length > 1 && <BigLink to="/mover" icon="🔁" label="Pasar dinero de una cuenta a otra" primary />}
       <BigLink to="/cuentas/nueva" icon="➕" label={t('accounts.add')} />
       <BigLink to="/csv" icon="📂" label="Traer movimientos del banco (CSV)" />

@@ -56,6 +56,12 @@ Marca cada punto. Si algo falla, anota el modelo del teléfono y la versión de 
 - [ ] Agrega un pago fijo más grande de lo que tienes: Inicio dice "Ojo: el … no te alcanza para …" y, dos días
       antes, llega la notificación.
 
+**Inversiones**
+
+- [ ] Mis cuentas → Agregar una cuenta → Inversión → CETES, con lo que has puesto y lo que vale hoy: aparece en
+      "Tus inversiones" con su ganancia, y **no** suma a "Tienes en efectivo y bancos".
+- [ ] En la inversión, "Meter más dinero" desde el banco: suben lo puesto y lo que vale; la ganancia no cambia.
+
 **Uso**
 
 - [ ] El gesto de regresar (deslizar desde la orilla) vuelve a la pantalla anterior y no cierra la app.

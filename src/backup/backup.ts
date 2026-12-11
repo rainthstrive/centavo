@@ -23,6 +23,7 @@ export const TABLES = [
   'tax_deductions',
   'recurring',
   'forecast_snapshots',
+  'investment_values',
 ] as const;
 
 /** Ajuste donde se guarda cuándo fue el último respaldo (no viaja en el archivo). */

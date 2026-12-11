@@ -2,7 +2,9 @@ import { useEffect, useId, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { t } from '../../i18n';
 import { parseAmount } from '../../money/money';
-import { addAccount, archiveAccount, getAccount, listAccounts, updateAccount, type AccountType } from '../../repos/accounts';
+import { addAccount, archiveAccount, getAccount, INVESTMENT_KINDS, listAccounts, updateAccount, type AccountType, type InvestmentKind } from '../../repos/accounts';
+import { setValue } from '../../repos/investments';
+import { investmentKinds } from '../investmentText';
 import { accountIcon } from '../accountText';
 import { Choice } from '../Choice';
 import { useDb } from '../DbContext';
@@ -10,17 +12,21 @@ import { syncBillReminders } from '../../bills/sync';
 import { today as todayIso } from '../useMonth';
 import { MoneyInput } from '../MoneyInput';
 
-/** Tipos de cuenta que se ofrecen (inversión y préstamo llegan en la fase 2). */
-const types: { type: AccountType; label: 'account.cash' | 'account.debit' | 'account.credit' }[] = [
+/** Tipos de cuenta que se ofrecen (los préstamos llegan más adelante). */
+const types: { type: AccountType; label: 'account.cash' | 'account.debit' | 'account.credit' | 'account.investment' }[] = [
   { type: 'cash', label: 'account.cash' },
   { type: 'debit', label: 'account.debit' },
   { type: 'credit', label: 'account.credit' },
+  { type: 'investment', label: 'account.investment' },
 ];
 
 /** Centavos a texto para un campo editable; cero se deja vacío. */
 const toText = (cents: number) => (cents === 0 ? '' : String(cents / 100));
 
-/** Alta y cambio de una cuenta. El saldo de hoy se pide en positivo; en tarjetas es lo que se debe. */
+/**
+ * Alta y cambio de una cuenta. El saldo de hoy se pide en positivo; en tarjetas es lo que se debe y
+ * en inversiones es lo que has puesto (lo que vale hoy se anota aparte).
+ */
 export function AccountEditScreen() {
   const db = useDb();
   const navigate = useNavigate();
@@ -35,7 +41,9 @@ export function AccountEditScreen() {
   const [cutText, setCutText] = useState('');
   const [payText, setPayText] = useState('');
   const [limitText, setLimitText] = useState('');
-  const [errors, setErrors] = useState<{ name?: boolean; balance?: boolean; cut?: boolean; pay?: boolean; limit?: boolean }>({});
+  const [kind, setKind] = useState<InvestmentKind>('cetes');
+  const [valueText, setValueText] = useState('');
+  const [errors, setErrors] = useState<{ name?: boolean; balance?: boolean; cut?: boolean; pay?: boolean; limit?: boolean; value?: boolean }>({});
   /** Lo que se movió desde que se creó la cuenta; se respeta al cambiar el saldo de hoy. */
   const [movedSinceOpening, setMoved] = useState(0);
 
@@ -50,12 +58,16 @@ export function AccountEditScreen() {
       setCutText(a.statementDay ? String(a.statementDay) : '');
       setPayText(a.paymentDay ? String(a.paymentDay) : '');
       setLimitText(a.creditLimit ? String(a.creditLimit / 100) : '');
+      if (a.investmentKind) setKind(a.investmentKind);
       setLoaded(true);
     });
     listAccounts(db).then((list) => setCanRemove(list.length > 1));
   }, [db, id]);
 
   const isCredit = type === 'credit';
+  const isInvestment = type === 'investment';
+  /** Al crear una inversión se puede anotar de una vez cuánto vale hoy; al editarla, eso se hace en su pantalla. */
+  const asksValue = isInvestment && !id;
 
   /**
    * La persona escribe el saldo de HOY; se guarda como saldo inicial = hoy − lo que se movió desde el alta,
@@ -67,12 +79,14 @@ export function AccountEditScreen() {
     const day = (text: string) => (text.trim() === '' ? null : Number(text));
     const badDay = (text: string) => { const d = day(text); return d !== null && (!Number.isInteger(d) || d < 1 || d > 31); };
     const limit = limitText.trim() === '' ? null : parseAmount(limitText);
+    const value = asksValue && valueText.trim() !== '' ? parseAmount(valueText) : undefined;
     const bad = {
       name: !name.trim(),
       balance: typed === null,
       cut: isCredit && badDay(cutText),
       pay: isCredit && badDay(payText),
       limit: isCredit && limitText.trim() !== '' && limit === null,
+      value: value === null,
     };
     setErrors(bad);
     if (Object.values(bad).some(Boolean) || typed === null) return;
@@ -84,12 +98,18 @@ export function AccountEditScreen() {
       statementDay: day(cutText),
       paymentDay: day(payText),
       creditLimit: limit,
+      investmentKind: isInvestment ? kind : null,
     };
     if (id) await updateAccount(db, id, input);
-    else await addAccount(db, input);
+    else {
+      const newId = await addAccount(db, input);
+      if (value != null) await setValue(db, newId, todayIso(), value);
+    }
     // Con fechas de tarjeta, pedimos permiso para avisar antes de la fecha límite.
     void syncBillReminders(db, todayIso(), isCredit && !!input.statementDay && !!input.paymentDay);
-    navigate('/cuentas', { state: { saved: `${t('account.saved')}: ${name.trim()}` } });
+    // Una inversión que se editó regresa a su pantalla; lo demás regresa a Mis cuentas.
+    if (id && isInvestment) navigate(-1);
+    else navigate('/cuentas', { state: { saved: `${t('account.saved')}: ${name.trim()}` } });
   }
 
   /** Archiva la cuenta (sus movimientos se quedan) y regresa a Mis cuentas, que ofrece deshacer. */
@@ -133,17 +153,48 @@ export function AccountEditScreen() {
         </p>
       </div>
 
+      {isInvestment && (
+        <fieldset className="flex flex-col gap-3">
+          <legend className="mb-2 text-xl font-semibold">{t('account.investmentKind')}</legend>
+          {INVESTMENT_KINDS.map((k) => (
+            <Choice key={k} selected={kind === k} onClick={() => setKind(k)}>
+              <span className="flex w-full items-center gap-3 text-left">
+                <span aria-hidden="true" className="text-2xl">{investmentKinds[k].icon}</span>
+                <span className="flex flex-col">
+                  <span>{investmentKinds[k].label}</span>
+                  <span className="text-base font-normal text-stone-700">{investmentKinds[k].hint}</span>
+                </span>
+              </span>
+            </Choice>
+          ))}
+        </fieldset>
+      )}
+
       <MoneyInput
-        label={t(isCredit ? 'account.debt' : 'account.balance')}
+        label={t(isCredit ? 'account.debt' : isInvestment ? 'account.contributed' : 'account.balance')}
         value={balanceText}
         onChange={(v) => {
           setBalanceText(v);
           setErrors((er) => ({ ...er, balance: false }));
         }}
-        hint={t('account.balanceHint')}
+        hint={t(isInvestment ? 'account.contributedHint' : 'account.balanceHint')}
         error={errors.balance && t('account.balanceError')}
         size="normal"
       />
+
+      {asksValue && (
+        <MoneyInput
+          label={t('account.valueToday')}
+          value={valueText}
+          onChange={(v) => {
+            setValueText(v);
+            setErrors((er) => ({ ...er, value: false }));
+          }}
+          hint={t('account.valueTodayHint')}
+          error={errors.value && 'Escribe una cantidad o déjalo vacío'}
+          size="normal"
+        />
+      )}
 
       {isCredit && (
         <section className="flex flex-col gap-4 rounded-2xl bg-white p-4 ring-1 ring-stone-200">

@@ -212,6 +212,19 @@ export const migrations: string[] = [
   ALTER TABLE transactions ADD COLUMN split_id TEXT;
   CREATE INDEX idx_transactions_split ON transactions(split_id) WHERE split_id IS NOT NULL;
   `,
+  // 11: inversiones. Una inversión es una cuenta de tipo 'investment': lo que aportas entra y sale con
+  // "Pasar dinero", y lo que vale hoy se anota a mano de vez en cuando (no hay conexión con bancos ni casas de bolsa).
+  `
+  ALTER TABLE accounts ADD COLUMN investment_kind TEXT;
+  CREATE TABLE investment_values (
+    id          TEXT PRIMARY KEY,
+    account_id  TEXT NOT NULL REFERENCES accounts(id),
+    date        TEXT NOT NULL,
+    value       INTEGER NOT NULL,
+    created_at  TEXT NOT NULL
+  );
+  CREATE INDEX idx_investment_values_account ON investment_values(account_id, date);
+  `,
 ];
 
 /** Aplica las migraciones pendientes usando PRAGMA user_version como contador. */
