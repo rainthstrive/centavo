@@ -16,8 +16,24 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // La llave de firma nunca está en el repositorio: GitHub Actions la toma de los secretos
+    // y la deja en un archivo temporal. Siempre la misma llave = se puede actualizar sin desinstalar.
+    signingConfigs {
+        release {
+            def keystore = System.getenv("CENTAVO_KEYSTORE_FILE")
+            if (keystore) {
+                storeFile file(keystore)
+                storePassword System.getenv("CENTAVO_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("CENTAVO_KEY_ALIAS")
+                keyPassword System.getenv("CENTAVO_KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
+            if (System.getenv("CENTAVO_KEYSTORE_FILE")) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

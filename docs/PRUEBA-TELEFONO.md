@@ -5,13 +5,19 @@ Cada cambio en `main` (y cada PR) genera un APK de prueba en GitHub Actions.
 ## Instalarlo
 
 1. En GitHub, abre **Actions → APK de Android**, elige la ejecución más reciente en verde y baja
-   **centavo-apk-prueba** (viene en un .zip).
+   **centavo-apk** (viene en un .zip).
 2. Pasa el `.apk` al teléfono (cable, memoria o tu correo) y ábrelo. Android pedirá permitir
    "instalar apps de esta fuente": acéptalo solo para esto.
 3. Si tenías una versión anterior de prueba, la nueva se instala encima y conserva los datos.
 
-Es un APK de **prueba**: está firmado con la llave de depuración, no con la llave de publicación.
-Para uso diario conviene esperar la versión firmada.
+El APK se firma siempre con la misma llave, guardada en los secretos del repositorio
+(`CENTAVO_KEYSTORE_BASE64`, `CENTAVO_KEYSTORE_PASSWORD`, `CENTAVO_KEY_ALIAS`, `CENTAVO_KEY_PASSWORD`),
+así que cada versión nueva se instala encima y conserva los datos. La llave nunca está en el código.
+Si el archivo termina en `-depuracion.apk`, no había llave (por ejemplo, en un PR de otra persona):
+sirve para revisar, pero no se instala encima de la versión firmada.
+
+Android solo deja actualizar una app si la nueva viene firmada con la misma llave. Si alguna vez
+sale "No se instaló la app": haz un respaldo, desinstala, instala la nueva y recupera el respaldo.
 
 ## Qué revisar (unos 15 minutos)
 
