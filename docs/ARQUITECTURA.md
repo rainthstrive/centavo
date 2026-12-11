@@ -113,14 +113,14 @@ Reglas de dominio que conviene saber:
   - ✅ Respaldo y recuperación con contraseña
   - ✅ Impuestos de asalariados: anual, deducciones, PPR, devolución
   - Pendiente, en orden de prioridad:
-    1. Primera versión instalable: APK de Android generado en CI y prueba en teléfono real
-       (avisos, base cifrada, respaldo con Compartir).
-    2. Transferencias entre cuentas (base para pagar la tarjeta sin contar doble).
-    3. Tarjetas de crédito: fecha de corte, fecha límite, pago para no generar intereses y meses sin intereses.
-    4. Movimientos recurrentes: nómina quincenal, renta, suscripciones.
-    5. Primer uso guiado: cuentas, sueldo y primera meta.
-    6. Exportar e importar CSV.
-    7. Etiquetas, comercios y sugerir la última categoría.
-    8. Mover textos a traducciones e inglés.
+    1. Transferencias entre cuentas (base para pagar la tarjeta sin contar doble).
+    2. Tarjetas de crédito: fecha de corte, fecha límite, pago para no generar intereses y meses sin intereses.
+    3. Movimientos recurrentes: nómina quincenal, renta, suscripciones.
+    4. Primer uso guiado: cuentas, sueldo y primera meta.
+    5. Exportar e importar CSV.
+    6. Etiquetas, comercios y sugerir la última categoría.
+    7. Mover textos a traducciones e inglés.
+    8. Versión instalable: APK de Android generado en CI y prueba en teléfono real
+       (avisos, base cifrada, respaldo con Compartir), con el MVP completo.
 - **Fase 2, inversiones**: dividir un gasto en varias categorías, CETES, fondos, Afore, rendimiento, patrimonio neto, RESICO, CFDI y hoja de la anual.
 - **Fase 3, ecosistema**: sincronización entre equipos sin servidor, multimoneda, proyecciones.
