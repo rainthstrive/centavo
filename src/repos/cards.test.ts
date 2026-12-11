@@ -44,10 +44,24 @@ describe('tarjetas de crédito', () => {
     expect(o.debt).toBe(14_500_00);
     expect(o.available).toBe(15_500_00);
     // Al corte: 15,000 de deuda; de la tele faltan 9 de 12 mensualidades (9,000). Sin intereses: 6,000; ya abonaste 1,000.
-    expect(o.statement).toEqual({ cut: '2026-12-05', dueDate: '2026-12-25', noInterest: 6_000_00, remaining: 5_000_00, msiPending: 9_000_00 });
+    expect(o.statement).toEqual({ cut: '2026-12-05', nextCut: '2027-01-05', dueDate: '2026-12-25', noInterest: 6_000_00, remaining: 5_000_00, msiPending: 9_000_00 });
     expect(o.msi).toEqual([
       expect.objectContaining({ transactionId: tv, months: 12, paidInstallments: 3, pending: 9_000_00, monthly: 1_000_00 }),
     ]);
+  });
+
+  it('la deuda con la que se da de alta después del corte se paga en el siguiente corte', async () => {
+    // Caso real: alta el 11 de diciembre, corte el 5. Lo que debe hoy todavía no está en un estado de cuenta.
+    const nueva = await addAccount(db, { name: 'Oro', type: 'credit', openingBalance: -8_000_00, statementDay: 5, paymentDay: 25 }, new Date('2026-12-11T16:00:00Z'));
+    const hoy = (await cardOverview(db, nueva, '2026-12-11'))!;
+    expect(hoy.debt).toBe(8_000_00);
+    expect(hoy.statement).toMatchObject({ cut: '2026-12-05', noInterest: 0, remaining: 0 });
+    // Después del corte de enero ya entra en el estado de cuenta.
+    const enero = (await cardOverview(db, nueva, '2027-01-06'))!;
+    expect(enero.statement).toMatchObject({ cut: '2027-01-05', dueDate: '2027-01-25', noInterest: 8_000_00 });
+    // Si se dio de alta antes del corte, sí cuenta en ese corte.
+    const vieja = await addAccount(db, { name: 'Plata', type: 'credit', openingBalance: -2_000_00, statementDay: 5, paymentDay: 25 }, new Date('2026-12-01T16:00:00Z'));
+    expect((await cardOverview(db, vieja, '2026-12-11'))!.statement).toMatchObject({ noInterest: 2_000_00 });
   });
 
   it('sin fechas de la tarjeta muestra deuda pero no pago sin intereses', async () => {

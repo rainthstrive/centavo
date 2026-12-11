@@ -147,7 +147,7 @@ export const esMX = {
   'stats.in': 'Te llegó',
   'stats.out': 'Gastaste',
   'stats.left': 'Te quedó',
-  'stats.short': 'Gastaste de más',
+  'stats.short': 'Salió de más',
   'stats.prev': 'Mes anterior',
   'stats.next': 'Mes siguiente',
   'stats.byCategory': 'En qué gastaste',

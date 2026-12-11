@@ -80,9 +80,12 @@ export async function cardOverview(db: Db, accountId: string, today: string): Pr
   if (account.statementDay && account.paymentDay) {
     const cut = lastCutDate(today, account.statementDay);
     const [atCut] = await db.query<{ balance: number }>(
-      `SELECT a.opening_balance + COALESCE((SELECT SUM(amount) FROM transactions WHERE account_id = a.id AND date <= ?), 0) AS balance
+      // La deuda con la que se dio de alta la tarjeta es de su fecha de alta: si fue después del corte,
+      // todavía no está en un estado de cuenta y se paga en el siguiente.
+      `SELECT CASE WHEN substr(a.created_at, 1, 10) <= ? THEN a.opening_balance ELSE 0 END
+              + COALESCE((SELECT SUM(amount) FROM transactions WHERE account_id = a.id AND date <= ?), 0) AS balance
          FROM accounts a WHERE a.id = ?`,
-      [cut, accountId],
+      [cut, cut, accountId],
     );
     const [paid] = await db.query<{ paid: number }>(
       'SELECT COALESCE(SUM(amount), 0) AS paid FROM transactions WHERE account_id = ? AND date > ? AND amount > 0',

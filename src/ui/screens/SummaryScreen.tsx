@@ -4,6 +4,7 @@ import { t } from '../../i18n';
 import { formatMoney } from '../../money/money';
 import { budgetOverview, setBudget, type BudgetLine } from '../../repos/budgets';
 import { spendByTag, topPayees, type LabelTotal } from '../../repos/labels';
+import { listAccounts, ownMoney } from '../../repos/accounts';
 import {
   listMovements,
   monthlyTotals,
@@ -41,6 +42,7 @@ export function SummaryScreen() {
   const [moves, setMoves] = useState<Movement[]>([]);
   const [byTag, setByTag] = useState<LabelTotal[]>([]);
   const [byPayee, setByPayee] = useState<LabelTotal[]>([]);
+  const [haveNow, setHaveNow] = useState<number | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [undo, setUndo] = useState<Undo | null>(
     change ? { message: change.message, run: () => setBudget(db, change.categoryId, thisMonth, change.previous ?? 0) } : null,
@@ -57,6 +59,7 @@ export function SummaryScreen() {
       spendByTag(db, month),
       topPayees(db, month),
     ]);
+    setHaveNow(ownMoney(await listAccounts(db)));
     setByTag(tg);
     setByPayee(py);
     setLines(l);
@@ -131,12 +134,21 @@ export function SummaryScreen() {
           <dd className="text-right font-bold">{lines === null ? '…' : formatMoney(totals.income)}</dd>
           <dt>{t('stats.out')}</dt>
           <dd className="text-right font-bold">{lines === null ? '…' : `− ${formatMoney(totals.expense)}`}</dd>
-          <dt className="border-t-2 border-stone-300 pt-1 font-semibold">{left < 0 ? `⚠️ ${t('stats.short')}` : t('stats.left')}</dt>
-          <dd className={`border-t-2 border-stone-300 pt-1 text-right text-2xl font-bold ${left < 0 ? 'text-red-900' : 'text-emerald-900'}`}>
-            {lines === null ? '…' : formatMoney(Math.abs(left))}
-          </dd>
+          {totals.income > 0 && (
+            <>
+              <dt className="border-t-2 border-stone-300 pt-1 font-semibold">{left < 0 ? t('stats.short') : t('stats.left')}</dt>
+              <dd className={`border-t-2 border-stone-300 pt-1 text-right text-2xl font-bold ${left < 0 ? 'text-amber-900' : 'text-emerald-900'}`}>
+                {lines === null ? '…' : formatMoney(Math.abs(left))}
+              </dd>
+            </>
+          )}
         </dl>
         <p className="text-lg">{savingsText(rate, totals)}</p>
+        {month === thisMonth && haveNow !== null && (
+          <p className="text-lg">
+            Hoy tienes <strong>{formatMoney(haveNow)}</strong> en efectivo y bancos.
+          </p>
+        )}
         {totals.income === 0 && month === thisMonth && (
           <Link to="/ingreso" className="text-lg font-bold text-emerald-900 underline">{t('home.addIncome')}</Link>
         )}
@@ -269,10 +281,12 @@ function TrendBar({ value, max, className }: { value: number; max: number; class
 
 function savingsText(rate: number | null, totals: MonthTotals): string {
   if (rate === null) {
-    return totals.expense > 0 ? 'Registra lo que te llega para saber cuánto ahorras.' : 'Todavía no hay movimientos en este mes.';
+    return totals.expense > 0
+      ? 'Este mes todavía no registras lo que te llega, así que lo gastado sale de lo que ya tenías. Registra tus ingresos para saber cuánto ahorras.'
+      : 'Todavía no hay movimientos en este mes.';
   }
   const pct = Math.round(Math.abs(rate) * 100);
-  if (rate < 0) return `Gastaste ${pct} % más de lo que te llegó.`;
+  if (rate < 0) return `Este mes gastaste ${pct} % más de lo que te llegó; la diferencia salió de lo que ya tenías.`;
   if (rate === 0) return 'Gastaste todo lo que te llegó.';
   return `Ahorraste ${pct} % de lo que te llegó.`;
 }
