@@ -14,6 +14,7 @@ import { decryptText, encryptText, isEncrypted, type EncryptedBackup } from '../
 import { backupFileName, deliverBackup } from '../../backup/file';
 import { syncBillReminders } from '../../bills/sync';
 import { useDb } from '../DbContext';
+import { BigLink } from '../BigButton';
 import { fullDate } from '../goalText';
 import { today } from '../useMonth';
 
@@ -227,6 +228,10 @@ export function BackupScreen() {
             </div>
           )}
         </div>
+      </section>
+
+      <section className="flex flex-col gap-4 border-t-2 border-stone-200 pt-6">
+        <BigLink to="/csv" icon="📊" label="Hoja de cálculo (CSV)" detail="Llevar a Excel o traer del banco" detailTone="info" />
       </section>
     </div>
   );

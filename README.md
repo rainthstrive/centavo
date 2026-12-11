@@ -3,7 +3,7 @@
 Finanzas personales **local-first**, **mobile-first** y pensada para **México**.
 Tus datos viven solo en tu teléfono: sin cuentas, sin servidores y sin conexión a Internet.
 
-> Estado: MVP en desarrollo (v0.0.1). Ya están gastos e ingresos, cuentas, transferencias, tarjetas con meses sin intereses, pagos e ingresos fijos, primer uso guiado, recibos, límites de gasto, metas (incluida la casa), estadísticas, respaldo e impuestos de asalariados. Lo que sigue, en orden, está en el [roadmap](docs/ARQUITECTURA.md#roadmap): primero exportar e importar CSV; la versión instalable en Android va al final, con el MVP completo.
+> Estado: MVP en desarrollo (v0.0.1). Ya están gastos e ingresos, cuentas, transferencias, tarjetas con meses sin intereses, pagos e ingresos fijos, primer uso guiado, CSV, recibos, límites de gasto, metas (incluida la casa), estadísticas, respaldo e impuestos de asalariados. Lo que sigue, en orden, está en el [roadmap](docs/ARQUITECTURA.md#roadmap): primero etiquetas y comercios; la versión instalable en Android va al final, con el MVP completo.
 
 ## Principios
 
@@ -28,6 +28,7 @@ Tus datos viven solo en tu teléfono: sin cuentas, sin servidores y sin conexió
 | **Límites de gasto** | Un límite mensual por categoría que se repite cada mes. Aviso al 80 % y al pasarse. |
 | **Mis metas** | Cuánto apartar por quincena para llegar a tiempo. La meta de casa calcula enganche y escrituración, suma tu subcuenta Infonavit y trae un simulador de crédito hipotecario. |
 | **Mis impuestos** | Declaración anual de asalariados: con tu constancia de sueldos estima si te sale a favor o a pagar. Registra deducciones con sus topes (médicos, colegiaturas, PPR, intereses de la casa…), dice cuánto más puedes poner en tu PPR y da seguimiento a la devolución. Avisos en abril y diciembre. |
+| **Hoja de cálculo (CSV)** | Exporta todos los movimientos para abrirlos en Excel. Importa el estado de cuenta del banco (fecha e importe, o cargo y abono; separador coma o punto y coma; fechas día/mes/año): muestra qué encontró antes de agregar, no repite lo que ya estaba y se puede deshacer. |
 | **Respaldar mis datos** | Archivo con todos tus datos, con contraseña opcional (AES-256). Se guarda con el menú Compartir del teléfono. Recuperar reemplaza todo o no cambia nada. Recordatorio semanal. |
 
 Lo que sigue está en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md#roadmap).
@@ -61,6 +62,7 @@ src/
   recurring/ fechas de pagos e ingresos fijos (cada mes o cada quincena)
   goals/     cálculos de metas: ritmo de ahorro, fecha estimada, crédito hipotecario
   tax/       tablas del SAT por año, cálculo de la declaración anual y avisos fiscales
+  csv/       leer y escribir CSV; exportar e importar movimientos
   backup/    exportar, validar y recuperar respaldos; cifrado con contraseña
   i18n/      textos de la app (español de México)
   ui/        pantallas (ui/screens) y componentes de React
