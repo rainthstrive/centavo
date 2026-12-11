@@ -81,9 +81,9 @@ describe('estadísticas', () => {
 
   it('borrar un movimiento se puede deshacer', async () => {
     const id = await addExpense(db, { accountId: cash, categoryId: superId, amount: 30_00, date: '2026-12-05' });
-    const row = await removeTransaction(db, id);
+    const rows = await removeTransaction(db, id);
     expect(await listMovements(db, '2026-12')).toHaveLength(0);
-    await restoreTransaction(db, row!);
+    await restoreTransaction(db, rows);
     expect(await listMovements(db, '2026-12')).toHaveLength(1);
     expect((await listAccounts(db))[0]!.balance).toBe(-30_00);
   });

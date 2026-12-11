@@ -49,6 +49,8 @@ Reglas de dominio que conviene saber:
 
 - **Movimientos:** gastos negativos e ingresos positivos en `transactions`. El saldo de una cuenta es su
   `opening_balance` más sus movimientos. En tarjetas, un saldo negativo es lo que se debe.
+- **Transferencias:** dos movimientos sin categoría con el mismo `transfer_id` (uno negativo y otro positivo).
+  Como no tienen categoría, no cuentan en gastos, ingresos ni límites. Borrar una mitad borra las dos.
 - **Recibos:** pagar crea el movimiento y el pago en una sola transacción; deshacer quita ambos.
 - **Metas:** lo apartado vive en `goal_contributions` (no mueve cuentas). La meta de casa suma el saldo de
   Infonavit. El ritmo es el promedio de los últimos 3 meses.
@@ -111,16 +113,16 @@ Reglas de dominio que conviene saber:
   - ✅ Metas, incluida la casa con Infonavit y simulador de crédito
   - ✅ Estadísticas: mes a mes, tasa de ahorro, 12 meses, movimientos
   - ✅ Respaldo y recuperación con contraseña
+  - ✅ Transferencias entre cuentas
   - ✅ Impuestos de asalariados: anual, deducciones, PPR, devolución
   - Pendiente, en orden de prioridad:
-    1. Transferencias entre cuentas (base para pagar la tarjeta sin contar doble).
-    2. Tarjetas de crédito: fecha de corte, fecha límite, pago para no generar intereses y meses sin intereses.
-    3. Movimientos recurrentes: nómina quincenal, renta, suscripciones.
-    4. Primer uso guiado: cuentas, sueldo y primera meta.
-    5. Exportar e importar CSV.
-    6. Etiquetas, comercios y sugerir la última categoría.
-    7. Mover textos a traducciones e inglés.
-    8. Versión instalable: APK de Android generado en CI y prueba en teléfono real
+    1. Tarjetas de crédito: fecha de corte, fecha límite, pago para no generar intereses y meses sin intereses.
+    2. Movimientos recurrentes: nómina quincenal, renta, suscripciones.
+    3. Primer uso guiado: cuentas, sueldo y primera meta.
+    4. Exportar e importar CSV.
+    5. Etiquetas, comercios y sugerir la última categoría.
+    6. Mover textos a traducciones e inglés.
+    7. Versión instalable: APK de Android generado en CI y prueba en teléfono real
        (avisos, base cifrada, respaldo con Compartir), con el MVP completo.
 - **Fase 2, inversiones**: dividir un gasto en varias categorías, CETES, fondos, Afore, rendimiento, patrimonio neto, RESICO, CFDI y hoja de la anual.
 - **Fase 3, ecosistema**: sincronización entre equipos sin servidor, multimoneda, proyecciones.

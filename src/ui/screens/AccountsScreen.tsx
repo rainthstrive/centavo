@@ -68,6 +68,7 @@ export function AccountsScreen() {
           );
         })}
       </ul>
+      {accounts && accounts.length > 1 && <BigLink to="/mover" icon="🔁" label="Pasar dinero de una cuenta a otra" primary />}
       <BigLink to="/cuentas/nueva" icon="➕" label={t('accounts.add')} />
     </div>
   );
