@@ -86,6 +86,19 @@ export const migrations: string[] = [
 
   CREATE INDEX idx_bill_payments_bill ON bill_payments(bill_id, due_date);
   `,
+
+  // 3: presupuestos (límites de gasto). Un límite se repite cada mes desde start_month
+  // hasta que se cambia; cambiarlo agrega una fila nueva y conserva el historial.
+  `
+  CREATE TABLE budgets (
+    id          TEXT PRIMARY KEY,
+    category_id TEXT NOT NULL REFERENCES categories(id),
+    start_month TEXT NOT NULL,
+    amount      INTEGER NOT NULL CHECK (amount >= 0),
+    created_at  TEXT NOT NULL,
+    UNIQUE (category_id, start_month)
+  );
+  `,
 ];
 
 /** Aplica las migraciones pendientes usando PRAGMA user_version como contador. */

@@ -4,6 +4,8 @@ import { formatMoney, parseAmount } from '../../money/money';
 import { listAccounts, type Account } from '../../repos/accounts';
 import { listCategories, type Category } from '../../repos/categories';
 import { addExpense, deleteTransaction } from '../../repos/transactions';
+import { budgetFor } from '../../repos/budgets';
+import { budgetAlert } from '../budgetText';
 import { useDb } from '../DbContext';
 import { today } from '../useMonth';
 
@@ -37,9 +39,11 @@ export function ExpenseScreen() {
     const nextErrors = { amount: !amount, category: !categoryId };
     setErrors(nextErrors);
     if (!amount || !categoryId || !accountId) return;
-    const id = await addExpense(db, { accountId, categoryId, amount, date: today() });
+    const date = today();
+    const id = await addExpense(db, { accountId, categoryId, amount, date });
+    const alert = budgetAlert(await budgetFor(db, categoryId, date.slice(0, 7)));
     setLastSaved({ id, amount });
-    setMessage(`${t('expense.saved')}: ${formatMoney(amount)}`);
+    setMessage(`${t('expense.saved')}: ${formatMoney(amount)}.${alert ? ` ${alert}` : ''}`);
     setAmountText('');
     setCategoryId(null);
   }
