@@ -135,6 +135,10 @@ export function TaxScreen() {
         </section>
       )}
 
+      {hasSalary && (
+        <BigLink to={`/impuestos/hoja${q}`} icon="📋" label="Hoja para tu declaración" detail="Todo lo que pide el SAT, renglón por renglón" detailTone="info" />
+      )}
+
       <BigLink
         to={`/impuestos/sueldo${q}`}
         icon="💼"

@@ -103,6 +103,9 @@ Reglas de dominio que conviene saber:
 - **Rendimiento al año:** tasa que, aplicada a cada aporte desde su fecha, da el valor de hoy (TIR o XIRR, por
   bisección y sin librerías, en `src/wealth/calc.ts`). El saldo inicial cuenta desde `opened_on` («¿Desde cuándo la
   tienes?») o, si falta, desde el día en que se agregó. Solo se muestra con un valor anotado y 90 días o más.
+- **Hoja de la declaración anual:** `src/tax/worksheet.ts` arma, con los mismos números de `estimateAnnual`, lo que
+  pide el portal del SAT: sueldos, cada deducción con sus comprobantes (en el orden y con los nombres del portal), los
+  topes, el cálculo y una lista de lo que hay que tener a la mano. Se exporta como CSV con el menú Compartir.
 - **Facturas CFDI:** `src/cfdi/parse.ts` lee el XML (CFDI 3.3 y 4.0) con expresiones regulares, sin librerías ni
   DTD: no hay entidades externas que resolver. Solo acepta facturas de ingreso (`TipoDeComprobante="I"`), en pesos y
   timbradas (con UUID), de hasta 2 MB. El uso del CFDI (`D01`…`D10`) propone la deducción (`src/cfdi/deduction.ts`), y
@@ -226,13 +229,13 @@ Reglas de dominio que conviene saber:
     con su "¿por qué?" (`src/repos/forecast.ts`, `src/forecast/calc.ts`)
   - ✅ P2: saldo día por día hasta fin de mes y aviso cuando un pago no alcanza (`src/forecast/daily.ts`)
   - ✅ P3: temporadas (mismo mes del año pasado), fecha estimada de la meta con lo que te sobra y "qué tanto acertó"
-- **Fase 2, inversiones y fiscal**, en este orden:
+- **Fase 2, inversiones y fiscal** (terminada), en este orden:
   1. ✅ Dividir un gasto en varias categorías
   2. ✅ Inversiones: CETES, fondos, acciones y PPR con lo aportado y su valor de hoy (capturado a mano)
   3. ✅ Rendimiento y patrimonio neto
   4. ✅ Metas ligadas a inversiones (lo que se puede retirar y lo que no)
   5. ✅ Afore: saldo, aportaciones voluntarias y su deducción
   6. ✅ Importar facturas CFDI (XML)
-  7. Hoja de trabajo de la declaración anual
+  7. ✅ Hoja de trabajo de la declaración anual
 - **Fase 3, ecosistema**: sincronización entre equipos sin servidor, multimoneda, proyecciones.
 - **Backlog sin fecha**: mover textos a traducciones e inglés; RESICO (ingresos, ISR mensual y aviso antes del día 17).
