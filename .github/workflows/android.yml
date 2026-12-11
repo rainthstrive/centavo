@@ -29,12 +29,36 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx cap sync android
+      # Con la llave del repositorio (secretos), el APK sale firmado siempre igual y se puede
+      # actualizar encima. Sin ella (por ejemplo en PRs de otras personas) sale con la llave de
+      # depuración, que cambia en cada compilación: sirve para revisar, no para actualizar.
+      - name: Preparar llave de firma
+        env:
+          KEYSTORE_B64: ${{ secrets.CENTAVO_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/centavo.jks"
+            echo "CENTAVO_KEYSTORE_FILE=$RUNNER_TEMP/centavo.jks" >> "$GITHUB_ENV"
+            echo "VARIANT=release" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Sin llave de firma: el APK sale con la llave de depuración y no se podrá instalar encima de otro."
+            echo "VARIANT=debug" >> "$GITHUB_ENV"
+          fi
       - name: Compilar APK
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon --stacktrace
+        env:
+          CENTAVO_KEYSTORE_PASSWORD: ${{ secrets.CENTAVO_KEYSTORE_PASSWORD }}
+          CENTAVO_KEY_ALIAS: ${{ secrets.CENTAVO_KEY_ALIAS }}
+          CENTAVO_KEY_PASSWORD: ${{ secrets.CENTAVO_KEY_PASSWORD }}
+        run: |
+          if [ "$VARIANT" = release ]; then ./gradlew assembleRelease --no-daemon --stacktrace; else ./gradlew assembleDebug --no-daemon --stacktrace; fi
+      - name: Borrar llave temporal
+        if: always()
+        run: rm -f "$RUNNER_TEMP/centavo.jks"
       - name: Revisar que la app no pida Internet
         run: |
-          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          APK=$(ls android/app/build/outputs/apk/$VARIANT/*.apk | head -1)
+          echo "APK=$APK" >> "$GITHUB_ENV"
           AAPT2=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2
           "$AAPT2" dump permissions "$APK" | tee permisos.txt
           if grep -q "android.permission.INTERNET" permisos.txt; then
@@ -43,14 +67,19 @@ jobs:
           fi
           "$AAPT2" dump xmltree "$APK" --file AndroidManifest.xml | grep -E "allowBackup" | tee backup.txt
           grep -q "=false" backup.txt || { echo "::error::allowBackup debe ser false"; exit 1; }
+      - name: Huella de la llave de firma
+        run: |
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          "$APKSIGNER" verify --print-certs "$APK" | grep -E "SHA-256" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Nombre del archivo
         run: |
           VERSION=$(grep -oP 'versionName "\K[^"]+' android/app/build.gradle)
-          mv android/app/build/outputs/apk/debug/app-debug.apk "centavo-$VERSION-prueba-${GITHUB_SHA::7}.apk"
+          SUFFIX=$([ "$VARIANT" = release ] && echo "" || echo "-depuracion")
+          mv "$APK" "centavo-$VERSION$SUFFIX-${GITHUB_SHA::7}.apk"
           sha256sum centavo-*.apk | tee centavo-sha256.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: centavo-apk-prueba
+          name: centavo-apk
           path: |
             centavo-*.apk
             centavo-sha256.txt
