@@ -128,6 +128,40 @@ export const migrations: string[] = [
 
   CREATE INDEX idx_goal_contributions_goal ON goal_contributions(goal_id, date);
   `,
+
+  // 5: impuestos de asalariados. Un renglón por ejercicio con lo de la constancia de retenciones,
+  // la declaración presentada y la devolución; y las deducciones personales (incluye PPR).
+  `
+  CREATE TABLE tax_years (
+    year                INTEGER PRIMARY KEY,
+    taxable_income      INTEGER NOT NULL DEFAULT 0,
+    exempt_income       INTEGER NOT NULL DEFAULT 0,
+    isr_withheld        INTEGER NOT NULL DEFAULT 0,
+    multiple_employers  INTEGER NOT NULL DEFAULT 0,
+    left_job            INTEGER NOT NULL DEFAULT 0,
+    filed_date          TEXT,
+    filed_balance       INTEGER,
+    refund_status       TEXT NOT NULL DEFAULT 'none' CHECK (refund_status IN ('none', 'waiting', 'paid', 'rejected')),
+    refund_date         TEXT,
+    refund_amount       INTEGER,
+    refund_transaction_id TEXT REFERENCES transactions(id)
+  );
+
+  CREATE TABLE tax_deductions (
+    id          TEXT PRIMARY KEY,
+    year        INTEGER NOT NULL,
+    kind        TEXT NOT NULL CHECK (kind IN ('medical', 'insurance', 'funeral', 'mortgage', 'donation', 'schoolTransport', 'tuition', 'retirement')),
+    date        TEXT NOT NULL,
+    amount      INTEGER NOT NULL CHECK (amount > 0),
+    description TEXT,
+    paid_cash   INTEGER NOT NULL DEFAULT 0,
+    student     TEXT,
+    level       TEXT,
+    created_at  TEXT NOT NULL
+  );
+
+  CREATE INDEX idx_tax_deductions_year ON tax_deductions(year, date);
+  `,
 ];
 
 /** Aplica las migraciones pendientes usando PRAGMA user_version como contador. */

@@ -18,6 +18,8 @@ export const TABLES = [
   'budgets',
   'goals',
   'goal_contributions',
+  'tax_years',
+  'tax_deductions',
 ] as const;
 
 export const LAST_BACKUP_KEY = 'last_backup_at';

@@ -3,6 +3,7 @@ import { t } from '../../i18n';
 import { formatMoney } from '../../money/money';
 import { listBills } from '../../repos/bills';
 import { backupDue } from '../../backup/backup';
+import { taxHomeDetail } from '../taxText';
 import { budgetOverview } from '../../repos/budgets';
 import { listGoals } from '../../repos/goals';
 import { spendByCategory } from '../../repos/transactions';
@@ -16,6 +17,7 @@ export function HomeScreen() {
   const [billsDetail, setBillsDetail] = useState<string | undefined>();
   const [budgetDetail, setBudgetDetail] = useState<string | undefined>();
   const [goalDetail, setGoalDetail] = useState<string | undefined>();
+  const [taxDetail, setTaxDetail] = useState<string | undefined>();
   const [backupDetail, setBackupDetail] = useState<string | undefined>();
 
   useEffect(() => {
@@ -36,6 +38,7 @@ export function HomeScreen() {
       if (near) parts.push(`${near} cerca del límite`);
       setBudgetDetail(parts.length ? parts.join(', ') : undefined);
     });
+    taxHomeDetail(db, today()).then(setTaxDetail);
     backupDue(db).then(({ due, days }) => {
       if (due) setBackupDetail(days === null ? 'Todavía no haces un respaldo' : `Tu último respaldo fue hace ${days} días`);
     });
@@ -58,6 +61,7 @@ export function HomeScreen() {
         <BigLink to="/recibos" icon="🧾" label={t('home.bills')} detail={billsDetail} />
         <BigLink to="/metas" icon="🎯" label={t('home.goals')} detail={goalDetail} detailTone="info" />
         <BigLink to="/resumen" icon="📊" label={t('home.summary')} detail={budgetDetail} />
+        <BigLink to="/impuestos" icon="🧮" label="Mis impuestos" detail={taxDetail} detailTone="info" />
         <BigLink to="/cuentas" icon="🏦" label={t('home.accounts')} />
         <BigLink to="/respaldo" icon="🛟" label={t('home.backup')} detail={backupDetail} />
       </div>
