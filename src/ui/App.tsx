@@ -3,6 +3,7 @@ import { DbProvider } from './DbContext';
 import { Layout } from './Layout';
 import { HomeScreen } from './screens/HomeScreen';
 import { ExpenseScreen, IncomeScreen } from './screens/ExpenseScreen';
+import { BackupScreen } from './screens/BackupScreen';
 import { AccountsScreen } from './screens/AccountsScreen';
 import { AccountEditScreen } from './screens/AccountEditScreen';
 import { SummaryScreen } from './screens/SummaryScreen';
@@ -24,6 +25,7 @@ export function App() {
             <Route index element={<HomeScreen />} />
             <Route path="gasto" element={<ExpenseScreen />} />
             <Route path="ingreso" element={<IncomeScreen />} />
+            <Route path="respaldo" element={<BackupScreen />} />
             <Route path="cuentas" element={<AccountsScreen />} />
             <Route path="cuentas/nueva" element={<AccountEditScreen />} />
             <Route path="cuentas/:id" element={<AccountEditScreen />} />

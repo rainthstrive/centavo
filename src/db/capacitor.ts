@@ -37,10 +37,11 @@ export async function openCapacitorDb(): Promise<Db> {
     ? await sqlite.retrieveConnection(DB_NAME, false)
     : await sqlite.createConnection(DB_NAME, !isWeb, isWeb ? 'no-encryption' : 'secret', 1, false);
   await conn.open();
-  return wrap(conn);
+  // En el navegador, jeep-sqlite no guarda en IndexedDB al cerrar una transacción: hay que pedirlo.
+  return wrap(conn, isWeb ? () => sqlite.saveToStore(DB_NAME) : async () => {});
 }
 
-function wrap(conn: SQLiteDBConnection): Db {
+function wrap(conn: SQLiteDBConnection, afterCommit: () => Promise<void>): Db {
   let inTransaction = false;
   return {
     async execute(sql) {
@@ -61,6 +62,7 @@ function wrap(conn: SQLiteDBConnection): Db {
       try {
         const result = await fn();
         await conn.commitTransaction();
+        await afterCommit();
         return result;
       } catch (err) {
         await conn.rollbackTransaction();
