@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { about, forecastHeadline, forecastReasons, planText } from './forecastText';
+import { about, checkLine, forecastHeadline, forecastReasons, goalPace, monthNetText, planText } from './forecastText';
+import type { GoalOverview } from '../repos/goals';
 import type { MonthForecast } from '../repos/forecast';
 
 const base: MonthForecast = {
   today: '2026-12-11', endDate: '2026-12-31', haveNow: 10_000_00, incoming: 0, fixedOut: 0, cardsOut: 0, dailyOut: 0,
   end: 10_000_00, low: null, high: null, monthsOfData: 0, items: [], billsWithoutAmount: [], categories: [],
   plan: { days: [], lowest: { date: '2026-12-11', balance: 10_000_00 }, shortfall: null },
+  monthNet: 0, season: null,
 };
 
 describe('textos de la predicción', () => {
@@ -39,5 +41,25 @@ describe('textos de la predicción', () => {
     const r = forecastReasons({ ...base, billsWithoutAmount: ['Agua'] });
     expect(r.some((x) => x.includes('no contamos el gasto de todos los días'))).toBe(true);
     expect(r.some((x) => x.startsWith('Agua vence este mes'))).toBe(true);
+  });
+
+  it('temporadas en el "¿por qué?"', () => {
+    const r = forecastReasons({
+      ...base,
+      monthsOfData: 6,
+      season: { month: '2025-12', expenses: [{ name: 'Ropa', lastYear: 3_000_00, typical: 800_00 }], extraIncome: [{ name: 'Aguinaldo', amount: 15_000_00 }] },
+    });
+    expect(r).toContain('En diciembre de 2025 gastaste $3,000.00 en Ropa, más de lo normal ($800.00), así que este mes esperamos lo mismo.');
+    expect(r).toContain('En diciembre de 2025 te llegaron $15,000.00 de Aguinaldo. No lo contamos hasta que llegue; si llega, te quedará más.');
+  });
+
+  it('meta y acierto', () => {
+    const goal = { name: 'Casa', plan: { remaining: 100_000_00 } } as GoalOverview;
+    expect(goalPace(goal, 4_000_00, '2026-12-11')).toBe('Casa: si apartas eso cada mes, llegarías en enero de 2029.');
+    expect(goalPace(goal, -1, '2026-12-11')).toBeNull();
+    expect(monthNetText(4_040_00)).toBe('Este mes te sobrarían unos $4,000.');
+    expect(checkLine({ month: '2026-11', madeOn: '2026-11-01', predicted: 10_000_00, actual: 11_000_00, hit: 91 })).toBe(
+      'En noviembre calculamos que gastarías $10,000.00 y gastaste $11,000.00: acertamos 91 %.',
+    );
   });
 });

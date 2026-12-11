@@ -195,6 +195,17 @@ export const migrations: string[] = [
   CREATE INDEX idx_transactions_tag ON transactions(tag) WHERE tag IS NOT NULL;
   CREATE INDEX idx_transactions_payee ON transactions(payee COLLATE NOCASE) WHERE payee IS NOT NULL;
   `,
+  // 9: la primera predicción de cada mes, para decir al cerrarlo qué tanto acertó.
+  `
+  CREATE TABLE forecast_snapshots (
+    month           TEXT PRIMARY KEY,
+    made_on         TEXT NOT NULL,
+    predicted_spend INTEGER NOT NULL,
+    predicted_end   INTEGER NOT NULL,
+    months_of_data  INTEGER NOT NULL,
+    created_at      TEXT NOT NULL
+  );
+  `,
 ];
 
 /** Aplica las migraciones pendientes usando PRAGMA user_version como contador. */

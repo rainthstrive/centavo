@@ -47,6 +47,7 @@ nunca se edita una migración publicada.
 | 6 | `msi_purchases` (en cuántos meses se cobra un gasto con tarjeta) |
 | 7 | `recurring` (pagos e ingresos fijos y la siguiente fecha que toca) |
 | 8 | columna `transactions.tag` e índices por etiqueta y comercio |
+| 9 | `forecast_snapshots` (primera predicción de cada mes, para medir qué tanto acertó) |
 
 Reglas de dominio que conviene saber:
 
@@ -130,6 +131,14 @@ Reglas de dominio que conviene saber:
   efectivo y bancos en negativo. Ese día sale en Inicio ("Ojo: el 20 de diciembre no te alcanza para Renta") y
   `src/forecast/reminders.ts` programa una notificación local 2 días antes, junto con los demás avisos en `bills/sync.ts`.
   Los avisos se vuelven a calcular al abrir la app, al registrar un gasto o ingreso y al cambiar un fijo.
+- **Temporadas**: con un año de historia, si el mismo mes del año pasado una categoría costó bastante más de lo
+  normal (más de 15 % y al menos $200), se espera lo del año pasado (`seasonalTypical`). Solo sube, nunca baja.
+  Un ingreso extra de ese mes (como el aguinaldo) se menciona, pero no se cuenta hasta que llegue.
+- **Metas**: `monthNet` es lo que cambiaría tu efectivo y bancos en todo el mes. Si es positivo, la pantalla dice
+  cuándo llegarías a cada meta apartando eso cada mes.
+- **Qué tanto acertó**: la primera predicción de cada mes se guarda en `forecast_snapshots` (migración 9, entra
+  en el respaldo). Al cerrar el mes se compara el gasto calculado con el real (`hitRate`); solo cuentan las
+  predicciones hechas con al menos 2 meses de historia.
 - `src/ui/forecastText.ts` arma las frases y el "¿por qué?"; la pantalla es `/prevision`.
 
 ## Pruebas
@@ -168,7 +177,7 @@ Reglas de dominio que conviene saber:
   - ✅ P1, fin de mes: Pagos e Ingresos Fijos, recibos, pago de tarjetas y lo que sueles gastar por categoría,
     con su "¿por qué?" (`src/repos/forecast.ts`, `src/forecast/calc.ts`)
   - ✅ P2: saldo día por día hasta fin de mes y aviso cuando un pago no alcanza (`src/forecast/daily.ts`)
-  - P3: temporadas (aguinaldo, cuesta de enero, regreso a clases), fecha estimada de la meta y "qué tanto acertó"
+  - ✅ P3: temporadas (mismo mes del año pasado), fecha estimada de la meta con lo que te sobra y "qué tanto acertó"
 - **Fase 2, inversiones**: dividir un gasto en varias categorías, CETES, fondos, Afore, rendimiento, patrimonio neto, RESICO, CFDI y hoja de la anual.
 - **Fase 3, ecosistema**: sincronización entre equipos sin servidor, multimoneda, proyecciones.
 - **Backlog sin fecha**: mover textos a traducciones e inglés.

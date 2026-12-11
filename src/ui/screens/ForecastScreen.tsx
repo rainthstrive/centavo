@@ -1,18 +1,28 @@
 import { useEffect, useState } from 'react';
 import { formatMoney } from '../../money/money';
-import { forecastMonth, type MonthForecast } from '../../repos/forecast';
+import { forecastChecks, forecastMonth, rememberForecast, type ForecastCheck, type MonthForecast } from '../../repos/forecast';
+import { listGoals, type GoalOverview } from '../../repos/goals';
 import { longDate } from '../../bills/reminders';
 import { useDb } from '../DbContext';
-import { about, monthEndText, forecastReasons, itemLine, planText, rangeText } from '../forecastText';
+import { about, checkLine, goalPace, monthEndText, monthNetText, forecastReasons, itemLine, planText, rangeText } from '../forecastText';
 import { today } from '../useMonth';
 
 /** ¿Con cuánto llego a fin de mes? El número, de dónde sale y lo que falta por pasar. */
 export function ForecastScreen() {
   const db = useDb();
   const [f, setF] = useState<MonthForecast | null>(null);
+  const [goals, setGoals] = useState<GoalOverview[]>([]);
+  const [checks, setChecks] = useState<ForecastCheck[]>([]);
 
   useEffect(() => {
-    forecastMonth(db, today()).then(setF);
+    (async () => {
+      const now = today();
+      const forecast = await forecastMonth(db, now);
+      await rememberForecast(db, forecast);
+      setGoals(await listGoals(db, now));
+      setChecks(await forecastChecks(db, now));
+      setF(forecast);
+    })().catch((err) => console.error(err));
   }, [db]);
 
   if (!f) return null;
@@ -28,6 +38,7 @@ export function ForecastScreen() {
   const cats = f.categories.filter((c) => c.typical > 0);
   const plan = planText(f);
   const onCard = f.items.filter((i) => !i.ownMoney);
+  const paces = goals.map((g) => goalPace(g, f.monthNet, f.today)).filter((x): x is string => x !== null);
   // Solo los días en que pasa algo, más el último, para que la lista se lea de un vistazo.
   const keyDays = f.plan.days.filter((d, n) => d.items.length > 0 || n === f.plan.days.length - 1);
   const money = (c: number) => (c < 0 ? `−${formatMoney(-c)}` : formatMoney(c));
@@ -142,6 +153,30 @@ export function ForecastScreen() {
           </ul>
         </section>
       )}
+      {goals.length > 0 && (
+        <section className="flex flex-col gap-2 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
+          <h2 className="text-2xl font-bold">🎯 Tus metas</h2>
+          <p className="text-lg">{monthNetText(f.monthNet)}</p>
+          {paces.map((p) => (
+            <p key={p} className="text-lg font-semibold">
+              {p}
+            </p>
+          ))}
+        </section>
+      )}
+
+      <section className="flex flex-col gap-2 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
+        <h2 className="text-2xl font-bold">¿Qué tanto acierta?</h2>
+        {checks.length ? (
+          checks.map((c) => (
+            <p key={c.month} className="text-lg">
+              {checkLine(c)}
+            </p>
+          ))
+        ) : (
+          <p className="text-lg text-stone-700">Guardamos lo que calculamos al empezar cada mes. Al cerrarlo te diremos qué tanto acertamos.</p>
+        )}
+      </section>
     </div>
   );
 }

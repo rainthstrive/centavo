@@ -8,7 +8,8 @@ import { listCategories } from './categories';
 import { addExpense, addIncome } from './transactions';
 import { addRecurring } from './recurring';
 import { addBill, payBill } from './bills';
-import { forecastMonth } from './forecast';
+import { forecastChecks, forecastMonth, rememberForecast } from './forecast';
+import { hitRate, shiftMonth } from '../forecast/calc';
 
 let db: Db;
 let bank: string;
@@ -50,6 +51,8 @@ describe('predicción de fin de mes', () => {
     expect(f.plan.lowest).toEqual({ date: '2026-12-14', balance: 19_000_00 });
     expect(f.plan.shortfall).toBeNull();
     expect(f.plan.days.at(-1)!.balance).toBe(f.end);
+    expect(f.monthNet).toBe(10_500_00); // empezó diciembre con 19,500 y terminaría con 30,000
+    expect(f.season).toBeNull();
     expect(f.billsWithoutAmount).toEqual(['Agua']);
     expect(f.items.map((i) => [i.date, i.name, i.kind, i.ownMoney])).toEqual([
       ['2026-12-14', 'Luz', 'bill', true],
@@ -101,5 +104,40 @@ describe('predicción de fin de mes', () => {
     const f = await forecastMonth(db, today);
     expect(f.plan.shortfall).toEqual({ date: '2026-12-14', names: ['Renta'], missing: 5_000_00 });
     expect(f.end).toBe(20_000_00 - 25_000_00 + 20_000_00);
+  });
+
+  it('temporadas: espera lo del mismo mes del año pasado y avisa del aguinaldo', async () => {
+    for (let i = 12; i >= 1; i--) {
+      const m = shiftMonth('2026-12', -i);
+      await addIncome(db, { accountId: bank, categoryId: cat['Sueldo']!, amount: 10_000_00, date: `${m}-01` });
+      await spend('Ropa', m === '2025-12' ? 3_000_00 : 800_00, `${m}-10`);
+    }
+    await addIncome(db, { accountId: bank, categoryId: cat['Aguinaldo']!, amount: 15_000_00, date: '2025-12-15' });
+    const f = await forecastMonth(db, today);
+    expect(f.season).toEqual({
+      month: '2025-12',
+      expenses: [{ name: 'Ropa', lastYear: 3_000_00, typical: 800_00 }],
+      extraIncome: [{ name: 'Aguinaldo', amount: 15_000_00 }],
+    });
+    expect(f.categories.find((c) => c.name === 'Ropa')!.expected).toBe(3_000_00);
+    expect(f.dailyOut).toBe(3_000_00);
+  });
+
+  it('guarda la primera predicción del mes y luego dice qué tanto acertó', async () => {
+    for (const m of ['09', '10', '11']) {
+      await spend('Súper y despensa', 4_000_00, `2026-${m}-03`);
+    }
+    await spend('Comida fuera', 1_000_00, '2026-11-20');
+    const nov = await forecastMonth(db, '2026-11-01');
+    expect(nov.monthsOfData).toBe(2);
+    await rememberForecast(db, nov);
+    await rememberForecast(db, { ...nov, categories: [] }); // la segunda no cambia la primera
+    await rememberForecast(db, await forecastMonth(db, today));
+
+    const checks = await forecastChecks(db, today);
+    expect(checks).toEqual([
+      { month: '2026-11', madeOn: '2026-11-01', predicted: 4_000_00, actual: 5_000_00, hit: hitRate(4_000_00, 5_000_00) },
+    ]);
+    expect(checks[0]!.hit).toBe(80);
   });
 });

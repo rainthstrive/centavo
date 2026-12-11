@@ -70,3 +70,19 @@ export function historyMonths(month: string, firstDate: string | null, max = 6):
 export function remainingInCategory(typical: Cents, spentSoFar: Cents, known: Cents): Cents {
   return Math.max(known, typical - spentSoFar, 0);
 }
+
+/**
+ * Temporadas: si el mismo mes del año pasado gastaste bastante más de lo normal en una categoría
+ * (diciembre, enero, regreso a clases), se espera lo del año pasado. Solo sube, nunca baja.
+ */
+export function seasonalTypical(typical: Cents, lastYear: Cents | null): Cents {
+  if (lastYear === null) return typical;
+  return lastYear > typical * 1.15 && lastYear - typical >= 200_00 ? lastYear : typical;
+}
+
+/** Qué tanto acertó: 100 % si gastaste justo lo calculado; baja según la diferencia. */
+export function hitRate(predicted: Cents, actual: Cents): number {
+  const base = Math.max(predicted, actual);
+  if (base <= 0) return 100;
+  return Math.max(0, Math.round((1 - Math.abs(actual - predicted) / base) * 100));
+}
