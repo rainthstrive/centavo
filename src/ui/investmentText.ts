@@ -14,6 +14,7 @@ export const investmentKinds: Record<InvestmentKind, { icon: string; label: stri
   fondo: { icon: '🧺', label: 'Fondo de inversión', hint: 'Del banco o de una operadora de fondos' },
   acciones: { icon: '📈', label: 'Acciones o ETF', hint: 'En una casa de bolsa' },
   ppr: { icon: '🧓', label: 'Plan Personal de Retiro (PPR)', hint: 'Ahorro para el retiro que puedes deducir' },
+  afore: { icon: '🪙', label: 'Afore', hint: 'Tu cuenta para el retiro del IMSS o del ISSSTE' },
   otra: { icon: '💼', label: 'Otra inversión', hint: 'Pagarés, cajas de ahorro, etc.' },
 };
 
@@ -55,5 +56,11 @@ export const liquidityText: Record<InvestmentKind, string> = {
   fondo: 'Se puede sacar, normalmente en pocos días.',
   acciones: 'Se puede vender cuando quieras, pero su valor sube y baja.',
   ppr: 'Es para tu retiro: si lo sacas antes de los 65 años, pagas impuestos sobre lo que sacas.',
+  afore: 'Es para tu retiro. Lo que metes por tu cuenta se puede retirar según las reglas de tu Afore.',
   otra: 'Revisa en tu contrato cuándo lo puedes sacar.',
 };
+
+/** En la Afore, lo que la persona metió por su cuenta (con "Pasar dinero"). */
+export function aforeVoluntaryText(contributed: Cents): string {
+  return contributed > 0 ? `Has metido por tu cuenta ${formatMoney(contributed)}` : 'Aún no anotas aportaciones voluntarias';
+}

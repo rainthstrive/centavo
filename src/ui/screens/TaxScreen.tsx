@@ -3,12 +3,14 @@ import { Link } from 'react-router';
 import { formatMoney, parseAmount } from '../../money/money';
 import { listAccounts, type Account } from '../../repos/accounts';
 import {
+  addDeduction,
   deleteDeduction,
   getTaxYear,
   listDeductions,
   markFiled,
   markRefundPaid,
   markRefundRejected,
+  retirementTransfers,
   undoRefund,
   unmarkFiled,
   type Deduction,
@@ -23,6 +25,7 @@ import { fullDate } from '../goalText';
 import { MoneyInput } from '../MoneyInput';
 import { kindInfo, useTaxYear } from '../taxText';
 import { today } from '../useMonth';
+import { UndoToast } from '../UndoToast';
 
 /** Centavos a texto para un campo editable; cero se deja vacío. */
 const toText = (c: number) => (c ? String(c / 100) : '');
@@ -35,12 +38,34 @@ export function TaxScreen() {
   const [record, setRecord] = useState<TaxYearRecord | null>(null);
   const [deductions, setDeductions] = useState<Deduction[]>([]);
   const [confirmId, setConfirmId] = useState<string | null>(null);
+  /** Lo que se pasó este año a PPR o Afore con "Pasar dinero". */
+  const [moved, setMoved] = useState(0);
+  const [movedMsg, setMovedMsg] = useState('');
+  const [movedId, setMovedId] = useState<string | null>(null);
 
   /** Lee lo capturado del año y sus deducciones. */
   async function load() {
     const [r, d] = await Promise.all([getTaxYear(db, year), listDeductions(db, year)]);
     setRecord(r);
     setDeductions(d);
+    setMoved(await retirementTransfers(db, year));
+  }
+
+  /** Anota como deducción de PPR lo que se pasó a PPR o Afore y aún no está anotado. */
+  async function claimMoved(amount: number) {
+    const date = year === Number(today().slice(0, 4)) ? today() : `${year}-12-31`;
+    setMovedId(await addDeduction(db, { kind: 'retirement', amount, date, description: 'Desde Pasar dinero' }));
+    setMovedMsg(`Anotamos ${formatMoney(amount)} como deducción para tu retiro`);
+    await load();
+  }
+
+  /** Quita la deducción recién anotada. */
+  async function undoMoved() {
+    if (!movedId) return;
+    await deleteDeduction(db, movedId);
+    setMovedId(null);
+    setMovedMsg('Listo, lo quitamos');
+    await load();
   }
 
   useEffect(() => {
@@ -65,6 +90,8 @@ export function TaxScreen() {
   const ppr = pprRoom(record, deductions, tables);
   const hasSalary = record.taxable > 0;
   const saved = result.taxWithoutDeductions - result.tax;
+  const claimedRetirement = deductions.filter((d) => d.kind === 'retirement').reduce((s, d) => s + d.amount, 0);
+  const missing = moved - claimedRetirement;
 
   return (
     <div className="flex flex-col gap-6">
@@ -122,6 +149,22 @@ export function TaxScreen() {
           y deducirlo. Te ahorrarías cerca de <strong>{formatMoney(ppr.saving)}</strong> de impuesto.
         </section>
       )}
+
+      {missing > 0 && (
+        <section className="flex flex-col gap-3 rounded-2xl bg-white p-4 text-lg ring-2 ring-sky-700">
+          <p>
+            🧓 Este año pasaste <strong>{formatMoney(moved)}</strong> a tu PPR o Afore, y tienes anotados{' '}
+            {formatMoney(claimedRetirement)} como deducción para el retiro.
+          </p>
+          <p className="text-base text-stone-700">
+            En la Afore solo se deduce la aportación complementaria de retiro; si fue ahorro de corto plazo, no lo anotes.
+          </p>
+          <button type="button" onClick={() => claimMoved(missing)} className="min-h-16 rounded-2xl bg-emerald-800 px-5 text-xl font-bold text-white">
+            Anotar {formatMoney(missing)} como deducción
+          </button>
+        </section>
+      )}
+      <UndoToast message={movedMsg} onUndo={movedId ? undoMoved : undefined} />
 
       <section className="flex flex-col gap-3">
         <h2 className="text-2xl font-bold">Gastos que puedes deducir</h2>

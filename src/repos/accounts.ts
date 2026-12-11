@@ -11,9 +11,13 @@ import type { Cents } from '../money/money';
 /** Tipos de cuenta. `credit` y `loan` son deudas: su saldo negativo es lo que se debe. */
 export type AccountType = 'cash' | 'debit' | 'credit' | 'investment' | 'loan';
 
-/** Qué clase de inversión es. Solo sirve para el icono y el texto; todas se calculan igual. */
-export type InvestmentKind = 'cetes' | 'fondo' | 'acciones' | 'ppr' | 'otra';
-export const INVESTMENT_KINDS: InvestmentKind[] = ['cetes', 'fondo', 'acciones', 'ppr', 'otra'];
+/**
+ * Qué clase de inversión es. Todas se calculan igual; cambia el icono, el texto y si se puede sacar (PPR y Afore
+ * son para el retiro). En la Afore el saldo crece también con lo que ponen tu patrón y el gobierno, por eso ahí
+ * no se habla de ganancia: lo aportado es solo lo voluntario.
+ */
+export type InvestmentKind = 'cetes' | 'fondo' | 'acciones' | 'ppr' | 'afore' | 'otra';
+export const INVESTMENT_KINDS: InvestmentKind[] = ['cetes', 'fondo', 'acciones', 'ppr', 'afore', 'otra'];
 
 /** Una cuenta con su saldo de hoy, en centavos. */
 export interface Account {

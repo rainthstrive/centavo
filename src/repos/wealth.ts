@@ -3,12 +3,12 @@ import type { Cents } from '../money/money';
 import { addMonths } from '../bills/dates';
 import { shiftMonth } from '../forecast/calc';
 import { isSpendable, listAccounts } from './accounts';
-import { listValues, valueAsOf, type InvestmentMove } from './investments';
+import { isLocked, listValues, valueAsOf, type InvestmentMove } from './investments';
 
 /**
  * Patrimonio neto: todo lo que tienes menos todo lo que debes.
  *
- * Tienes: efectivo y bancos, lo que valen tus inversiones y tu subcuenta de vivienda Infonavit (si la anotaste en
+ * Tienes: efectivo y bancos, lo que valen tus inversiones, lo que llevas para el retiro (Afore y PPR) y tu subcuenta de vivienda Infonavit (si la anotaste en
  * la meta de casa). Debes: tarjetas de crédito y préstamos. Lo apartado para metas no se suma aparte porque ese
  * dinero ya está en tus cuentas.
  */
@@ -16,7 +16,10 @@ import { listValues, valueAsOf, type InvestmentMove } from './investments';
 /** Las partes del patrimonio de hoy. `debts` va en positivo: lo que debes. */
 export interface NetWorth {
   cash: Cents;
+  /** Inversiones que se pueden sacar (CETES, fondos, acciones, otra). */
   investments: Cents;
+  /** Para el retiro: Afore y PPR. */
+  retirement: Cents;
   infonavit: Cents;
   debts: Cents;
   total: Cents;
@@ -62,23 +65,26 @@ export async function netWorth(db: Db, today: string): Promise<{ now: NetWorth; 
   const at = (date: string) => {
     let cash = 0;
     let investments = 0;
+    let retirement = 0;
     let debts = 0;
     for (const a of accounts) {
       const own = movesBy.get(a.id) ?? [];
       if (a.type === 'investment') {
-        investments += valueAsOf(a, own, valuesBy.get(a.id) ?? [], date).value;
+        const v = valueAsOf(a, own, valuesBy.get(a.id) ?? [], date).value;
+        if (isLocked(a.investmentKind ?? 'otra')) retirement += v;
+        else investments += v;
         continue;
       }
       const balance = a.openingBalance + own.filter((m) => m.date <= date).reduce((s, m) => s + m.amount, 0);
       if (isSpendable(a)) cash += balance;
       else debts -= balance; // tarjetas y préstamos: el saldo negativo es lo que se debe
     }
-    return { cash, investments, debts };
+    return { cash, investments, retirement, debts };
   };
 
   // Hoy cuenta todo lo registrado, aunque tenga fecha futura, para que cuadre con Mis cuentas.
   const parts = at('9999-12-31');
-  const now: NetWorth = { ...parts, infonavit, total: parts.cash + parts.investments + infonavit - parts.debts };
+  const now: NetWorth = { ...parts, infonavit, total: parts.cash + parts.investments + parts.retirement + infonavit - parts.debts };
 
   // Desde el mes en que empezaste a anotar (primera cuenta o primer movimiento), máximo 12 meses atrás.
   const [created] = await db.query<{ first: string | null }>('SELECT MIN(substr(created_at, 1, 10)) AS first FROM accounts');
@@ -91,7 +97,7 @@ export async function netWorth(db: Db, today: string): Promise<{ now: NetWorth; 
     if (m < first) continue;
     const date = i === 0 ? today : addMonths(`${m}-01`, 0, 31);
     const p = at(i === 0 ? '9999-12-31' : date);
-    history.push({ month: m, date, total: p.cash + p.investments - p.debts });
+    history.push({ month: m, date, total: p.cash + p.investments + p.retirement - p.debts });
   }
   const prev = history.length >= 2 ? history[history.length - 2]! : null;
   const current = history[history.length - 1];

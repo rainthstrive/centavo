@@ -335,13 +335,13 @@ function InvestmentsSection({ goal, onChange }: { goal: GoalOverview; onChange: 
             {goal.locked > 0 && (
               <>
                 <div className="flex justify-between gap-3"><dt>Puedes usar ya</dt><dd className="whitespace-nowrap font-bold">{formatMoney(usable)}</dd></div>
-                <div className="flex justify-between gap-3"><dt>Guardado para tu retiro (PPR)</dt><dd className="whitespace-nowrap font-bold">{formatMoney(goal.locked)}</dd></div>
+                <div className="flex justify-between gap-3"><dt>Guardado para tu retiro (PPR o Afore)</dt><dd className="whitespace-nowrap font-bold">{formatMoney(goal.locked)}</dd></div>
               </>
             )}
           </dl>
           {goal.locked > 0 && goal.kind === 'home' && (
             <p className="rounded-xl bg-amber-50 px-3 py-2 text-lg font-semibold text-amber-950 ring-2 ring-amber-700">
-              ⚠️ Tu PPR cuenta en lo que llevas, pero si lo usas para el enganche antes de los 65 años pagarás impuestos por sacarlo.
+              ⚠️ Tu PPR o Afore cuenta en lo que llevas, pero no es para el enganche: el PPR paga impuestos si lo sacas antes de los 65 años y la Afore se usa al pensionarte.
             </p>
           )}
           <ul className="flex flex-col gap-3">

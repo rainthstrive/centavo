@@ -53,6 +53,7 @@ export function WealthScreen() {
         <ul className="rounded-2xl bg-white px-4 ring-1 ring-stone-200">
           {row('💵', 'Efectivo y bancos', now.cash, now.cash < 0)}
           {now.investments !== 0 && row('📈', 'Inversiones (lo que valen hoy)', now.investments)}
+          {now.retirement !== 0 && row('🧓', 'Para tu retiro (Afore y PPR)', now.retirement)}
           {now.infonavit !== 0 && row('🏠', 'Subcuenta Infonavit', now.infonavit)}
           {now.debts > 0 && row('💳', 'Deuda de tarjetas', now.debts, true)}
         </ul>

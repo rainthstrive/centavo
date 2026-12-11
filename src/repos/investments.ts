@@ -94,17 +94,21 @@ export function summarizeInvestment(account: Account, moves: InvestmentMove[], v
     value,
     gain,
     gainBp: gainBasisPoints(gain, contributed),
-    // Sin un valor anotado no hay ganancia que medir.
-    annualBp: last ? annualReturn(flows, value, today) : null,
+    // Sin un valor anotado no hay ganancia que medir; en la Afore tampoco (ver measuresGain).
+    annualBp: last && measuresGain(account.investmentKind ?? 'otra') ? annualReturn(flows, value, today) : null,
     valuedOn: last?.date ?? null,
   };
 }
 
 /**
- * ¿Se puede sacar sin castigo? El PPR es para el retiro: sacarlo antes de los 65 años (salvo invalidez) hace que
- * pagues impuestos sobre lo que sacas. Las demás se pueden sacar, aunque algunas tardan o cambian de valor.
+ * ¿Se puede sacar sin castigo? El PPR y la Afore son para el retiro: sacar el PPR antes de los 65 años (salvo
+ * invalidez) hace que pagues impuestos sobre lo que sacas, y la Afore se usa al pensionarte. Las demás se pueden
+ * sacar, aunque algunas tardan o cambian de valor.
  */
-export const isLocked = (kind: InvestmentKind) => kind === 'ppr';
+export const isLocked = (kind: InvestmentKind) => kind === 'ppr' || kind === 'afore';
+
+/** En la Afore el saldo crece con lo del patrón y el gobierno, no solo con rendimientos: no se mide ganancia. */
+export const measuresGain = (kind: InvestmentKind) => kind !== 'afore';
 
 /** Columnas de investment_values con los nombres que usa la app. */
 const valueCols = 'id, account_id AS accountId, date, value, created_at AS createdAt';
@@ -144,9 +148,12 @@ export async function listInvestments(db: Db, today: string): Promise<Investment
 
 /** Suma de todas las inversiones: aportado, valor y ganancia. */
 export function investmentTotals(list: Investment[]) {
-  const contributed = list.reduce((s, i) => s + i.contributed, 0);
   const value = list.reduce((s, i) => s + i.value, 0);
-  return { contributed, value, gain: value - contributed, gainBp: gainBasisPoints(value - contributed, contributed) };
+  // La ganancia solo se mide donde tiene sentido (no en la Afore).
+  const measured = list.filter((i) => measuresGain(i.kind));
+  const contributed = measured.reduce((s, i) => s + i.contributed, 0);
+  const gain = measured.reduce((s, i) => s + i.value, 0) - contributed;
+  return { contributed, value, gain, gainBp: gainBasisPoints(gain, contributed) };
 }
 
 /**
