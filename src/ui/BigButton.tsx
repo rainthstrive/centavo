@@ -6,6 +6,7 @@ export function BigLink({
   icon,
   label,
   detail,
+  detailTone = 'warn',
   primary = false,
 }: {
   to: string;
@@ -13,6 +14,7 @@ export function BigLink({
   label: string;
   /** Línea extra debajo del texto, por ejemplo "2 recibos por vencer". */
   detail?: string;
+  detailTone?: 'warn' | 'info';
   primary?: boolean;
 }) {
   return (
@@ -25,7 +27,9 @@ export function BigLink({
       <span aria-hidden="true" className="text-3xl">{icon}</span>
       <span className="flex flex-col">
         {label}
-        {detail && <span className="text-lg font-bold text-amber-900">{detail}</span>}
+        {detail && (
+          <span className={`text-lg ${detailTone === 'warn' ? 'font-bold text-amber-900' : 'font-normal text-stone-700'}`}>{detail}</span>
+        )}
       </span>
     </Link>
   );

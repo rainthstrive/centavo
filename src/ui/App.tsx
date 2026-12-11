@@ -4,12 +4,14 @@ import { Layout } from './Layout';
 import { HomeScreen } from './screens/HomeScreen';
 import { ExpenseScreen } from './screens/ExpenseScreen';
 import { SummaryScreen } from './screens/SummaryScreen';
-import { ComingSoonScreen } from './screens/ComingSoonScreen';
 import { BillsScreen } from './screens/BillsScreen';
 import { AddBillScreen } from './screens/AddBillScreen';
 import { BillDetailScreen } from './screens/BillDetailScreen';
 import { BudgetListScreen } from './screens/BudgetListScreen';
 import { BudgetEditScreen } from './screens/BudgetEditScreen';
+import { GoalsScreen } from './screens/GoalsScreen';
+import { NewGoalScreen } from './screens/NewGoalScreen';
+import { GoalDetailScreen } from './screens/GoalDetailScreen';
 
 export function App() {
   return (
@@ -22,7 +24,9 @@ export function App() {
             <Route path="recibos" element={<BillsScreen />} />
             <Route path="recibos/nuevo" element={<AddBillScreen />} />
             <Route path="recibos/:id" element={<BillDetailScreen />} />
-            <Route path="metas" element={<ComingSoonScreen text="soon.goals" />} />
+            <Route path="metas" element={<GoalsScreen />} />
+            <Route path="metas/nueva" element={<NewGoalScreen />} />
+            <Route path="metas/:id" element={<GoalDetailScreen />} />
             <Route path="resumen" element={<SummaryScreen />} />
             <Route path="presupuesto" element={<BudgetListScreen />} />
             <Route path="presupuesto/:categoryId" element={<BudgetEditScreen />} />
