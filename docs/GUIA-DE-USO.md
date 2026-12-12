@@ -8,7 +8,7 @@ Todo lo que anotas se queda en tu teléfono: la app no se conecta a Internet y n
 1. **Lo importante es anotar.** Centavo solo sabe lo que le dices. Un gasto anotado el mismo día toma
    10 segundos; uno de hace dos semanas ya no te acuerdas cuánto fue.
 2. **Nada se rompe.** Todo se puede deshacer o cambiar después. Si te equivocas, toca **Deshacer** en el mensaje
-   que sale abajo, o borra el movimiento desde el Resumen.
+   que sale abajo, o borra el movimiento desde **Mis movimientos**.
 3. **Haz respaldo.** Si pierdes o cambias de teléfono, tus datos solo regresan con un respaldo. La app te lo
    recuerda cada semana.
 
@@ -45,7 +45,8 @@ Todo lo que anotas se queda en tu teléfono: la app no se conecta a Internet y n
 1. Durante un mes, anota **todo**, aunque sean $15 de un café. Usa **dónde** (Oxxo, el súper, la tiendita) para
    que la app aprenda tus categorías.
 2. Al terminar el mes, abre **Ver en qué gasto**: verás cuánto te llegó, cuánto gastaste, qué porcentaje ahorraste,
-   tus categorías más altas y dónde gastaste más.
+   tus categorías más altas y dónde gastaste más. En cada categoría, **Ver estos gastos** te lleva a la lista de
+   esos gastos, día por día.
 3. Si una categoría te sorprende (comida fuera, por ejemplo), ponle un límite: **Ver en qué gasto** → límites.
    Centavo te avisa al llegar al 80 % y al pasarte, justo cuando registras el gasto.
 4. Usa **etiquetas** para separar lo que no es de todos los meses: «Vacaciones», «Boda de mi prima»,

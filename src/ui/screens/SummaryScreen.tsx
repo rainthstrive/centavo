@@ -5,26 +5,18 @@ import { formatMoney } from '../../money/money';
 import { budgetOverview, setBudget, type BudgetLine } from '../../repos/budgets';
 import { spendByTag, topPayees, type LabelTotal } from '../../repos/labels';
 import { listAccounts, ownMoney } from '../../repos/accounts';
-import {
-  listMovements,
-  monthlyTotals,
-  removeTransaction,
-  restoreTransaction,
-  savingsRate,
-  shiftMonth,
-  type MonthTotals,
-  type Movement,
-} from '../../repos/transactions';
+import { listMovements, monthlyTotals, savingsRate, type MonthTotals, type Movement } from '../../repos/transactions';
 import { BigLink } from '../BigButton';
 import { describeBudget, monthLabel, shortMonthLabel } from '../budgetText';
 import { useDb } from '../DbContext';
-import { fullDate } from '../goalText';
+import { MonthNav } from '../MonthNav';
+import { dayLabel, movementAmount, movementKind, movementSubtitle, movementTitle, oneLinePerTransfer } from '../movementText';
 import { UndoToast } from '../UndoToast';
-import { currentMonth } from '../useMonth';
+import { currentMonth, today } from '../useMonth';
 
 /** Lo que manda la pantalla de límites al regresar, para mostrar el mensaje y poder deshacer. */
 type BudgetChange = { message: string; categoryId: string; previous: number | null };
-/** Una acción que se puede deshacer, con su mensaje. */
+/** Un límite cambiado que se puede deshacer, con su mensaje. */
 type Undo = { message: string; run: () => Promise<void> };
 
 /** Cuánto entró, cuánto salió y en qué, mes por mes. Legible sin saber leer gráficas. */
@@ -45,7 +37,6 @@ export function SummaryScreen() {
   const [byTag, setByTag] = useState<LabelTotal[]>([]);
   const [byPayee, setByPayee] = useState<LabelTotal[]>([]);
   const [haveNow, setHaveNow] = useState<number | null>(null);
-  const [confirmId, setConfirmId] = useState<string | null>(null);
   const [undo, setUndo] = useState<Undo | null>(
     change ? { message: change.message, run: () => setBudget(db, change.categoryId, thisMonth, change.previous ?? 0) } : null,
   );
@@ -68,12 +59,11 @@ export function SummaryScreen() {
     setLines(l);
     setTrend(tr);
     setTotals(tot!);
-    setMoves(mv);
+    setMoves(oneLinePerTransfer(mv));
   }
 
   useEffect(() => {
     load();
-    setConfirmId(null);
   }, [db, month]);
 
   /** Cambia de mes (queda en la dirección como `?mes=2026-11`). */
@@ -84,24 +74,13 @@ export function SummaryScreen() {
     window.scrollTo(0, 0);
   }
 
-  /** Ejecuta el Deshacer pendiente (un límite cambiado o un movimiento borrado). */
+  /** Ejecuta el Deshacer pendiente (un límite cambiado). */
   async function runUndo() {
     if (!undo) return;
     await undo.run();
     if (change) navigate({ search: location.search }, { replace: true, state: null });
     setUndo(null);
     setMessage(t('expense.undone'));
-    await load();
-  }
-
-  /** Borra un movimiento (y la otra mitad si era transferencia) con opción de deshacer. */
-  async function remove(id: string) {
-    const rows = await removeTransaction(db, id);
-    setConfirmId(null);
-    if (rows.length) {
-      setUndo({ message: t('stats.deleted'), run: () => restoreTransaction(db, rows) });
-      setMessage(t('stats.deleted'));
-    }
     await load();
   }
 
@@ -119,20 +98,7 @@ export function SummaryScreen() {
     <div className="flex flex-col gap-6">
       <h1 className="text-3xl font-bold">{t('summary.title')}</h1>
 
-      <nav aria-label="Elegir mes" className="flex items-center justify-between gap-2">
-        <button type="button" onClick={() => goTo(shiftMonth(month, -1))} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-lg font-semibold">
-          <span aria-hidden="true">◀ </span>{t('stats.prev')}
-        </button>
-        <p aria-live="polite" className="text-center text-xl font-bold">{monthLabel(month)}</p>
-        <button
-          type="button"
-          onClick={() => goTo(shiftMonth(month, 1))}
-          disabled={month >= thisMonth}
-          className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-lg font-semibold disabled:invisible"
-        >
-          {t('stats.next')}<span aria-hidden="true"> ▶</span>
-        </button>
-      </nav>
+      <MonthNav month={month} lastMonth={thisMonth} onChange={goTo} />
 
       <section className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
         <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-xl">
@@ -170,20 +136,25 @@ export function SummaryScreen() {
             const b = describeBudget(l);
             const fill = l.limit !== null ? Math.min(1, l.spent / l.limit) : l.spent / maxSpent;
             return (
-              <li key={l.categoryId}>
-                <Link to={`/presupuesto/${l.categoryId}`} className="flex flex-col gap-2 rounded-2xl border-2 border-stone-300 bg-white p-4">
-                  <span className="flex items-baseline justify-between gap-3 text-xl">
-                    <span className="font-semibold"><span aria-hidden="true">{l.icon} </span>{l.name}</span>
-                    <span className="font-bold">{formatMoney(l.spent)}</span>
-                  </span>
-                  <span aria-hidden="true" className="relative block h-4 rounded-full bg-stone-200">
-                    <span className={`absolute inset-y-0 left-0 rounded-full ${b?.bar ?? 'bg-emerald-700'}`} style={{ width: `${fill * 100}%` }} />
-                  </span>
-                  {b && <span className={`text-lg ${b.textClass}`}>{b.text}</span>}
-                  <span className="text-lg font-bold text-emerald-900 underline">
+              <li key={l.categoryId} className="flex flex-col gap-2 rounded-2xl border-2 border-stone-300 bg-white p-4">
+                <span className="flex items-baseline justify-between gap-3 text-xl">
+                  <span className="font-semibold"><span aria-hidden="true">{l.icon} </span>{l.name}</span>
+                  <span className="font-bold">{formatMoney(l.spent)}</span>
+                </span>
+                <span aria-hidden="true" className="relative block h-4 rounded-full bg-stone-200">
+                  <span className={`absolute inset-y-0 left-0 rounded-full ${b?.bar ?? 'bg-emerald-700'}`} style={{ width: `${fill * 100}%` }} />
+                </span>
+                {b && <span className={`text-lg ${b.textClass}`}>{b.text}</span>}
+                <span className="flex flex-wrap gap-x-6 gap-y-1">
+                  {l.spent > 0 && (
+                    <Link to={movementsLink(month, `cat=${l.categoryId}`)} className="flex min-h-12 items-center text-lg font-bold text-emerald-900 underline">
+                      {t('movements.seeCategory')}
+                    </Link>
+                  )}
+                  <Link to={`/presupuesto/${l.categoryId}`} className="flex min-h-12 items-center text-lg font-bold text-emerald-900 underline">
                     {l.limit === null ? t('budget.set') : t('budget.change')}
-                  </span>
-                </Link>
+                  </Link>
+                </span>
               </li>
             );
           })}
@@ -221,60 +192,44 @@ export function SummaryScreen() {
       <section className="flex flex-col gap-3">
         <h2 className="text-2xl font-bold">{t('stats.movements')}</h2>
         {moves.length === 0 && <p className="text-xl">{t('stats.noMovements')}</p>}
-        <ul className="flex flex-col gap-3">
-          {moves.map((m) => (
-            <li key={m.id} className="flex flex-col gap-2 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
-              <span className="flex items-baseline justify-between gap-3 text-lg">
-                <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">
-                  {m.transferAccount ? (
-                    <><span aria-hidden="true">🔁 </span>{m.amount < 0 ? `Pasaste a ${m.transferAccount}` : `Llegó de ${m.transferAccount}`}</>
-                  ) : (
-                    <><span aria-hidden="true">{m.icon} </span>{m.payee ?? m.categoryName ?? '—'}</>
-                  )}
-                </span>
-                <span className={`shrink-0 font-bold ${m.amount > 0 && !m.transferAccount ? 'text-emerald-900' : ''}`}>
-                  {m.amount > 0 ? '+ ' : '− '}{formatMoney(Math.abs(m.amount))}
-                </span>
+        {/* Solo los últimos; la lista completa, con filtros y borrar, está en "Mis movimientos". */}
+        <ul className="flex flex-col gap-2">
+          {moves.slice(0, RECENT).map((m) => (
+            <li key={m.id} className="grid grid-cols-[1fr_auto] gap-x-3 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+              <span className="min-w-0 text-lg font-semibold [overflow-wrap:anywhere]">
+                <span aria-hidden="true">{movementKind(m) === 'transfer' ? '🔁' : m.icon} </span>
+                {movementTitle(m)}
               </span>
-              <span className="text-stone-700">
-                {fullDate(m.date)} · {m.accountName}
-                {m.payee && m.categoryName && !m.transferAccount ? ` · ${m.categoryName}` : ''}
+              <span className={`text-right text-lg font-bold tabular-nums ${movementKind(m) === 'income' ? 'text-emerald-900' : ''}`}>
+                {movementAmount(m)}
               </span>
-              {m.tag && <span className="self-start rounded-full bg-stone-100 px-3 py-1 text-base ring-1 ring-stone-300">🏷️ {m.tag}</span>}
-              {m.splitParts && <span className="text-stone-700">✂️ Parte de un gasto dividido en {m.splitParts}</span>}
-              {m.fromBill ? (
-                <span className="text-stone-700">{t('stats.fromBill')}</span>
-              ) : confirmId === m.id ? (
-                <span role="group" aria-label={t('stats.deleteConfirm')} className="flex flex-col gap-2 rounded-xl bg-red-50 p-3 ring-2 ring-red-700">
-                  <span className="text-lg font-semibold text-red-900">
-                    {t('stats.deleteConfirm')}
-                    {m.transferAccount ? ` También se quita de ${m.transferAccount}.` : ''}
-                    {m.splitParts ? ` Se quita el gasto completo, con sus ${m.splitParts} partes.` : ''}
-                  </span>
-                  <span className="grid grid-cols-2 gap-2">
-                    <button type="button" onClick={() => remove(m.id)} className="min-h-14 rounded-xl bg-red-800 px-3 text-lg font-bold text-white">
-                      {t('stats.deleteYes')}
-                    </button>
-                    <button type="button" onClick={() => setConfirmId(null)} className="min-h-14 rounded-xl border-2 border-stone-400 bg-white px-3 text-lg font-semibold">
-                      {t('stats.deleteNo')}
-                    </button>
-                  </span>
-                </span>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setConfirmId(m.id)}
-                  className="min-h-12 self-start rounded-xl border-2 border-stone-400 bg-white px-4 text-lg font-semibold"
-                >
-                  🗑️ {t('stats.delete')}
-                </button>
-              )}
+              <span className="col-span-2 text-base text-stone-700 [overflow-wrap:anywhere]">
+                {dayLabel(m.date, today())} · {movementSubtitle(m)}
+              </span>
             </li>
           ))}
         </ul>
+        {moves.length > 0 && (
+          <BigLink
+            to={movementsLink(month)}
+            icon="🗒️"
+            label={t('movements.seeAll')}
+            detail={`${moves.length} en ${monthLabel(month).toLowerCase()}`}
+            detailTone="info"
+          />
+        )}
       </section>
     </div>
   );
+}
+
+/** Cuántos movimientos recientes se ven en el Resumen antes del botón a la lista completa. */
+const RECENT = 3;
+
+/** Dirección de "Mis movimientos" para un mes ('YYYY-MM'), con filtros extra (por ejemplo 'cat=…'). */
+function movementsLink(month: string, extra?: string): string {
+  const q = [month === currentMonth() ? null : `mes=${month}`, extra].filter(Boolean).join('&');
+  return q ? `/movimientos?${q}` : '/movimientos';
 }
 
 /** Barra horizontal proporcional a `value` frente a `max`, con la cantidad escrita a un lado. */
