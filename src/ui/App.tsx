@@ -11,6 +11,7 @@ import { CardScreen } from './screens/CardScreen';
 import { BackupScreen } from './screens/BackupScreen';
 import { AccountsScreen } from './screens/AccountsScreen';
 import { AccountEditScreen } from './screens/AccountEditScreen';
+import { MovementsScreen } from './screens/MovementsScreen';
 import { SummaryScreen } from './screens/SummaryScreen';
 import { BillsScreen } from './screens/BillsScreen';
 import { AddBillScreen } from './screens/AddBillScreen';
@@ -72,6 +73,7 @@ export function App() {
             <Route path="fijos/:id" element={<RecurringEditScreen />} />
             <Route path="prevision" element={<ForecastScreen />} />
             <Route path="resumen" element={<SummaryScreen />} />
+            <Route path="movimientos" element={<MovementsScreen />} />
             <Route path="presupuesto" element={<BudgetListScreen />} />
             <Route path="presupuesto/:categoryId" element={<BudgetEditScreen />} />
           </Route>

@@ -97,7 +97,7 @@ Reglas de dominio que conviene saber, por tema.
   transferencias no se importan. Todo entra en una transacción y Deshacer borra esos ids.
 - **Gastos divididos:** un ticket con varias categorías son varios gastos normales, uno por categoría, con el mismo
   `split_id` (`addSplitExpense`). Por eso el resumen, los límites, la predicción y el CSV no necesitan nada especial.
-  Borrar una parte desde el Resumen borra el gasto completo, y Deshacer lo regresa igual. Un gasto dividido no se
+  Borrar una parte desde Mis movimientos borra el gasto completo, y Deshacer lo regresa igual. Un gasto dividido no se
   puede marcar a meses sin intereses. En la pantalla, la categoría elegida arriba se queda con lo que no se repartió
   (`src/ui/split.ts`).
 

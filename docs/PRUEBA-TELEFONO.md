@@ -75,6 +75,8 @@ Marca cada punto; si no sabes qué hace una función, [la guía de uso](GUIA-DE-
 
 **Uso**
 
+- [ ] Inicio → Mis movimientos: lo de hoy sale bajo "Hoy"; al tocar un gasto se ven sus detalles y se puede borrar y deshacer. Una transferencia sale en una sola línea.
+- [ ] Resumen → en una categoría, "Ver estos gastos" abre Mis movimientos ya filtrado.
 - [ ] El gesto de regresar (deslizar desde la orilla) vuelve a la pantalla anterior y no cierra la app.
 - [ ] Letras y botones se leen bien con el tamaño de letra del sistema en "Grande".
 - [ ] TalkBack lee los botones con su texto.

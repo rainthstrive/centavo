@@ -180,8 +180,11 @@ export function savingsRate(t: Pick<MonthTotals, 'income' | 'expense'>): number 
 /** Un movimiento listo para mostrarse en el Resumen. */
 export interface Movement {
   id: string;
+  /** Fecha del movimiento, 'YYYY-MM-DD'. */
   date: string;
+  /** En centavos: negativo si salió dinero, positivo si entró. */
   amount: Cents;
+  categoryId: string | null;
   categoryName: string | null;
   icon: string | null;
   accountName: string;
@@ -190,6 +193,8 @@ export interface Movement {
   tag: string | null;
   /** Los pagos de recibos se deshacen desde el recibo, para no dejar el recibo marcado como pagado. */
   fromBill: boolean;
+  /** Si es una transferencia, el id que comparten sus dos mitades (si no, null). */
+  transferId: string | null;
   /** En una transferencia, la otra cuenta (a dónde fue o de dónde vino el dinero). */
   transferAccount: string | null;
   /** Si es parte de un gasto dividido, en cuántas partes se dividió (si no, null). */
@@ -199,7 +204,8 @@ export interface Movement {
 /** Movimientos del mes, del más reciente al más viejo. */
 export function listMovements(db: Db, month: string): Promise<Movement[]> {
   return db.query<Movement>(
-    `SELECT t.id, t.date, t.amount, c.name AS categoryName, c.icon, a.name AS accountName, t.note, t.payee, t.tag,
+    `SELECT t.id, t.date, t.amount, t.category_id AS categoryId, c.name AS categoryName, c.icon, a.name AS accountName, t.note, t.payee, t.tag,
+            t.transfer_id AS transferId,
             EXISTS (SELECT 1 FROM bill_payments p WHERE p.transaction_id = t.id) AS fromBill,
             (SELECT oa.name FROM transactions o JOIN accounts oa ON oa.id = o.account_id
               WHERE o.transfer_id = t.transfer_id AND o.id <> t.id) AS transferAccount,

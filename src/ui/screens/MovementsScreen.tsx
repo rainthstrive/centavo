@@ -1,0 +1,338 @@
+/**
+ * Pantalla "Mis movimientos" (`#/movimientos`): todo lo que gastaste, te llegó o pasaste entre cuentas en un mes,
+ * agrupado por día, con filtros, búsqueda y, al tocar una línea, sus detalles y el botón para borrarla (con Deshacer).
+ *
+ * Se puede abrir ya filtrada desde la dirección: `?mes=2026-11`, `?ver=gastos|ingresos|cuentas` y `?cat=<id>`.
+ */
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
+import { t } from '../../i18n';
+import { formatMoney } from '../../money/money';
+import { listCategories, type Category } from '../../repos/categories';
+import { listMovements, removeTransaction, restoreTransaction, type Movement } from '../../repos/transactions';
+import { Choice } from '../Choice';
+import { useDb } from '../DbContext';
+import { fullDate } from '../goalText';
+import { MonthNav } from '../MonthNav';
+import {
+  filterMovements,
+  groupByDay,
+  listTotalText,
+  movementAmount,
+  movementKind,
+  movementSubtitle,
+  movementTitle,
+  oneLinePerTransfer,
+  type MovementFilter,
+} from '../movementText';
+import { UndoToast } from '../UndoToast';
+import { currentMonth, today } from '../useMonth';
+
+/** Cómo se escribe cada filtro en la dirección (`?ver=`), en palabras de la persona. */
+const filterParam: Record<MovementFilter, string | null> = { all: null, expense: 'gastos', income: 'ingresos', transfer: 'cuentas' };
+const filters: { value: MovementFilter; icon: string; label: string }[] = [
+  { value: 'all', icon: '📋', label: 'Todo' },
+  { value: 'expense', icon: '🛒', label: 'Gastos' },
+  { value: 'income', icon: '💰', label: 'Ingresos' },
+  { value: 'transfer', icon: '🔁', label: 'Entre mis cuentas' },
+];
+
+/** Lista de movimientos del mes, por día, con filtros y borrar con Deshacer. */
+export function MovementsScreen() {
+  const db = useDb();
+  const thisMonth = currentMonth();
+  const [params, setParams] = useSearchParams();
+  const requested = params.get('mes');
+  const month = requested && /^\d{4}-\d{2}$/.test(requested) && requested <= thisMonth ? requested : thisMonth;
+  const filter = (Object.keys(filterParam) as MovementFilter[]).find((k) => filterParam[k] === params.get('ver')) ?? 'all';
+  const categoryId = params.get('cat');
+
+  const [moves, setMoves] = useState<Movement[] | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [search, setSearch] = useState('');
+  // Buscar y elegir categoría quedan plegados para que la lista se vea sin bajar; se abren solos si ya hay filtro.
+  const [moreFilters, setMoreFilters] = useState(!!categoryId);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [undo, setUndo] = useState<(() => Promise<void>) | null>(null);
+  const [message, setMessage] = useState('');
+
+  /** Carga los movimientos del mes elegido. */
+  async function load() {
+    setMoves(oneLinePerTransfer(await listMovements(db, month)));
+  }
+
+  useEffect(() => {
+    Promise.all([listCategories(db, 'expense'), listCategories(db, 'income')]).then(([e, i]) => setCategories([...e, ...i]));
+  }, [db]);
+
+  useEffect(() => {
+    load();
+    setOpenId(null);
+    setConfirmId(null);
+  }, [db, month]);
+
+  /** Cambia un valor de la dirección (mes, filtro o categoría) sin agregar pasos al botón de regresar. */
+  function setParam(key: 'mes' | 'ver' | 'cat', value: string | null) {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setParams(next, { replace: true });
+  }
+
+  /** Cambia de mes y regresa arriba. */
+  function goTo(m: string) {
+    setParam('mes', m === thisMonth ? null : m);
+    setMessage('');
+    setUndo(null);
+    window.scrollTo(0, 0);
+  }
+
+  /** Borra un movimiento (con su otra mitad o sus partes) y deja listo el Deshacer. */
+  async function remove(id: string) {
+    const rows = await removeTransaction(db, id);
+    setConfirmId(null);
+    setOpenId(null);
+    if (rows.length) {
+      setUndo(() => () => restoreTransaction(db, rows));
+      setMessage(t('stats.deleted'));
+    }
+    await load();
+  }
+
+  /** Vuelve a poner lo que se acaba de borrar. */
+  async function runUndo() {
+    if (!undo) return;
+    await undo();
+    setUndo(null);
+    setMessage(t('expense.undone'));
+    await load();
+  }
+
+  const shown = useMemo(() => filterMovements(moves ?? [], filter, categoryId, search), [moves, filter, categoryId, search]);
+  const days = useMemo(() => groupByDay(shown, today()), [shown]);
+  const category = categories.find((c) => c.id === categoryId);
+  const narrowed = filter !== 'all' || !!categoryId || search.trim() !== '';
+
+  return (
+    <div className="flex flex-col gap-6">
+      <h1 className="text-3xl font-bold">{t('movements.title')}</h1>
+      <MonthNav month={month} lastMonth={thisMonth} onChange={goTo} />
+
+      <section aria-label="Filtrar" className="flex flex-col gap-3">
+        <div className="grid grid-cols-2 gap-2">
+          {filters.map((f) => (
+            <Choice key={f.value} selected={filter === f.value} onClick={() => setParam('ver', filterParam[f.value])}>
+              <span aria-hidden="true">{f.icon}</span>
+              {f.label}
+            </Choice>
+          ))}
+        </div>
+        <button
+          type="button"
+          aria-expanded={moreFilters}
+          aria-controls="mas-filtros"
+          onClick={() => setMoreFilters(!moreFilters)}
+          className="min-h-14 self-start rounded-xl border-2 border-stone-400 bg-white px-4 text-lg font-semibold"
+        >
+          🔎 {moreFilters ? t('movements.hideSearch') : t('movements.showSearch')}
+        </button>
+        {moreFilters && (
+          <div id="mas-filtros" className="flex flex-col gap-3">
+            <label className="flex flex-col gap-1 text-lg font-semibold">
+              {t('movements.category')}
+              <select
+                value={categoryId ?? ''}
+                onChange={(e) => setParam('cat', e.target.value || null)}
+                className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-lg font-normal"
+              >
+                <option value="">{t('movements.allCategories')}</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.icon} {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1 text-lg font-semibold">
+              {t('movements.search')}
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={t('movements.searchHint')}
+                className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-lg font-normal"
+              />
+            </label>
+          </div>
+        )}
+      </section>
+
+      <UndoToast message={message} onUndo={undo ? runUndo : undefined} />
+
+      <section aria-live="polite" className="flex flex-col gap-2 rounded-2xl bg-white p-4 text-lg ring-1 ring-stone-200">
+        {moves === null ? (
+          <p>…</p>
+        ) : shown.length === 0 ? (
+          <p>{narrowed ? t('movements.noMatch') : t('stats.noMovements')}</p>
+        ) : (
+          <p className="font-semibold">
+            {category ? `${category.icon ?? ''} ${category.name}: `.trimStart() : ''}
+            {listTotalText(shown, filter)}
+          </p>
+        )}
+        {narrowed && (
+          <button
+            type="button"
+            onClick={() => {
+              setSearch('');
+              setMoreFilters(false);
+              setParams(month === thisMonth ? {} : { mes: month }, { replace: true });
+            }}
+            className="min-h-12 self-start rounded-xl border-2 border-stone-400 bg-white px-4 font-semibold"
+          >
+            ✖️ {t('movements.clear')}
+          </button>
+        )}
+        {moves !== null && moves.length === 0 && month === thisMonth && (
+          <Link to="/gasto" className="font-bold text-emerald-900 underline">{t('home.addExpense')}</Link>
+        )}
+      </section>
+
+      {days.map((day) => (
+        <section key={day.date} aria-labelledby={`dia-${day.date}`} className="flex flex-col gap-2">
+          <h2 id={`dia-${day.date}`} className="flex items-baseline justify-between gap-3 border-b-2 border-stone-300 pb-1">
+            <span className="text-xl font-bold">{day.label}</span>
+            {day.spent > 0 && <span className="text-lg text-stone-700">Gastaste {formatMoney(day.spent)}</span>}
+          </h2>
+          <ul className="flex flex-col gap-2">
+            {day.moves.map((m) => (
+              <MovementRow
+                key={m.id}
+                m={m}
+                open={openId === m.id}
+                confirming={confirmId === m.id}
+                onToggle={() => {
+                  setOpenId(openId === m.id ? null : m.id);
+                  setConfirmId(null);
+                }}
+                onAskDelete={() => setConfirmId(m.id)}
+                onCancelDelete={() => setConfirmId(null)}
+                onDelete={() => remove(m.id)}
+              />
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+/** Una línea de la lista. Al tocarla se abre con los detalles y el botón para borrar. */
+function MovementRow({
+  m,
+  open,
+  confirming,
+  onToggle,
+  onAskDelete,
+  onCancelDelete,
+  onDelete,
+}: {
+  m: Movement;
+  open: boolean;
+  confirming: boolean;
+  onToggle: () => void;
+  onAskDelete: () => void;
+  onCancelDelete: () => void;
+  onDelete: () => void;
+}) {
+  const kind = movementKind(m);
+  const icon = kind === 'transfer' ? '🔁' : (m.icon ?? (kind === 'income' ? '💰' : '🛒'));
+  const detailsId = `detalle-${m.id}`;
+  return (
+    <li className={`rounded-2xl bg-white ring-1 ${open ? 'ring-2 ring-emerald-800' : 'ring-stone-200'}`}>
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        aria-controls={detailsId}
+        className="grid w-full grid-cols-[2.5rem_1fr_auto] items-center gap-x-3 gap-y-1 p-4 text-left"
+      >
+        <span aria-hidden="true" className="row-span-2 text-3xl">{icon}</span>
+        <span className="min-w-0 text-lg font-semibold [overflow-wrap:anywhere]">{movementTitle(m)}</span>
+        <span className={`text-right text-lg font-bold tabular-nums ${kind === 'income' ? 'text-emerald-900' : ''}`}>
+          {movementAmount(m)}
+        </span>
+        <span className="min-w-0 text-base text-stone-700 [overflow-wrap:anywhere]">
+          {movementSubtitle(m)}
+          {m.tag ? ` · 🏷️ ${m.tag}` : ''}
+          {m.note && !open ? ' · 📝' : ''}
+        </span>
+        <span className="text-right text-base font-semibold text-emerald-900 underline">
+          {open ? t('movements.less') : t('movements.more')}
+        </span>
+      </button>
+      {open && (
+        <div id={detailsId} className="flex flex-col gap-3 border-t-2 border-stone-200 p-4 text-lg">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+            <dt className="text-stone-700">Fecha</dt>
+            <dd>{fullDate(m.date)}</dd>
+            {kind !== 'transfer' && (
+              <>
+                <dt className="text-stone-700">Cuenta</dt>
+                <dd>{m.accountName}</dd>
+                <dt className="text-stone-700">Categoría</dt>
+                <dd>{m.categoryName ?? 'Sin categoría'}</dd>
+              </>
+            )}
+            {m.payee && (
+              <>
+                <dt className="text-stone-700">Dónde</dt>
+                <dd className="[overflow-wrap:anywhere]">{m.payee}</dd>
+              </>
+            )}
+            {m.tag && (
+              <>
+                <dt className="text-stone-700">Etiqueta</dt>
+                <dd className="[overflow-wrap:anywhere]">{m.tag}</dd>
+              </>
+            )}
+            {m.note && (
+              <>
+                <dt className="text-stone-700">Nota</dt>
+                <dd className="[overflow-wrap:anywhere]">{m.note}</dd>
+              </>
+            )}
+          </dl>
+          {m.splitParts && <p className="text-stone-700">✂️ Parte de un gasto dividido en {m.splitParts}.</p>}
+          {m.fromBill ? (
+            <p>
+              Es el pago de un recibo. Para quitarlo, entra a{' '}
+              <Link to="/recibos" className="font-bold text-emerald-900 underline">{t('nav.bills')}</Link>.
+            </p>
+          ) : confirming ? (
+            <div role="group" aria-label={t('stats.deleteConfirm')} className="flex flex-col gap-2 rounded-xl bg-red-50 p-3 ring-2 ring-red-700">
+              <p className="font-semibold text-red-900">
+                {t('stats.deleteConfirm')}
+                {kind === 'transfer' ? ' Se quita de las dos cuentas.' : ''}
+                {m.splitParts ? ` Se quita el gasto completo, con sus ${m.splitParts} partes.` : ''}
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" onClick={onDelete} className="min-h-14 rounded-xl bg-red-800 px-3 text-lg font-bold text-white">
+                  {t('stats.deleteYes')}
+                </button>
+                <button type="button" onClick={onCancelDelete} className="min-h-14 rounded-xl border-2 border-stone-400 bg-white px-3 text-lg font-semibold">
+                  {t('stats.deleteNo')}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button type="button" onClick={onAskDelete} className="min-h-12 self-start rounded-xl border-2 border-stone-400 bg-white px-4 font-semibold">
+              🗑️ {t('stats.delete')}
+            </button>
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
