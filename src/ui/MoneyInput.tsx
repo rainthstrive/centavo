@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, type Ref } from 'react';
 
 /** Campo grande para escribir una cantidad en pesos, con ayuda y mensaje de error accesibles. */
 export function MoneyInput({
@@ -8,6 +8,8 @@ export function MoneyInput({
   hint,
   error,
   size = 'big',
+  inputRef,
+  autoFocus,
 }: {
   label: string;
   value: string;
@@ -15,6 +17,10 @@ export function MoneyInput({
   hint?: string;
   error?: string | false;
   size?: 'big' | 'normal';
+  /** Para poner el cursor en el campo desde fuera (por ejemplo, después de guardar). */
+  inputRef?: Ref<HTMLInputElement>;
+  /** Abre el teclado al entrar a la pantalla. */
+  autoFocus?: boolean;
 }) {
   const id = useId();
   return (
@@ -24,6 +30,8 @@ export function MoneyInput({
         <span aria-hidden="true" className={`${size === 'big' ? 'text-3xl' : 'text-2xl'} text-stone-600`}>$</span>
         <input
           id={id}
+          ref={inputRef}
+          autoFocus={autoFocus}
           inputMode="decimal"
           autoComplete="off"
           value={value}
