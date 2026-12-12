@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { t, type MessageKey } from '../../i18n';
 import { formatMoney, parseAmount } from '../../money/money';
 import { listAccounts, type Account } from '../../repos/accounts';
@@ -41,6 +41,10 @@ const text: Record<Kind, Record<'title' | 'amount' | 'category' | 'categoryError
   },
 };
 
+/** Desplazamiento suave, salvo que la persona pidió menos movimiento en su teléfono. */
+const smoothScroll = (): ScrollBehavior =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+
 /** Pantalla "Gasté" (`#/gasto`). */
 export const ExpenseScreen = () => <MovementScreen kind="expense" />;
 /** Pantalla "Me llegó dinero" (`#/ingreso`). */
@@ -73,6 +77,8 @@ function MovementScreen({ kind }: { kind: Kind }) {
   const [tag, setTag] = useState('');
   const [tags, setTags] = useState<string[]>([]);
   const ids = useId();
+  const amountRef = useRef<HTMLInputElement>(null);
+  const categoryRef = useRef<HTMLFieldSetElement>(null);
 
   /** Comercios y etiquetas recientes, para elegirlos con un toque. */
   function loadLabels() {
@@ -117,7 +123,16 @@ function MovementScreen({ kind }: { kind: Kind }) {
     e.preventDefault();
     const amount = parseAmount(amountText);
     setErrors({ amount: !amount, category: !categoryId });
-    if (!amount || !categoryId || !accountId) return;
+    // El botón de guardar siempre está a la vista; si falta algo, llevamos a la persona justo ahí.
+    if (!amount) {
+      amountRef.current?.focus();
+      return;
+    }
+    if (!categoryId) {
+      categoryRef.current?.scrollIntoView({ behavior: smoothScroll(), block: 'start' });
+      return;
+    }
+    if (!accountId) return;
     const date = today();
     const month = date.slice(0, 7);
     if (splitRows.length > 0) {
@@ -156,6 +171,9 @@ function MovementScreen({ kind }: { kind: Kind }) {
     setShowTag(false);
     setMsiMonths(null);
     loadLabels();
+    // Listo para el siguiente: de vuelta arriba con el cursor en la cantidad.
+    window.scrollTo({ top: 0, behavior: smoothScroll() });
+    amountRef.current?.focus({ preventScroll: true });
     // El saldo cambió: el aviso de "no te alcanza" puede aparecer o quitarse.
     void syncBillReminders(db, today());
   }
@@ -181,13 +199,78 @@ function MovementScreen({ kind }: { kind: Kind }) {
       <MoneyInput
         label={t(k.amount)}
         value={amountText}
+        inputRef={amountRef}
+        autoFocus
         onChange={(v) => {
           setAmountText(v);
           setErrors((er) => ({ ...er, amount: false }));
+          // Ya empezó el siguiente: el aviso del anterior deja de ocupar la barra de abajo.
+          if (v) setMessage('');
         }}
         hint={t('expense.amountHint')}
         error={errors.amount && t('expense.amountError')}
       />
+
+      <fieldset ref={categoryRef} className="flex scroll-mt-6 flex-col gap-3">
+        <legend className="mb-2 text-xl font-semibold">{t(k.category)}</legend>
+        {suggested && suggested === categoryId && payee.trim() && (
+          <p className="text-lg text-emerald-900">
+            Elegimos «{categories.find((c) => c.id === categoryId)?.name}», como la última vez en {payee.trim()}. Puedes cambiarla.
+          </p>
+        )}
+        {errors.category && <p className="font-semibold text-red-800">{t(k.categoryError)}</p>}
+        <div className="grid grid-cols-3 gap-2">
+          {categories.map((c) => {
+            const selected = c.id === categoryId;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => {
+                  setCategoryId(c.id);
+                  setPicked(true);
+                  setErrors((er) => ({ ...er, category: false }));
+                }}
+                className={`flex min-h-20 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border-2 px-1 py-2 text-center text-base leading-tight ${
+                  selected ? 'border-emerald-800 bg-emerald-50 font-bold' : 'border-stone-300 bg-white'
+                }`}
+              >
+                <span aria-hidden="true" className="text-3xl">{c.icon}</span>
+                <span className="min-w-0 max-w-full hyphens-auto [overflow-wrap:anywhere]">{c.name}</span>
+                {selected && <span className="sr-only"> (elegida)</span>}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
+
+      {accounts.length > 1 && (
+        <label className="flex flex-col gap-2 text-xl font-semibold">
+          {t(k.account)}
+          <select
+            value={accountId ?? ''}
+            onChange={(e) => setAccountId(e.target.value)}
+            className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-xl font-normal"
+          >
+            {accounts.map((a) => (
+              <option key={a.id} value={a.id}>{a.name}</option>
+            ))}
+          </select>
+        </label>
+      )}
+
+      {kind === 'expense' && isCredit && splitRows.length === 0 && (
+        <fieldset className="flex flex-col gap-3">
+          <legend className="mb-2 text-xl font-semibold">¿Fue a meses sin intereses?</legend>
+          <div className="grid grid-cols-3 gap-3">
+            <Choice selected={msiMonths === null} onClick={() => setMsiMonths(null)}>No</Choice>
+            {MSI_OPTIONS.map((m) => (
+              <Choice key={m} selected={msiMonths === m} onClick={() => setMsiMonths(m)}>{m} meses</Choice>
+            ))}
+          </div>
+        </fieldset>
+      )}
 
       <div className="flex flex-col gap-2">
         <label htmlFor={`${ids}-payee`} className="text-xl font-semibold">
@@ -222,40 +305,6 @@ function MovementScreen({ kind }: { kind: Kind }) {
           </div>
         )}
       </div>
-
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-2 text-xl font-semibold">{t(k.category)}</legend>
-        {suggested && suggested === categoryId && payee.trim() && (
-          <p className="text-lg text-emerald-900">
-            Elegimos «{categories.find((c) => c.id === categoryId)?.name}», como la última vez en {payee.trim()}. Puedes cambiarla.
-          </p>
-        )}
-        {errors.category && <p className="font-semibold text-red-800">{t(k.categoryError)}</p>}
-        <div className="grid grid-cols-2 gap-3">
-          {categories.map((c) => {
-            const selected = c.id === categoryId;
-            return (
-              <button
-                key={c.id}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => {
-                  setCategoryId(c.id);
-                  setPicked(true);
-                  setErrors((er) => ({ ...er, category: false }));
-                }}
-                className={`flex min-h-16 min-w-0 items-center gap-2 rounded-2xl border-2 px-3 py-2 text-left text-lg ${
-                  selected ? 'border-emerald-800 bg-emerald-50 font-bold' : 'border-stone-300 bg-white'
-                }`}
-              >
-                <span aria-hidden="true" className="text-2xl">{c.icon}</span>
-                <span className="min-w-0 hyphens-auto [overflow-wrap:anywhere]">{c.name}</span>
-                {selected && <span className="sr-only"> (elegida)</span>}
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
 
       {kind === 'expense' &&
         (splitRows.length === 0 ? (
@@ -325,33 +374,6 @@ function MovementScreen({ kind }: { kind: Kind }) {
           </fieldset>
         ))}
 
-      {accounts.length > 1 && (
-        <label className="flex flex-col gap-2 text-xl font-semibold">
-          {t(k.account)}
-          <select
-            value={accountId ?? ''}
-            onChange={(e) => setAccountId(e.target.value)}
-            className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-xl font-normal"
-          >
-            {accounts.map((a) => (
-              <option key={a.id} value={a.id}>{a.name}</option>
-            ))}
-          </select>
-        </label>
-      )}
-
-      {kind === 'expense' && isCredit && splitRows.length === 0 && (
-        <fieldset className="flex flex-col gap-3">
-          <legend className="mb-2 text-xl font-semibold">¿Fue a meses sin intereses?</legend>
-          <div className="grid grid-cols-3 gap-3">
-            <Choice selected={msiMonths === null} onClick={() => setMsiMonths(null)}>No</Choice>
-            {MSI_OPTIONS.map((m) => (
-              <Choice key={m} selected={msiMonths === m} onClick={() => setMsiMonths(m)}>{m} meses</Choice>
-            ))}
-          </div>
-        </fieldset>
-      )}
-
       {!showTag ? (
         <button type="button" onClick={() => setShowTag(true)} className="min-h-16 rounded-2xl border-2 border-dashed border-stone-400 bg-white px-5 text-xl font-semibold">
           🏷️ Agregar una etiqueta (si quieres)
@@ -388,11 +410,13 @@ function MovementScreen({ kind }: { kind: Kind }) {
         </div>
       )}
 
-      <button type="submit" className="min-h-16 rounded-2xl bg-emerald-800 px-5 text-2xl font-bold text-white">
-        {t(k.save)}
-      </button>
-
-      <UndoToast message={message} onUndo={lastSaved ? undo : undefined} />
+      {/* Barra fija justo encima del menú: guardar y la confirmación siempre a la vista, sin bajar. */}
+      <div className="sticky bottom-[var(--nav-h,0px)] z-10 -mx-5 flex flex-col gap-2 bg-stone-50/95 px-5 pt-2 pb-3 backdrop-blur">
+        <UndoToast message={message} onUndo={lastSaved ? undo : undefined} />
+        <button type="submit" className="min-h-16 rounded-2xl bg-emerald-800 px-5 text-2xl font-bold text-white shadow-lg">
+          {total ? `Guardar ${formatMoney(total)}` : t(k.save)}
+        </button>
+      </div>
     </form>
   );
 }
