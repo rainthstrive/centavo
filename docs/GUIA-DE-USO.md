@@ -16,24 +16,24 @@ Todo lo que anotas se queda en tu teléfono: la app no se conecta a Internet y n
 
 1. **Contesta la bienvenida.** Escribe cuánto tienes hoy en efectivo y en el banco, tu sueldo y tu primera meta.
    Si no sabes algún dato, sáltalo: se cambia después.
-2. **Agrega tus cuentas.** Inicio → **Mis cuentas** → **Agregar una cuenta**. Una por cada lugar donde tienes
+2. **Agrega tus cuentas.** **Más** → **Mis cuentas** → **Agregar una cuenta**. Una por cada lugar donde tienes
    dinero: tu cuenta de nómina, otra de banco, cada tarjeta de crédito. En las tarjetas escribe lo que debes hoy,
    tu día de corte y tu día límite de pago (vienen en tu estado de cuenta).
-3. **Agrega tus pagos fijos.** Inicio → **Pagos e ingresos fijos** → **Agregar un pago o ingreso fijo**. Renta,
+3. **Agrega tus pagos fijos.** **Más** → **Pagos e ingresos fijos** → **Agregar un pago o ingreso fijo**. Renta,
    colegiaturas, Netflix, el gimnasio, lo que le das a tu mamá cada quincena. Centavo los anotará solo cuando toque.
-4. **Agrega tus recibos.** Inicio → **Ver mis recibos** → **Agregar un recibo**. Luz, agua, gas, internet y
+4. **Agrega tus recibos.** **Mis recibos** (en el menú de abajo) → **Agregar un recibo**. Luz, agua, gas, internet y
    teléfono, con el día en que vencen. Te avisará antes.
-5. **Haz tu primer respaldo.** Inicio → **Respaldar mis datos**, con contraseña. Guárdalo en tu Drive, tu correo
+5. **Haz tu primer respaldo.** **Más** → **Respaldar mis datos**, con contraseña. Guárdalo en tu Drive, tu correo
    o una memoria. Apunta la contraseña en un lugar seguro: sin ella no se puede abrir.
 
 ## Tu rutina
 
 | Cuándo | Qué hacer | Dónde |
 | --- | --- | --- |
-| **Cada vez que gastas** | Anota el gasto. Si compras seguido en el mismo lugar, la categoría sale sola. | **Registrar un gasto** |
-| **Cada día** (1 minuto) | Abre la app. Centavo anota tus fijos, te dice si algo vence y con cuánto llegarías a fin de mes. | Inicio |
-| **Cada quincena** | Revisa que tu sueldo se anotó. Aparta para tus metas. Paga la tarjeta antes de su fecha límite con **Pasar dinero**. | Inicio, **Ver mis metas**, **Mis cuentas** |
-| **Cada mes** | Mira en qué se te fue el dinero y si te pasaste de algún límite. Anota cuánto valen tus inversiones según tu estado de cuenta. | **Ver en qué gasto**, **Mis cuentas** |
+| **Cada vez que gastas** | Anota el gasto. Si compras seguido en el mismo lugar, la categoría sale sola. | **Gasté** |
+| **Cada día** (1 minuto) | Abre la app. Centavo anota tus fijos, te dice en «Para hoy» si algo vence o no alcanza. | Inicio |
+| **Cada quincena** | Revisa que tu sueldo se anotó. Aparta para tus metas. Paga la tarjeta antes de su fecha límite con **Pasar dinero**. | Inicio, **Más** → **Mis metas** y **Mis cuentas** |
+| **Cada mes** | Mira en qué se te fue el dinero y si te pasaste de algún límite. Anota cuánto valen tus inversiones según tu estado de cuenta. | **Mis gastos**, **Más** → **Mis cuentas** |
 | **Cada semana** | Haz respaldo cuando la app te lo recuerde. | **Respaldar mis datos** |
 | **Diciembre** | Revisa cuánto más puedes poner en tu PPR para pagar menos impuestos. | **Mis impuestos** |
 | **Enero a abril** | Junta tus facturas, escribe tu constancia de sueldos y saca la hoja para tu declaración. | **Mis impuestos** |
@@ -44,18 +44,18 @@ Todo lo que anotas se queda en tu teléfono: la app no se conecta a Internet y n
 
 1. Durante un mes, anota **todo**, aunque sean $15 de un café. Usa **dónde** (Oxxo, el súper, la tiendita) para
    que la app aprenda tus categorías.
-2. Al terminar el mes, abre **Ver en qué gasto**: verás cuánto te llegó, cuánto gastaste, qué porcentaje ahorraste,
+2. Al terminar el mes, abre **Mis gastos**: verás cuánto te llegó, cuánto gastaste, qué porcentaje ahorraste,
    tus categorías más altas y dónde gastaste más. En cada categoría, **Ver estos gastos** te lleva a la lista de
    esos gastos, día por día.
-3. Si una categoría te sorprende (comida fuera, por ejemplo), ponle un límite: **Ver en qué gasto** → límites.
+3. Si una categoría te sorprende (comida fuera, por ejemplo), ponle un límite: **Mis gastos** → límites.
    Centavo te avisa al llegar al 80 % y al pasarte, justo cuando registras el gasto.
 4. Usa **etiquetas** para separar lo que no es de todos los meses: «Vacaciones», «Boda de mi prima»,
-   «Remodelación». En el Resumen verás cuánto costó cada una.
+   «Remodelación». En Mis gastos verás cuánto costó cada una.
 
 ### «Quiero llegar a fin de mes sin sustos»
 
 1. Ten al día tus pagos fijos, recibos y tarjetas (ver «Primer día»).
-2. En Inicio, toca **Si sigues así, a fin de mes…** y luego **¿Por qué?**: verás tu dinero día por día con cada
+2. Ve a **Más** → **¿Cómo voy a terminar el mes?** (cuando ya tengas 2 meses de datos, la frase también sale en Inicio, en «Este mes»): verás tu dinero día por día con cada
    pago e ingreso en su fecha.
 3. Si sale **«Ojo: el … no te alcanza para …»**, tienes tiempo de mover dinero, posponer una compra o hablar con
    quien te cobra. También te llega un aviso al teléfono dos días antes.
@@ -70,7 +70,7 @@ Todo lo que anotas se queda en tu teléfono: la app no se conecta a Internet y n
    descuenta las mensualidades que todavía no te cobran). Te avisa 3 días antes de la fecha límite.
 3. Paga con **Pasar dinero** de tu banco a la tarjeta: así no cuenta como gasto dos veces (el gasto ya lo anotaste
    cuando compraste).
-4. Mira en **Todo lo que tienes** cómo baja lo que debes mes a mes.
+4. Mira en **Más** → **Lo que tengo y lo que debo** cómo baja lo que debes mes a mes.
 
 ### «Quiero ahorrar para comprar mi casa»
 
@@ -101,7 +101,7 @@ Todo lo que anotas se queda en tu teléfono: la app no se conecta a Internet y n
 3. Cuando pases dinero a tu PPR o Afore con **Pasar dinero**, Mis impuestos te ofrece anotarlo como deducción.
    En la Afore, confirma que fue una aportación complementaria de retiro: es la única que se deduce.
 4. Recuerda que el PPR y la Afore son para tu retiro: sacarlos antes de tiempo causa impuestos. Por eso en tus metas
-   y en **Todo lo que tienes** van aparte.
+   y en **Lo que tengo y lo que debo** van aparte.
 
 ### «Quiero que me regresen impuestos»
 
@@ -120,7 +120,7 @@ Centavo no presenta la declaración ni se conecta al SAT: es tu hoja de apoyo. H
 
 ### «Quiero ver cuánto tengo en total»
 
-Inicio → **Todo lo que tienes**: tu efectivo, bancos, inversiones, Afore y PPR y tu subcuenta Infonavit, menos lo
+**Más** → **Lo que tengo y lo que debo**: tu efectivo, bancos, inversiones, Afore y PPR y tu subcuenta Infonavit, menos lo
 que debes en tarjetas. Abajo verás cómo ha cambiado al cierre de cada mes del último año. Es el mejor número para
 saber si vas avanzando, aunque un mes hayas gastado más.
 
@@ -138,7 +138,7 @@ saber si vas avanzando, aunque un mes hayas gastado más.
 2. Agrega sus **pagos fijos** (pensión, renta, medicinas) y sus **recibos**: los avisos del teléfono le recuerdan
    qué pagar y cuándo, sin tener que abrir la app.
 3. En Ajustes de Android sube el tamaño de letra a «Grande»: la app se adapta. Los botones tienen texto para que TalkBack los lea.
-4. Enséñale solo dos botones: **Registrar un gasto** y **Me llegó dinero**. Lo demás puede esperar.
+4. Enséñale solo los dos botones grandes de Inicio: **Gasté** y **Me llegó dinero**. Lo pendiente le sale solo en «Para hoy»; lo demás está guardado en **Más**.
 5. Haz tú el primer respaldo y guarda la contraseña.
 
 ### «Cambié de teléfono»
@@ -150,7 +150,7 @@ saber si vas avanzando, aunque un mes hayas gastado más.
 ## Consejos
 
 - **Anota en el momento**, en la fila de la caja o al salir de la tienda. Es lo que más diferencia hace.
-- **Un ticket con varias cosas** (súper con medicinas y ropa): en Registrar un gasto toca **Parte fue de otra cosa
+- **Un ticket con varias cosas** (súper con medicinas y ropa): en Gasté toca **Parte fue de otra cosa
   (dividir el gasto)**.
 - **Sacar del cajero** no es gasto: usa **Pasar dinero** del banco al efectivo. El gasto lo anotas cuando
   compras con ese efectivo.

@@ -18,7 +18,7 @@ describe('dividir un gasto', () => {
     expect(c.rowErrors).toEqual(['Elige en qué fue', 'Escribe cuánto fue de esto']);
     expect(c.parts).toBeNull();
     const over = checkSplit(300_00, 'super', [{ categoryId: 'ropa', amountText: '300' }]);
-    expect(over.error).toBe('Las partes suman $300.00, y el gasto es de $300.00. Deben sumar menos.');
+    expect(over.error).toBe('Las partes suman $300, y el gasto es de $300. Deben sumar menos.');
     expect(over.parts).toBeNull();
     expect(checkSplit(300_00, null, [{ categoryId: 'ropa', amountText: '10' }]).parts).toBeNull();
   });

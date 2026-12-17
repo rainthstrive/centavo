@@ -3,61 +3,65 @@ import { t } from '../../i18n';
 import { formatMoney } from '../../money/money';
 import { listBills } from '../../repos/bills';
 import { backupDue } from '../../backup/backup';
-import { taxHomeDetail } from '../taxText';
 import { budgetOverview } from '../../repos/budgets';
-import { listGoals } from '../../repos/goals';
-import { deleteTransaction, spendByCategory } from '../../repos/transactions';
+import { deleteTransaction, monthlyTotals } from '../../repos/transactions';
 import type { AutoRun } from '../../repos/recurring';
 import { syncBillReminders } from '../../bills/sync';
 import { autoRunMessage, runRecurringNow } from '../recurringRun';
 import { useToast } from '../Toast';
-import { BigLink } from '../BigButton';
 import { useDb } from '../DbContext';
 import { listAccounts, ownMoney } from '../../repos/accounts';
 import { Link, useNavigate } from 'react-router';
 import { onboardingStep } from '../../repos/onboarding';
 import { currentMonth, today } from '../useMonth';
-import { forecastMonth, rememberForecast } from '../../repos/forecast';
-import { forecastHeadline } from '../forecastText';
+import { forecastMonth, MIN_MONTHS, rememberForecast } from '../../repos/forecast';
+import { monthEndText } from '../forecastText';
+import { todayAlerts, type TodayAlert } from '../todayText';
 
 /**
  * Pantalla de Inicio (`#/`). Al abrir:
  * 1. Si la persona empieza de cero, la manda a la bienvenida.
  * 2. Anota los pagos e ingresos fijos que ya tocaron y avisa qué anotó, con Deshacer.
- * 3. Muestra lo gastado en el mes, el dinero de hoy, la predicción de fin de mes y avisos en cada botón.
+ * 3. Muestra una sola cifra grande (lo que tienes hoy), los dos botones de todos los días (Gasté y Me llegó dinero),
+ *    «Para hoy» solo si hay algo que hacer, y un resumen corto del mes.
+ * Lo demás (cuentas, metas, impuestos, respaldo…) vive en Más, para que Inicio no abrume.
  */
 export function HomeScreen() {
   const db = useDb();
-  const [spent, setSpent] = useState<number | null>(null);
   const [haveNow, setHaveNow] = useState<number | null>(null);
+  const [month, setMonth] = useState<{ income: number; expense: number } | null>(null);
+  /** Frase de fin de mes; solo cuando ya hay meses suficientes para que sea confiable. */
   const [forecast, setForecast] = useState<{ text: string; tone: 'good' | 'warn' } | null>(null);
-  const [billsDetail, setBillsDetail] = useState<string | undefined>();
-  const [budgetDetail, setBudgetDetail] = useState<string | undefined>();
-  const [goalDetail, setGoalDetail] = useState<string | undefined>();
-  const [taxDetail, setTaxDetail] = useState<string | undefined>();
-  const [backupDetail, setBackupDetail] = useState<string | undefined>();
+  const [alerts, setAlerts] = useState<TodayAlert[]>([]);
   const toast = useToast();
   const [ready, setReady] = useState(false);
   const navigate = useNavigate();
 
-  /**
-   * Lo de la tarjeta de arriba: gastado en el mes, dinero de hoy y predicción (que se guarda para medir el acierto).
-   */
-  async function loadSpent() {
-    const rows = await spendByCategory(db, currentMonth());
-    setSpent(rows.reduce((sum, r) => sum + r.spent, 0));
-    setHaveNow(ownMoney(await listAccounts(db)));
-    const f = await forecastMonth(db, today());
+  /** Carga todo lo de Inicio: dinero de hoy, el mes, la predicción (que se guarda para medir el acierto) y «Para hoy». */
+  async function load() {
+    const day = today();
+    const [accounts, [totals], f, bills, budgets, backup] = await Promise.all([
+      listAccounts(db),
+      monthlyTotals(db, currentMonth(), 1),
+      forecastMonth(db, day),
+      listBills(db, day),
+      budgetOverview(db, currentMonth()),
+      backupDue(db),
+    ]);
+    setHaveNow(ownMoney(accounts));
+    setMonth(totals ?? { income: 0, expense: 0 });
     void rememberForecast(db, f);
-    setForecast(forecastHeadline(f));
+    // Con menos de 2 meses la predicción no cuenta el gasto diario y saldría engañosa («te quedan unos $0»).
+    setForecast(f.monthsOfData >= MIN_MONTHS ? monthEndText(f) : null);
+    // Un pago que no alcanza sí se avisa siempre: sale de pagos y recibos ya conocidos, no de promedios.
+    setAlerts(todayAlerts({ bills, budgets, shortfall: f.plan.shortfall, backup }));
   }
 
   /** Quita los fijos que se acaban de anotar solos. Su siguiente fecha ya avanzó, así que no se vuelven a crear. */
   async function undoAutoRuns(runs: AutoRun[]) {
     for (const r of runs) await deleteTransaction(db, r.transactionId);
     toast({ message: 'Listo, los quitamos. En esas fechas ya no se vuelven a anotar.' });
-    await loadSpent();
-    refresh();
+    await load();
   }
 
   useEffect(() => {
@@ -79,77 +83,85 @@ export function HomeScreen() {
         }
       })
       .catch((err) => console.error(err))
-      .finally(() => {
-        void loadSpent();
-        refresh();
-      });
+      .finally(() => void load());
   }, [db, ready]);
 
-  /** Las líneas de aviso de cada botón: recibos por vencer, límites, impuestos, respaldo y avance de la meta. */
-  function refresh() {
-    listBills(db, today()).then((bills) => {
-      const overdue = bills.filter((b) => b.status === 'overdue').length;
-      const soon = bills.filter((b) => b.status === 'today' || b.status === 'soon').length;
-      const parts = [];
-      if (overdue) parts.push(`${overdue} ${overdue === 1 ? 'vencido' : 'vencidos'}`);
-      if (soon) parts.push(`${soon} por vencer`);
-      setBillsDetail(parts.length ? parts.join(', ') : undefined);
-    });
-    budgetOverview(db, currentMonth()).then((lines) => {
-      const over = lines.filter((l) => l.level === 'over').length;
-      const near = lines.filter((l) => l.level === 'warning').length;
-      const parts = [];
-      if (over) parts.push(`${over} ${over === 1 ? 'límite rebasado' : 'límites rebasados'}`);
-      if (near) parts.push(`${near} cerca del límite`);
-      setBudgetDetail(parts.length ? parts.join(', ') : undefined);
-    });
-    taxHomeDetail(db, today()).then(setTaxDetail);
-    backupDue(db).then(({ due, days }) => {
-      if (due) setBackupDetail(days === null ? 'Todavía no haces un respaldo' : `Tu último respaldo fue hace ${days} días`);
-    });
-    listGoals(db, today()).then((goals) => {
-      const first = goals[0];
-      setGoalDetail(first ? `${first.name}: ${Math.round(first.plan.ratio * 100)} %` : undefined);
-    });
-  }
-
   if (!ready) return null;
+  const nothingThisMonth = month !== null && month.income === 0 && month.expense === 0;
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-3xl font-bold">{t('home.title')}</h1>
+
       <section aria-live="polite" className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
-        <p className="text-lg text-stone-700">{t('home.spentThisMonth')}</p>
-        <p className="text-4xl font-bold">{spent === null ? '…' : formatMoney(spent)}</p>
-        {haveNow !== null && (
-          <p className="mt-2 text-lg text-stone-700">
-            Tienes hoy en efectivo y bancos: <strong className="text-stone-900">{formatMoney(haveNow)}</strong>
-          </p>
-        )}
-        {forecast && (
-          <Link
-            to="/prevision"
-            className={`mt-3 flex min-h-16 flex-col justify-center rounded-xl px-4 py-3 text-lg font-semibold ring-2 ${
-              forecast.tone === 'warn' ? 'bg-amber-50 text-amber-900 ring-amber-600' : 'bg-emerald-50 text-emerald-900 ring-emerald-700'
-            }`}
-          >
-            <span>🔮 {forecast.text}</span>
-            <span className="font-normal text-stone-700 underline">¿Por qué?</span>
-          </Link>
-        )}
+        <p className="text-xl text-stone-700">{t('home.haveNow')}</p>
+        <p className="text-5xl font-bold tracking-tight">{haveNow === null ? '…' : formatMoney(haveNow)}</p>
+        <p className="mt-1 text-lg text-stone-700">{t('home.haveNowHint')}</p>
       </section>
-      <div className="flex flex-col gap-4">
-        <BigLink to="/gasto" icon="➕" label={t('home.addExpense')} primary />
-        <BigLink to="/ingreso" icon="💰" label={t('home.addIncome')} />
-        <BigLink to="/recibos" icon="🧾" label={t('home.bills')} detail={billsDetail} />
-        <BigLink to="/metas" icon="🎯" label={t('home.goals')} detail={goalDetail} detailTone="info" />
-        <BigLink to="/resumen" icon="📊" label={t('home.summary')} detail={budgetDetail} />
-        <BigLink to="/movimientos" icon="🗒️" label={t('home.movements')} />
-        <BigLink to="/impuestos" icon="🧮" label="Mis impuestos" detail={taxDetail} detailTone="info" />
-        <BigLink to="/cuentas" icon="🏦" label={t('home.accounts')} />
-        <BigLink to="/patrimonio" icon="⚖️" label="Todo lo que tienes" detail="Lo que tienes menos lo que debes" detailTone="info" />
-        <BigLink to="/fijos" icon="🔄" label="Pagos e ingresos fijos" />
-        <BigLink to="/respaldo" icon="🛟" label={t('home.backup')} detail={backupDetail} />
+
+      <div className="grid grid-cols-2 gap-3">
+        <Link
+          to="/gasto"
+          className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-emerald-800 bg-emerald-800 px-2 py-3 text-center text-2xl font-bold text-white"
+        >
+          <span aria-hidden="true" className="text-3xl leading-none">−</span>
+          {t('home.addExpense')}
+        </Link>
+        <Link
+          to="/ingreso"
+          className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-stone-400 bg-white px-2 py-3 text-center text-xl font-bold text-stone-900"
+        >
+          <span aria-hidden="true" className="text-3xl leading-none">+</span>
+          {t('home.addIncome')}
+        </Link>
       </div>
+
+      {alerts.length > 0 && (
+        <section aria-labelledby="para-hoy" className="flex flex-col gap-3">
+          <h2 id="para-hoy" className="text-2xl font-bold">{t('home.today')}</h2>
+          {alerts.map((a) => (
+            <Link
+              key={a.key}
+              to={a.to}
+              className="flex min-h-16 items-center justify-between gap-3 rounded-2xl border-2 border-amber-600 bg-amber-50 px-4 py-3"
+            >
+              <span className="flex flex-col">
+                <span className="text-xl font-bold text-stone-900">{a.title}</span>
+                <span className="text-lg text-stone-800">{a.detail}</span>
+              </span>
+              <span className="shrink-0 rounded-xl bg-emerald-800 px-4 py-3 text-lg font-bold text-white">{a.action}</span>
+            </Link>
+          ))}
+        </section>
+      )}
+
+      <section aria-labelledby="este-mes" className="flex flex-col gap-3">
+        <h2 id="este-mes" className="text-2xl font-bold">{t('home.thisMonth')}</h2>
+        <div className="rounded-2xl bg-white px-5 py-2 shadow-sm ring-1 ring-stone-200">
+          {nothingThisMonth ? (
+            <p className="py-3 text-lg text-stone-700">{t('home.nothingThisMonth')}</p>
+          ) : (
+            <dl className="text-xl">
+              <div className="flex justify-between border-b border-stone-200 py-3">
+                <dt>{t('home.spent')}</dt>
+                <dd className="font-bold">{month === null ? '…' : formatMoney(month.expense)}</dd>
+              </div>
+              <div className="flex justify-between border-b border-stone-200 py-3">
+                <dt>{t('home.received')}</dt>
+                <dd className="font-bold">{month === null ? '…' : formatMoney(month.income)}</dd>
+              </div>
+            </dl>
+          )}
+          {forecast && (
+            <Link to="/prevision" className="flex flex-col border-b border-stone-200 py-3 text-lg">
+              <span className={forecast.tone === 'warn' ? 'font-semibold text-amber-900' : 'text-stone-800'}>{forecast.text}</span>
+              <span className="font-semibold text-emerald-900 underline">¿Por qué?</span>
+            </Link>
+          )}
+          <Link to="/resumen" className="flex min-h-14 items-center text-xl font-bold text-emerald-900 underline">
+            {t('home.summary')}
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

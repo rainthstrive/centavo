@@ -27,6 +27,9 @@ Marca cada punto; si no sabes qué hace una función, [la guía de uso](GUIA-DE-
 
 - [ ] Abre sin conexión: activa el modo avión antes de abrirla por primera vez.
 - [ ] Sale la bienvenida; contesta los tres pasos.
+- [ ] Inicio muestra una sola cifra grande (lo que tienes hoy), los botones Gasté y Me llegó dinero, y el menú de abajo con 4 secciones: Inicio, Mis gastos, Mis recibos y Más. Al entrar a Mis cuentas, el menú marca Más.
+- [ ] Con un recibo que vence en unos días, Inicio muestra «Para hoy» con el recibo y un botón Pagar; sin pendientes, esa sección no aparece.
+- [ ] Las cantidades sin centavos se ven sin «.00» ($150); con centavos se ven completas ($85.50).
 - [ ] Registra un gasto: sale un aviso breve abajo («Gasto guardado», con Deshacer) que no tapa el botón de guardar y se va solo en unos segundos.
 - [ ] Registra un gasto, cierra la app por completo (quítala de recientes) y vuelve a abrir: el gasto sigue ahí.
 - [ ] En Ajustes de Android → Apps → Centavo → Permisos: **no** aparece Internet ni "Red".
@@ -53,8 +56,8 @@ Marca cada punto; si no sabes qué hace una función, [la guía de uso](GUIA-DE-
 **Tarjetas y predicción**
 
 - [ ] Agrega una tarjeta con su deuda de hoy, día de corte y día de pago: "Mi tarjeta" dice cuánto pagar y para cuándo.
-- [ ] En Inicio sale "Si sigues así, a fin de mes…"; al tocar "¿Por qué?" se ve la cuenta y el día por día.
-- [ ] Agrega un pago fijo más grande de lo que tienes: Inicio dice "Ojo: el … no te alcanza para …" y, dos días
+- [ ] Con 2 meses de datos o más, en Inicio → Este mes sale "Si sigues así, a fin de mes…"; al tocar "¿Por qué?" se ve la cuenta y el día por día. Con menos, no sale (se ve en Más → ¿Cómo voy a terminar el mes?).
+- [ ] Agrega un pago fijo más grande de lo que tienes: Inicio dice en «Para hoy» "Ojo: el … no te alcanza" y, dos días
       antes, llega la notificación.
 
 **Inversiones y retiro**
@@ -65,7 +68,7 @@ Marca cada punto; si no sabes qué hace una función, [la guía de uso](GUIA-DE-
 - [ ] Una inversión con "¿Desde cuándo la tienes?" de hace más de 3 meses dice "Rinde cerca de … % al año".
 - [ ] En una meta, "Ligar una inversión": lo que llevas sube con lo que vale; con un PPR en la meta de casa sale el aviso de impuestos.
 - [ ] Agrega tu Afore con su saldo: aparece aparte, sin ganancia ni rendimiento.
-- [ ] Inicio → Todo lo que tienes: el total es efectivo y bancos + inversiones + Afore y PPR + Infonavit − tarjetas.
+- [ ] Más → Lo que tengo y lo que debo: el total es efectivo y bancos + inversiones + Afore y PPR + Infonavit − tarjetas.
 
 **Impuestos**
 
@@ -76,8 +79,8 @@ Marca cada punto; si no sabes qué hace una función, [la guía de uso](GUIA-DE-
 
 **Uso**
 
-- [ ] Inicio → Mis movimientos: lo de hoy sale bajo "Hoy"; al tocar un gasto se ven sus detalles y se puede borrar y deshacer. Una transferencia sale en una sola línea.
-- [ ] Resumen → en una categoría, "Ver estos gastos" abre Mis movimientos ya filtrado.
+- [ ] Mis gastos → Ver todos mis movimientos: lo de hoy sale bajo "Hoy"; al tocar un gasto se ven sus detalles y se puede borrar y deshacer. Una transferencia sale en una sola línea.
+- [ ] Mis gastos → en una categoría, "Ver estos gastos" abre Mis movimientos ya filtrado.
 - [ ] El gesto de regresar (deslizar desde la orilla) vuelve a la pantalla anterior y no cierra la app.
 - [ ] Letras y botones se leen bien con el tamaño de letra del sistema en "Grande".
 - [ ] TalkBack lee los botones con su texto.

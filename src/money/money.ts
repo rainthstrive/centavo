@@ -16,7 +16,17 @@ export function parseAmount(input: string): Cents | null {
   return Number.isSafeInteger(cents) ? cents : null;
 }
 
-/** Formatea centavos como moneda local, por defecto pesos mexicanos. */
+/**
+ * Formatea centavos como moneda local, por defecto pesos mexicanos.
+ * Los centavos solo se muestran cuando los hay: 15000 → "$150", 796450 → "$7,964.50".
+ * Así se lee más fácil sin redondear nada (las sumas siguen cuadrando al centavo).
+ */
 export function formatMoney(cents: Cents, currency = 'MXN', locale = 'es-MX'): string {
-  return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(cents / 100);
+  const fractionDigits = cents % 100 === 0 ? 0 : 2;
+  return new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  }).format(cents / 100);
 }

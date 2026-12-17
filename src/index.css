@@ -12,10 +12,16 @@ body {
   line-height: 1.5;
 }
 
-/* Foco siempre visible para quien navega con teclado o lector de pantalla. */
-:focus-visible {
-  outline: 3px solid #0f5132;
-  outline-offset: 3px;
+/*
+ * Foco siempre visible para quien navega con teclado o lector de pantalla.
+ * Va en la capa `base` para que un componente que ya marca el foco a su manera (como el recuadro de
+ * MoneyInput, que se pone verde) pueda quitarlo con `outline-none` y no se vea un doble borde.
+ */
+@layer base {
+  :focus-visible {
+    outline: 3px solid #0f5132;
+    outline-offset: 3px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

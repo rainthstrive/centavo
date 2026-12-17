@@ -27,7 +27,9 @@ En este orden, cada paso usa lo anterior:
 | `src/money/money.ts` | Cómo se convierte lo que escribe la persona a centavos y de vuelta |
 | `src/repos/transactions.ts` | Registrar, borrar y sumar movimientos: el corazón de la app |
 | `src/ui/screens/ExpenseScreen.tsx` | Una pantalla completa: formulario, guardar, aviso breve (`useToast`) y Deshacer |
-| `src/ui/screens/HomeScreen.tsx` | Qué pasa cada vez que se abre Inicio (fijos, avisos, predicción) |
+| `src/ui/screens/HomeScreen.tsx` | Qué pasa cada vez que se abre Inicio (fijos, «Para hoy», predicción) |
+| `src/ui/todayText.ts` | Qué entra en «Para hoy»: solo lo que pide hacer algo, con su botón |
+| `src/ui/screens/MoreScreen.tsx` | Más: lo que no es de todos los días, para que Inicio no crezca |
 
 Después, cada carpeta de `src/` es un tema independiente (recibos, tarjetas, metas, impuestos, predicción…);
 lee la que te interese. Dos recorridos que cruzan carpetas:

@@ -4,8 +4,8 @@ import { annualText } from './investmentText';
 
 describe('textos de patrimonio', () => {
   it('cambio desde el mes pasado', () => {
-    expect(changeText(300_00, '2026-11')!.text).toBe('Desde el cierre de noviembre subió $300.00');
-    expect(changeText(-50_00, '2026-11')!.text).toBe('Desde el cierre de noviembre bajó $50.00');
+    expect(changeText(300_00, '2026-11')!.text).toBe('Desde el cierre de noviembre subió $300');
+    expect(changeText(-50_00, '2026-11')!.text).toBe('Desde el cierre de noviembre bajó $50');
     expect(changeText(0, '2026-11')!.text).toBe('Desde el cierre de noviembre sigue igual');
     expect(changeText(null, null)).toBeNull();
   });

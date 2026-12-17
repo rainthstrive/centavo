@@ -69,7 +69,7 @@ describe('avisos de tarjeta', () => {
       ['2026-12-22', 'Paga tu tarjeta Banorte'],
       ['2026-12-25', 'Hoy es la fecha límite de tu tarjeta Banorte'],
     ]);
-    expect(r[0]!.body).toContain('$5,000.00');
+    expect(r[0]!.body).toContain('$5,000');
     expect(cardReminders([{ id: 'a', name: 'X', dueDate: '2026-12-12', remaining: 1 }], '2026-12-11').map((x) => x.date)).toEqual(['2026-12-12']);
   });
 });

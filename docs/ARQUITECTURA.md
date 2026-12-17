@@ -122,7 +122,7 @@ Reglas de dominio que conviene saber, por tema.
 - **Afore:** es una inversión con `investment_kind = 'afore'`. Su saldo se anota a mano como valor de hoy, y lo
   aportado es solo lo que la persona mete con «Pasar dinero» (aportaciones voluntarias). No se mide ganancia ni
   rendimiento (`measuresGain`): el saldo crece también con lo del patrón y el gobierno. PPR y Afore cuentan como
-  dinero para el retiro (`isLocked`) y en «Todo lo que tienes» van en su propia línea. Mis impuestos suma lo que se
+  dinero para el retiro (`isLocked`) y en «Lo que tengo y lo que debo» van en su propia línea. Mis impuestos suma lo que se
   pasó en el año a PPR o Afore (`retirementTransfers`) y ofrece anotar como deducción lo que falte; no lo hace solo
   porque en la Afore solo se deduce la aportación complementaria de retiro.
 - **Metas con inversiones:** una inversión se liga a una sola meta (`goal_investments`, llave `account_id`). Lo que
@@ -198,7 +198,7 @@ Reglas de dominio que conviene saber, por tema.
   meses, proporcional a los días que faltan.
 - `src/forecast/daily.ts` (`dailyPlan`) recorre los días hasta fin de mes: reparte el gasto de todos los días
   por igual, aplica cada entrada y salida en su fecha (primero entra, luego sale) y marca el primer pago que dejaría
-  efectivo y bancos en negativo. Ese día sale en Inicio ("Ojo: el 20 de diciembre no te alcanza para Renta") y
+  efectivo y bancos en negativo. Ese día sale en «Para hoy» de Inicio ("Ojo: el 20 de diciembre no te alcanza", `src/ui/todayText.ts`) y
   `src/forecast/reminders.ts` programa una notificación local 2 días antes, junto con los demás avisos en `bills/sync.ts`.
   Los avisos se vuelven a calcular al abrir la app, al registrar un gasto o ingreso y al cambiar un fijo.
 - **Temporadas**: con un año de historia, si el mismo mes del año pasado una categoría costó bastante más de lo
@@ -222,7 +222,7 @@ Reglas de dominio que conviene saber, por tema.
 
 ## Deuda técnica conocida
 
-- Varias pantallas (impuestos y su hoja, facturas, respaldo, cuentas, inversiones, «Todo lo que tienes» y la parte
+- Varias pantallas (impuestos y su hoja, facturas, respaldo, cuentas, inversiones, «Lo que tengo y lo que debo» y la parte
   de inversiones de una meta) todavía tienen textos escritos directo en el componente en lugar de
   `src/i18n/es-MX.ts`. Hay que moverlos antes de traducir la app.
 - Una tabla `tax_years` por ejercicio guarda una sola constancia (suma de patrones si hubo varios).
