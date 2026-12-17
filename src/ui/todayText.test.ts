@@ -48,6 +48,12 @@ describe('Para hoy', () => {
     ]);
   });
 
+  it('sugerencia de agregar banco o sueldo, que se puede quitar', () => {
+    const [a] = todayAlerts({ ...empty, suggestSetup: true });
+    expect(a).toMatchObject({ key: 'setup', to: '/cuentas/nueva', action: 'Agregar', dismissible: true });
+    expect(todayAlerts({ ...empty, bills: [{ id: 'x', name: 'Luz', status: 'today', days: 0 }] })[0]!.dismissible).toBeUndefined();
+  });
+
   it('respaldo que nunca se ha hecho', () => {
     expect(todayAlerts({ ...empty, backup: { due: true, days: null } })[0]!.detail).toBe('Todavía no haces ninguno');
   });

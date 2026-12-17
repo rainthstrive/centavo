@@ -6,6 +6,7 @@ import { syncBillReminders } from '../bills/sync';
 import { today } from './useMonth';
 import type { Db } from '../db/types';
 import { t } from '../i18n';
+import { applyTextSize, getTextSize } from './textSize';
 
 /**
  * Abre la base una sola vez al arrancar y se la da a todas las pantallas.
@@ -22,6 +23,8 @@ function openOnce(): Promise<Db> {
     const db = await openCapacitorDb();
     await migrate(db);
     await seedIfEmpty(db);
+    // La letra del tamaño que la persona eligió, antes de mostrar la primera pantalla.
+    applyTextSize(await getTextSize(db));
     // Al abrir, reprogramar avisos por si cambió la fecha desde la última vez (sin pedir permiso).
     void syncBillReminders(db, today());
     return db;

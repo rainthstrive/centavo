@@ -14,7 +14,7 @@ import { useTools } from '../ToolsContext';
 
 import { listAccounts, ownMoney } from '../../repos/accounts';
 import { Link, useNavigate } from 'react-router';
-import { onboardingStep } from '../../repos/onboarding';
+import { dismissSetupHint, onboardingStep, shouldSuggestSetup } from '../../repos/onboarding';
 import { currentMonth, today } from '../useMonth';
 import { forecastMonth, MIN_MONTHS, rememberForecast } from '../../repos/forecast';
 import { monthEndText } from '../forecastText';
@@ -43,13 +43,14 @@ export function HomeScreen() {
   /** Carga todo lo de Inicio: dinero de hoy, el mes, la predicción (que se guarda para medir el acierto) y «Para hoy». */
   async function load() {
     const day = today();
-    const [accounts, [totals], f, bills, budgets, backup] = await Promise.all([
+    const [accounts, [totals], f, bills, budgets, backup, suggestSetup] = await Promise.all([
       listAccounts(db),
       monthlyTotals(db, currentMonth(), 1),
       forecastMonth(db, day),
       listBills(db, day),
       budgetOverview(db, currentMonth()),
       backupDue(db),
+      shouldSuggestSetup(db),
     ]);
     setHaveNow(ownMoney(accounts));
     setMonth(totals ?? { income: 0, expense: 0 });
@@ -57,7 +58,7 @@ export function HomeScreen() {
     // Con menos de 2 meses la predicción no cuenta el gasto diario y saldría engañosa («te quedan unos $0»).
     setForecast(f.monthsOfData >= MIN_MONTHS ? monthEndText(f) : null);
     // Un pago que no alcanza sí se avisa siempre: sale de pagos y recibos ya conocidos, no de promedios.
-    setAlerts(todayAlerts({ bills, budgets, shortfall: f.plan.shortfall, backup }));
+    setAlerts(todayAlerts({ bills, budgets, shortfall: f.plan.shortfall, backup, suggestSetup }));
   }
 
   /** Quita los fijos que se acaban de anotar solos. Su siguiente fecha ya avanzó, así que no se vuelven a crear. */
@@ -122,17 +123,33 @@ export function HomeScreen() {
         <section aria-labelledby="para-hoy" className="flex flex-col gap-3">
           <h2 id="para-hoy" className="text-2xl font-bold">{t('home.today')}</h2>
           {alerts.map((a) => (
-            <Link
-              key={a.key}
-              to={a.to}
-              className="flex min-h-16 items-center justify-between gap-3 rounded-2xl border-2 border-amber-600 bg-amber-50 px-4 py-3"
-            >
-              <span className="flex flex-col">
-                <span className="text-xl font-bold text-stone-900">{a.title}</span>
-                <span className="text-lg text-stone-800">{a.detail}</span>
-              </span>
-              <span className="shrink-0 rounded-xl bg-emerald-800 px-4 py-3 text-lg font-bold text-white">{a.action}</span>
-            </Link>
+            <div key={a.key} className="flex flex-col gap-1">
+              <Link
+                to={a.to}
+                className={`flex min-h-16 items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3 ${
+                  a.dismissible ? 'border-stone-300 bg-white' : 'border-amber-600 bg-amber-50'
+                }`}
+              >
+                <span className="flex flex-col">
+                  <span className="text-xl font-bold text-stone-900">{a.title}</span>
+                  <span className="text-lg text-stone-800">{a.detail}</span>
+                </span>
+                <span className="shrink-0 rounded-xl bg-emerald-800 px-4 py-3 text-lg font-bold text-white">{a.action}</span>
+              </Link>
+              {a.dismissible && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await dismissSetupHint(db);
+                    setAlerts((list) => list.filter((x) => x.key !== a.key));
+                    toast({ message: 'Listo, ya no te lo sugerimos. Puedes agregarlos cuando quieras en Más → Mis cuentas.' });
+                  }}
+                  className="min-h-12 self-end px-2 text-lg font-semibold text-stone-700 underline"
+                >
+                  No, gracias
+                </button>
+              )}
+            </div>
           ))}
         </section>
       )}

@@ -3,10 +3,11 @@ import { openMemoryDb } from '../db/node';
 import { migrate } from '../db/migrations';
 import { seedIfEmpty } from '../db/seed';
 import type { Db } from '../db/types';
-import { listAccounts } from './accounts';
+import { addAccount, listAccounts } from './accounts';
 import { addGoal } from './goals';
-import { listRecurring } from './recurring';
-import { onboardingStep, saveAccountsStep, saveSalaryStep, setOnboardingStep } from './onboarding';
+import { dismissSetupHint, onboardingStep, saveCashStep, savePurposeStep, setOnboardingStep, shouldSuggestSetup } from './onboarding';
+import { getTools } from './tools';
+import { addExpense } from './transactions';
 
 let db: Db;
 
@@ -19,7 +20,7 @@ beforeEach(async () => {
 describe('bienvenida', () => {
   it('sale al empezar de cero y recuerda en qué paso va', async () => {
     expect(await onboardingStep(db)).toBe(1);
-    await saveAccountsStep(db, { cash: 500_00 });
+    await savePurposeStep(db, ['spending']);
     expect(await onboardingStep(db)).toBe(2);
     await setOnboardingStep(db, 'done');
     expect(await onboardingStep(db)).toBe('done');
@@ -33,26 +34,46 @@ describe('bienvenida', () => {
     expect(await onboardingStep(db)).toBe('done');
   });
 
-  it('paso 1: efectivo en la cuenta que ya existe, banco y tarjeta nuevas', async () => {
-    await saveAccountsStep(db, {
-      cash: 800_00,
-      bank: { name: 'BBVA', balance: 12_000_00 },
-      card: { name: 'Tarjeta oro', owed: 3_500_00, statementDay: 5, paymentDay: 25 },
-    });
-    const accounts = await listAccounts(db);
-    expect(accounts.map((a) => [a.name, a.type, a.balance])).toEqual([
-      ['Efectivo', 'cash', 800_00],
-      ['BBVA', 'debit', 12_000_00],
-      ['Tarjeta oro', 'credit', -3_500_00],
-    ]);
-    expect(accounts[2]).toMatchObject({ statementDay: 5, paymentDay: 25 });
+  it('paso 1: lo que elige enciende sus herramientas', async () => {
+    await savePurposeStep(db, ['spending', 'saving']);
+    expect(await getTools(db)).toMatchObject({ goals: true, taxes: false, investments: false, csv: false });
+    expect(await onboardingStep(db)).toBe(2);
+    await savePurposeStep(db, ['advanced']);
+    expect(await getTools(db)).toMatchObject({ goals: false, taxes: true, investments: true });
   });
 
-  it('paso 2: el sueldo queda como ingreso fijo quincenal', async () => {
-    const [cash] = await listAccounts(db);
-    await saveSalaryStep(db, { amount: 9_000_00, frequency: 'biweekly', day: 0, accountId: cash!.id }, '2026-12-11');
-    const [r] = await listRecurring(db);
-    expect(r).toMatchObject({ name: 'Sueldo', kind: 'income', amount: 9_000_00, nextDate: '2026-12-15', categoryName: 'Sueldo' });
+  it('paso 2: el efectivo va en la cuenta que ya existe; sin ahorrar, termina', async () => {
+    await savePurposeStep(db, ['spending']);
+    await saveCashStep(db, 800_00);
+    const accounts = await listAccounts(db);
+    expect(accounts.map((a) => [a.name, a.type, a.balance])).toEqual([['Efectivo', 'cash', 800_00]]);
+    expect(await onboardingStep(db)).toBe('done');
+  });
+
+  it('paso 2: si eligió ahorrar, sigue la meta', async () => {
+    await savePurposeStep(db, ['saving']);
+    await saveCashStep(db, 0);
     expect(await onboardingStep(db)).toBe(3);
+  });
+
+  it('sugiere agregar banco o sueldo después de 3 gastos, hasta que diga que no', async () => {
+    const [cat] = await db.query<{ id: string }>("SELECT id FROM categories WHERE kind = 'expense' LIMIT 1");
+    const [cash] = await listAccounts(db);
+    const spend = () => addExpense(db, { amount: 50_00, categoryId: cat!.id, accountId: cash!.id, date: '2026-12-10' });
+    await spend();
+    await spend();
+    expect(await shouldSuggestSetup(db)).toBe(false);
+    await spend();
+    expect(await shouldSuggestSetup(db)).toBe(true);
+    await dismissSetupHint(db);
+    expect(await shouldSuggestSetup(db)).toBe(false);
+  });
+
+  it('no lo sugiere si ya tiene banco', async () => {
+    const [cat] = await db.query<{ id: string }>("SELECT id FROM categories WHERE kind = 'expense' LIMIT 1");
+    const [cash] = await listAccounts(db);
+    for (let i = 0; i < 3; i++) await addExpense(db, { amount: 50_00, categoryId: cat!.id, accountId: cash!.id, date: '2026-12-10' });
+    await addAccount(db, { name: 'BBVA', type: 'debit', openingBalance: 0 });
+    expect(await shouldSuggestSetup(db)).toBe(false);
   });
 });

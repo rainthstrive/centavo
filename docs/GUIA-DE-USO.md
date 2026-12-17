@@ -18,8 +18,8 @@ necesites (si ya tienes datos de alguna, ya está encendida). Apagarla no borra 
 
 ## Primer día (10 minutos)
 
-1. **Contesta la bienvenida.** Escribe cuánto tienes hoy en efectivo y en el banco, tu sueldo y tu primera meta.
-   Si no sabes algún dato, sáltalo: se cambia después.
+1. **Contesta la bienvenida.** Elige para qué la quieres usar y escribe cuánto efectivo traes hoy (y tu primera meta,
+   si elegiste ahorrar). Si no sabes algún dato, sáltalo: se cambia después.
 2. **Agrega tus cuentas.** **Más** → **Mis cuentas** → **Agregar una cuenta**. Una por cada lugar donde tienes
    dinero: tu cuenta de nómina, otra de banco, cada tarjeta de crédito. En las tarjetas escribe lo que debes hoy,
    tu día de corte y tu día límite de pago (vienen en tu estado de cuenta).
@@ -141,10 +141,11 @@ Enciende **Excel y lo del banco** en **Más** → **Más herramientas** y ábrel
 
 ### «Le voy a configurar la app a mi mamá o mi papá»
 
-1. Instálala en su teléfono y contesta la bienvenida con su dinero de hoy y su pensión o sueldo.
+1. Instálala en su teléfono y contesta la bienvenida: marca solo «Saber en qué se me va el dinero» y, si quiere, los
+   recibos. Así no ve metas, impuestos ni inversiones. Luego agrega su pensión o sueldo en **Más** → **Pagos e ingresos fijos**.
 2. Agrega sus **pagos fijos** (pensión, renta, medicinas) y sus **recibos**: los avisos del teléfono le recuerdan
    qué pagar y cuándo, sin tener que abrir la app.
-3. En Ajustes de Android sube el tamaño de letra a «Grande»: la app se adapta. Los botones tienen texto para que TalkBack los lea.
+3. En **Más** → **Tamaño de letra** elige «Grande» o «Muy grande» (también respeta el tamaño de letra de Android). Los botones tienen texto para que TalkBack los lea.
 4. Enséñale solo los dos botones grandes de Inicio: **Gasté** y **Me llegó dinero**. Lo pendiente le sale solo en «Para hoy»; lo demás está guardado en **Más**.
 5. Haz tú el primer respaldo y guarda la contraseña.
 

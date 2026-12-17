@@ -26,7 +26,9 @@ Marca cada punto; si no sabes qué hace una función, [la guía de uso](GUIA-DE-
 **Arranque y datos**
 
 - [ ] Abre sin conexión: activa el modo avión antes de abrirla por primera vez.
-- [ ] Sale la bienvenida; contesta los tres pasos.
+- [ ] Sale la bienvenida: «¿Para qué quieres usar Centavo?» y «¿Cuánto traes hoy?» (más la meta si marcaste ahorrar). Al terminar, «Anotar lo último que compré» abre Gasté. Lo que marcaste enciende sus herramientas en Más → Más herramientas.
+- [ ] Con solo la cuenta de efectivo, tras 3 gastos Inicio sugiere en «Para hoy» agregar banco, tarjeta o sueldo; «No, gracias» la quita para siempre.
+- [ ] Más → Tamaño de letra → Muy grande: toda la app crece al momento y se queda así al cerrar y abrir.
 - [ ] Inicio muestra una sola cifra grande (lo que tienes hoy), los botones Gasté y Me llegó dinero, y el menú de abajo con 4 secciones: Inicio, Mis gastos, Mis recibos y Más. Al entrar a Mis cuentas, el menú marca Más.
 - [ ] Con un recibo que vence en unos días, Inicio muestra «Para hoy» con el recibo y un botón Pagar; sin pendientes, esa sección no aparece.
 - [ ] Empezando de cero, Más solo muestra Mis cuentas, Pagos e ingresos fijos, Respaldar mis datos y Más herramientas. Al encender Mis metas en Más herramientas, aparece en Más; al apagarla, desaparece y la meta sigue guardada.

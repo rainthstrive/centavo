@@ -20,6 +20,8 @@ export interface TodayAlert {
   to: string;
   /** Texto corto del botón: «Pagar», «Ver», «Hacer». */
   action: string;
+  /** Si se puede quitar con «No, gracias» (solo sugerencias, nunca algo que vence). */
+  dismissible?: boolean;
 }
 
 /** Lo mínimo de un recibo que necesita «Para hoy». `days` es negativo si ya venció. */
@@ -44,6 +46,8 @@ export interface TodayInput {
   shortfall: { date: string; names: string[] } | null;
   /** Si toca respaldar y hace cuántos días fue el último (null = nunca). */
   backup: { due: boolean; days: number | null };
+  /** Si toca sugerir agregar banco, tarjeta o sueldo (ver `shouldSuggestSetup`). */
+  suggestSetup?: boolean;
 }
 
 /** Cuántos recibos se muestran como máximo; los demás se ven en Recibos. */
@@ -111,6 +115,17 @@ export function todayAlerts(input: TodayInput): TodayAlert[] {
       detail: input.backup.days === null ? 'Todavía no haces ninguno' : `El último fue hace ${input.backup.days} días`,
       to: '/respaldo',
       action: 'Hacer',
+    });
+  }
+
+  if (input.suggestSetup) {
+    out.push({
+      key: 'setup',
+      title: '¿Tienes banco, tarjeta o sueldo?',
+      detail: 'Agrégalos y Centavo sabrá todo tu dinero',
+      to: '/cuentas/nueva',
+      action: 'Agregar',
+      dismissible: true,
     });
   }
 
