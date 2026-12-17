@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { t, type MessageKey } from '../i18n';
+import { ToastProvider } from './Toast';
 
 /** Las cinco secciones del menú de abajo. */
 const items: { to: string; icon: string; label: MessageKey }[] = [
@@ -11,7 +12,7 @@ const items: { to: string; icon: string; label: MessageKey }[] = [
   { to: '/resumen', icon: '📊', label: 'nav.summary' },
 ];
 
-/** Estructura común: contenido arriba y navegación fija abajo, siempre con icono y texto. */
+/** Estructura común: contenido arriba, navegación fija abajo (siempre con icono y texto) y los avisos breves. */
 export function Layout() {
   // En la bienvenida no hay menú: una sola cosa a la vez.
   const focused = useLocation().pathname === '/bienvenida';
@@ -34,6 +35,7 @@ export function Layout() {
   }, [focused]);
 
   return (
+    <ToastProvider>
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col">
       <main className="flex-1 px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-32">
         <Outlet />
@@ -65,5 +67,6 @@ export function Layout() {
       </nav>
       )}
     </div>
+    </ToastProvider>
   );
 }

@@ -37,6 +37,10 @@ textos   avisos (bills/sync)   cálculos puros: goals/, tax/, cards/calc, bills/
   base de datos: reciben datos y devuelven resultados, así se prueban sin preparar nada.
 - Las frases que ve la persona y dependen de números (por ejemplo "te faltarían unos $2,000") se arman en
   `src/ui/*Text.ts`, fuera de las pantallas, para probarlas solas. Los textos fijos van en `src/i18n/es-MX.ts`.
+- Las confirmaciones de lo que ya se hizo («Gasto guardado», «Listo, lo quitamos») son avisos breves que flotan
+  encima del menú: `useToast()` de `src/ui/Toast.tsx`. Hay uno a la vez, se va solo (de 6 a 10 segundos o más si es
+  largo; se detiene mientras se toca o tiene el foco), se lee en voz alta (`role="status"`) y solo se ve en la pantalla
+  que lo pidió. Su Deshacer lleva consigo el id de lo que deshace, no lo lee del estado de la pantalla.
 - Todos los avisos del teléfono (recibos, tarjetas, impuestos, saldo que no alcanza) se programan juntos en
   `src/bills/sync.ts`, porque programar reemplaza todos los pendientes.
 - En el navegador de desarrollo, jeep-sqlite guarda en IndexedDB; `capacitor.ts` llama `saveToStore` al cerrar cada

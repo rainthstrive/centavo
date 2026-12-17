@@ -8,7 +8,7 @@ import { accountIcon, describeBalance } from '../accountText';
 import { Choice } from '../Choice';
 import { useDb } from '../DbContext';
 import { MoneyInput } from '../MoneyInput';
-import { UndoToast } from '../UndoToast';
+import { useToast } from '../Toast';
 import { today } from '../useMonth';
 import { syncBillReminders } from '../../bills/sync';
 
@@ -24,8 +24,7 @@ export function TransferScreen() {
   const [from, setFrom] = useState<string | null>(params.get('de'));
   const [to, setTo] = useState<string | null>(params.get('a'));
   const [errors, setErrors] = useState<{ amount?: boolean; from?: boolean; to?: boolean }>({});
-  const [message, setMessage] = useState('');
-  const [lastId, setLastId] = useState<string | null>(null);
+  const toast = useToast();
 
   /** Lee las cuentas para elegir de cuál a cuál. */
   async function load() {
@@ -45,19 +44,16 @@ export function TransferScreen() {
     if (!amount || !from || !to || bad.to) return;
     const id = await addTransfer(db, { fromAccountId: from, toAccountId: to, amount, date: today() });
     const name = (id: string) => accounts?.find((a) => a.id === id)?.name ?? '';
-    setLastId(id);
-    setMessage(`Listo: pasaste ${formatMoney(amount)} de ${name(from)} a ${name(to)}.`);
+    toast({ message: `Listo: pasaste ${formatMoney(amount)} de ${name(from)} a ${name(to)}.`, onUndo: () => undo(id) });
     setAmountText('');
     void syncBillReminders(db, today());
     await load();
   }
 
   /** Borra la transferencia completa (las dos mitades). */
-  async function undo() {
-    if (!lastId) return;
-    await deleteTransfer(db, lastId);
-    setLastId(null);
-    setMessage('Listo, lo quitamos');
+  async function undo(id: string) {
+    await deleteTransfer(db, id);
+    toast({ message: 'Listo, lo quitamos' });
     await load();
   }
 
@@ -115,7 +111,6 @@ export function TransferScreen() {
         Pasar el dinero
       </button>
 
-      <UndoToast message={message} onUndo={lastId ? undo : undefined} />
     </form>
   );
 }

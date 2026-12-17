@@ -7,8 +7,8 @@ Todo lo que anotas se queda en tu teléfono: la app no se conecta a Internet y n
 
 1. **Lo importante es anotar.** Centavo solo sabe lo que le dices. Un gasto anotado el mismo día toma
    10 segundos; uno de hace dos semanas ya no te acuerdas cuánto fue.
-2. **Nada se rompe.** Todo se puede deshacer o cambiar después. Si te equivocas, toca **Deshacer** en el mensaje
-   que sale abajo, o borra el movimiento desde **Mis movimientos**.
+2. **Nada se rompe.** Todo se puede deshacer o cambiar después. Si te equivocas, toca **Deshacer** en el aviso
+   que aparece unos segundos abajo (mientras lo tocas no se va), o borra el movimiento desde **Mis movimientos**.
 3. **Haz respaldo.** Si pierdes o cambias de teléfono, tus datos solo regresan con un respaldo. La app te lo
    recuerda cada semana.
 

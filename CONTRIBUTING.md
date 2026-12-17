@@ -8,7 +8,7 @@ Gracias por ayudar. Estas reglas existen para que la app siga siendo segura, pri
 2. **Dinero en centavos.** Importes como enteros (`Cents`); nunca `float` para dinero.
 3. **Migraciones nuevas, nunca editadas.** Un cambio de esquema es una nueva entrada al final de `src/db/migrations.ts`. Si agregas una tabla, súmala también a `TABLES` en `src/backup/backup.ts` para que entre en el respaldo.
 4. **Dependencias justificadas.** Una librería nueva necesita explicar en el PR por qué no basta con código propio o APIs nativas.
-5. **Accesible por defecto.** Botones de al menos 48 px (preferimos 64), texto de al menos 18 px, contraste alto, icono siempre con texto, nada que dependa solo del color o de gestos ocultos, y una forma de deshacer. Nada de ventanas emergentes (`alert`, `confirm`, modales): las confirmaciones van en la misma pantalla.
+5. **Accesible por defecto.** Botones de al menos 48 px (preferimos 64), texto de al menos 18 px, contraste alto, icono siempre con texto, nada que dependa solo del color o de gestos ocultos, y una forma de deshacer. Nada de ventanas emergentes (`alert`, `confirm`, modales): las preguntas de confirmación («¿Seguro que lo quitas?») van en la misma pantalla. Los avisos de que algo ya se hizo («Gasto guardado») van en un aviso breve con `useToast()`: no bloquea, se va solo y trae Deshacer cuando aplica.
 6. **Lenguaje llano.** Los textos van en `src/i18n/es-MX.ts`, escritos como habla la gente: "Gasté", no "Transacción".
 7. **Código que se explica.** Cada archivo nuevo empieza con un comentario `/** … */` que dice para qué sirve.
    Toda función, tipo o componente que se exporta lleva un comentario que diga qué hace, en español y pensando en
@@ -38,7 +38,7 @@ Gracias por ayudar. Estas reglas existen para que la app siga siendo segura, pri
 - Pruebas con facturas: usa las de `src/cfdi/testInvoice.ts` (RFC y UUID inventados); nunca una factura real.
 - Textos fijos: `src/i18n/es-MX.ts`. Frases con números: `src/ui/*Text.ts`, con su prueba.
 - Pantallas: `src/ui/screens/` (una por ruta, registradas en `src/ui/App.tsx`); componentes compartidos
-  (`BigLink`, `Choice`, `MoneyInput`, `UndoToast`) en `src/ui/`.
+  (`BigLink`, `Choice`, `MoneyInput`) en `src/ui/`; los avisos breves («Gasto guardado», con Deshacer) con `useToast()` de `src/ui/Toast.tsx`.
 
 Si es tu primera vez, empieza por [docs/GUIA-DEL-CODIGO.md](docs/GUIA-DEL-CODIGO.md).
 

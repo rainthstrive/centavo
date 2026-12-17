@@ -11,7 +11,7 @@ import { Choice } from '../Choice';
 import { budgetAlert } from '../budgetText';
 import { useDb } from '../DbContext';
 import { MoneyInput } from '../MoneyInput';
-import { UndoToast } from '../UndoToast';
+import { useFixedBarHeight, useToast } from '../Toast';
 import { today } from '../useMonth';
 import { syncBillReminders } from '../../bills/sync';
 import { lastCategoryFor, recentPayees, recentTags } from '../../repos/labels';
@@ -64,12 +64,9 @@ function MovementScreen({ kind }: { kind: Kind }) {
   const [accountId, setAccountId] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ amount?: boolean; category?: boolean }>({});
   const [msiMonths, setMsiMonths] = useState<number | null>(null);
-  /** Lo último que se guardó, para Deshacer: un movimiento o un gasto dividido completo. */
-  const [lastSaved, setLastSaved] = useState<{ split: boolean; id: string } | null>(null);
   /** Partes de otras categorías cuando se divide el gasto (vacío = no se divide). */
   const [splitRows, setSplitRows] = useState<SplitRow[]>([]);
   const [splitTried, setSplitTried] = useState(false);
-  const [message, setMessage] = useState('');
   const [payee, setPayee] = useState('');
   const [payees, setPayees] = useState<string[]>([]);
   const [suggested, setSuggested] = useState<string | null>(null);
@@ -79,6 +76,9 @@ function MovementScreen({ kind }: { kind: Kind }) {
   const ids = useId();
   const amountRef = useRef<HTMLInputElement>(null);
   const categoryRef = useRef<HTMLFieldSetElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  useFixedBarHeight(barRef);
+  const toast = useToast();
 
   /** Comercios y etiquetas recientes, para elegirlos con un toque. */
   function loadLabels() {
@@ -147,18 +147,20 @@ function MovementScreen({ kind }: { kind: Kind }) {
         const a = budgetAlert(await budgetFor(db, p.categoryId, month));
         if (a) alerts.push(a);
       }
-      setLastSaved({ split: true, id: splitId });
-      setMessage(
-        `${t(k.saved)}: ${formatMoney(amount)}, dividido en ${split.parts.map((p) => `${name(p.categoryId)} ${formatMoney(p.amount)}`).join(', ')}.${alerts.length ? ` ${alerts.join(' ')}` : ''}`,
-      );
+      toast({
+        message: `${t(k.saved)}: ${formatMoney(amount)}, dividido en ${split.parts.map((p) => `${name(p.categoryId)} ${formatMoney(p.amount)}`).join(', ')}.${alerts.length ? ` ${alerts.join(' ')}` : ''}`,
+        onUndo: () => undo({ split: true, id: splitId }),
+      });
     } else {
       const movement = { accountId, categoryId, amount, date, payee, tag };
       const id = kind === 'expense' ? await addExpense(db, movement) : await addIncome(db, movement);
       const months = kind === 'expense' && isCredit ? msiMonths : null;
       if (months) await setMsi(db, id, months);
       const alert = kind === 'expense' ? budgetAlert(await budgetFor(db, categoryId, month)) : null;
-      setLastSaved({ split: false, id });
-      setMessage(`${t(k.saved)}: ${formatMoney(amount)}${months ? ` a ${months} meses sin intereses` : ''}.${alert ? ` ${alert}` : ''}`);
+      toast({
+        message: `${t(k.saved)}: ${formatMoney(amount)}${months ? ` a ${months} meses sin intereses` : ''}.${alert ? ` ${alert}` : ''}`,
+        onUndo: () => undo({ split: false, id }),
+      });
     }
     setSplitRows([]);
     setSplitTried(false);
@@ -178,13 +180,11 @@ function MovementScreen({ kind }: { kind: Kind }) {
     void syncBillReminders(db, today());
   }
 
-  /** Borra lo último que se guardó. */
-  async function undo() {
-    if (!lastSaved) return;
-    if (lastSaved.split) await deleteSplit(db, lastSaved.id);
-    else await deleteTransaction(db, lastSaved.id);
-    setLastSaved(null);
-    setMessage(t('expense.undone'));
+  /** Borra lo que se acaba de guardar: un movimiento o un gasto dividido completo. */
+  async function undo(saved: { split: boolean; id: string }) {
+    if (saved.split) await deleteSplit(db, saved.id);
+    else await deleteTransaction(db, saved.id);
+    toast({ message: t('expense.undone') });
   }
 
   // Revisión en vivo de las partes, para decir cuánto le queda a la categoría principal.
@@ -204,8 +204,6 @@ function MovementScreen({ kind }: { kind: Kind }) {
         onChange={(v) => {
           setAmountText(v);
           setErrors((er) => ({ ...er, amount: false }));
-          // Ya empezó el siguiente: el aviso del anterior deja de ocupar la barra de abajo.
-          if (v) setMessage('');
         }}
         hint={t('expense.amountHint')}
         error={errors.amount && t('expense.amountError')}
@@ -410,9 +408,8 @@ function MovementScreen({ kind }: { kind: Kind }) {
         </div>
       )}
 
-      {/* Barra fija justo encima del menú: guardar y la confirmación siempre a la vista, sin bajar. */}
-      <div className="sticky bottom-[var(--nav-h,0px)] z-10 -mx-5 flex flex-col gap-2 bg-stone-50/95 px-5 pt-2 pb-3 backdrop-blur">
-        <UndoToast message={message} onUndo={lastSaved ? undo : undefined} />
+      {/* Barra fija justo encima del menú: guardar siempre a la vista, sin bajar. El aviso de «guardado» flota encima. */}
+      <div ref={barRef} className="sticky bottom-[var(--nav-h,0px)] z-10 -mx-5 flex flex-col gap-2 bg-stone-50/95 px-5 pt-2 pb-3 backdrop-blur">
         <button type="submit" className="min-h-16 rounded-2xl bg-emerald-800 px-5 text-2xl font-bold text-white shadow-lg">
           {total ? `Guardar ${formatMoney(total)}` : t(k.save)}
         </button>

@@ -10,7 +10,7 @@ import { deleteTransaction, spendByCategory } from '../../repos/transactions';
 import type { AutoRun } from '../../repos/recurring';
 import { syncBillReminders } from '../../bills/sync';
 import { autoRunMessage, runRecurringNow } from '../recurringRun';
-import { UndoToast } from '../UndoToast';
+import { useToast } from '../Toast';
 import { BigLink } from '../BigButton';
 import { useDb } from '../DbContext';
 import { listAccounts, ownMoney } from '../../repos/accounts';
@@ -36,8 +36,7 @@ export function HomeScreen() {
   const [goalDetail, setGoalDetail] = useState<string | undefined>();
   const [taxDetail, setTaxDetail] = useState<string | undefined>();
   const [backupDetail, setBackupDetail] = useState<string | undefined>();
-  const [autoRuns, setAutoRuns] = useState<AutoRun[]>([]);
-  const [autoMessage, setAutoMessage] = useState('');
+  const toast = useToast();
   const [ready, setReady] = useState(false);
   const navigate = useNavigate();
 
@@ -54,10 +53,9 @@ export function HomeScreen() {
   }
 
   /** Quita los fijos que se acaban de anotar solos. Su siguiente fecha ya avanzó, así que no se vuelven a crear. */
-  async function undoAutoRuns() {
-    for (const r of autoRuns) await deleteTransaction(db, r.transactionId);
-    setAutoRuns([]);
-    setAutoMessage('Listo, los quitamos. En esas fechas ya no se vuelven a anotar.');
+  async function undoAutoRuns(runs: AutoRun[]) {
+    for (const r of runs) await deleteTransaction(db, r.transactionId);
+    toast({ message: 'Listo, los quitamos. En esas fechas ya no se vuelven a anotar.' });
     await loadSpent();
     refresh();
   }
@@ -76,8 +74,7 @@ export function HomeScreen() {
     runRecurringNow(db, today())
       .then((runs) => {
         if (runs.length) {
-          setAutoRuns(runs);
-          setAutoMessage(autoRunMessage(runs));
+          toast({ message: autoRunMessage(runs), onUndo: () => undoAutoRuns(runs) });
           void syncBillReminders(db, today());
         }
       })
@@ -140,7 +137,6 @@ export function HomeScreen() {
           </Link>
         )}
       </section>
-      <UndoToast message={autoMessage} onUndo={autoRuns.length ? undoAutoRuns : undefined} />
       <div className="flex flex-col gap-4">
         <BigLink to="/gasto" icon="➕" label={t('home.addExpense')} primary />
         <BigLink to="/ingreso" icon="💰" label={t('home.addIncome')} />

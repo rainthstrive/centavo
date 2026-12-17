@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { formatMoney, parseAmount } from '../../money/money';
 import { listAccounts, type Account } from '../../repos/accounts';
@@ -25,7 +25,7 @@ import { fullDate } from '../goalText';
 import { MoneyInput } from '../MoneyInput';
 import { kindInfo, useTaxYear } from '../taxText';
 import { today } from '../useMonth';
-import { UndoToast } from '../UndoToast';
+import { useToast } from '../Toast';
 
 /** Centavos a texto para un campo editable; cero se deja vacío. */
 const toText = (c: number) => (c ? String(c / 100) : '');
@@ -40,8 +40,7 @@ export function TaxScreen() {
   const [confirmId, setConfirmId] = useState<string | null>(null);
   /** Lo que se pasó este año a PPR o Afore con "Pasar dinero". */
   const [moved, setMoved] = useState(0);
-  const [movedMsg, setMovedMsg] = useState('');
-  const [movedId, setMovedId] = useState<string | null>(null);
+  const toast = useToast();
 
   /** Lee lo capturado del año y sus deducciones. */
   async function load() {
@@ -54,18 +53,20 @@ export function TaxScreen() {
   /** Anota como deducción de PPR lo que se pasó a PPR o Afore y aún no está anotado. */
   async function claimMoved(amount: number) {
     const date = year === Number(today().slice(0, 4)) ? today() : `${year}-12-31`;
-    setMovedId(await addDeduction(db, { kind: 'retirement', amount, date, description: 'Desde Pasar dinero' }));
-    setMovedMsg(`Anotamos ${formatMoney(amount)} como deducción para tu retiro`);
+    const deductionId = await addDeduction(db, { kind: 'retirement', amount, date, description: 'Desde Pasar dinero' });
+    toast({ message: `Anotamos ${formatMoney(amount)} como deducción para tu retiro`, onUndo: () => undoMoved(deductionId) });
     await load();
   }
 
+  // Deshacer puede llegar después de cambiar de año: recarga con el año que se ve en ese momento.
+  const loadRef = useRef(load);
+  loadRef.current = load;
+
   /** Quita la deducción recién anotada. */
-  async function undoMoved() {
-    if (!movedId) return;
-    await deleteDeduction(db, movedId);
-    setMovedId(null);
-    setMovedMsg('Listo, lo quitamos');
-    await load();
+  async function undoMoved(deductionId: string) {
+    await deleteDeduction(db, deductionId);
+    toast({ message: 'Listo, lo quitamos' });
+    await loadRef.current();
   }
 
   useEffect(() => {
@@ -168,7 +169,6 @@ export function TaxScreen() {
           </button>
         </section>
       )}
-      <UndoToast message={movedMsg} onUndo={movedId ? undoMoved : undefined} />
 
       <section className="flex flex-col gap-3">
         <h2 className="text-2xl font-bold">Gastos que puedes deducir</h2>

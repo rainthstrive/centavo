@@ -17,7 +17,7 @@ import { useDb } from '../DbContext';
 import { fullDate } from '../goalText';
 import { aforeVoluntaryText, annualText, contributedText, gainText, investmentKinds, liquidityText, valuedText } from '../investmentText';
 import { MoneyInput } from '../MoneyInput';
-import { UndoToast } from '../UndoToast';
+import { useToast } from '../Toast';
 import { today } from '../useMonth';
 
 /**
@@ -32,9 +32,7 @@ export function InvestmentScreen() {
   const [goal, setGoal] = useState<{ id: string; name: string } | null>(null);
   const [valueText, setValueText] = useState('');
   const [valueError, setValueError] = useState<string | false>(false);
-  const [message, setMessage] = useState('');
-  /** Lo necesario para deshacer el último valor anotado: el nuevo y, si había, el que reemplazó. */
-  const [last, setLast] = useState<{ id: string; replaced: InvestmentValue | null } | null>(null);
+  const toast = useToast();
 
   /** Recarga la inversión y sus valores anotados. */
   async function load() {
@@ -54,19 +52,17 @@ export function InvestmentScreen() {
       setValueError('Escribe cuánto vale, por ejemplo 10250');
       return;
     }
-    setLast(await setValue(db, id, today(), value));
+    const saved = await setValue(db, id, today(), value);
     setValueText('');
-    setMessage(`Anotamos que hoy vale ${formatMoney(value)}`);
+    toast({ message: `Anotamos que hoy vale ${formatMoney(value)}`, onUndo: () => undo(saved) });
     await load();
   }
 
   /** Quita el valor recién anotado y regresa el que había ese día, si había. */
-  async function undo() {
-    if (!last) return;
+  async function undo(last: { id: string; replaced: InvestmentValue | null }) {
     await removeValue(db, last.id);
     if (last.replaced) await restoreValue(db, last.replaced);
-    setLast(null);
-    setMessage('Listo, lo quitamos');
+    toast({ message: 'Listo, lo quitamos' });
     await load();
   }
 
@@ -128,7 +124,6 @@ export function InvestmentScreen() {
           {isAfore ? 'Guardar mi saldo de hoy' : 'Guardar lo que vale hoy'}
         </button>
       </section>
-      <UndoToast message={message} onUndo={last ? undo : undefined} />
 
       <div className="flex flex-col gap-3">
         <BigLink to={`/mover?a=${id}`} icon="➕" label="Meter más dinero" detail="Desde tu banco o efectivo" detailTone="info" />

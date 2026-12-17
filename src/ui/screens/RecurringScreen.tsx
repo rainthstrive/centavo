@@ -6,18 +6,24 @@ import { listRecurring, type Recurring } from '../../repos/recurring';
 import { BigLink } from '../BigButton';
 import { useDb } from '../DbContext';
 import { frequencyText } from '../recurringText';
-import { UndoToast } from '../UndoToast';
+import { useToast } from '../Toast';
 
 /** Pagos e ingresos que se repiten igual (sueldo, renta, suscripciones). Centavo los anota solo. */
 export function RecurringScreen() {
   const db = useDb();
   const location = useLocation();
-  const message = (location.state as { saved?: string } | null)?.saved ?? '';
+  const saved = (location.state as { saved?: string } | null)?.saved;
+  const toast = useToast();
   const [items, setItems] = useState<Recurring[] | null>(null);
 
   useEffect(() => {
     listRecurring(db).then(setItems);
   }, [db]);
+
+  // Si venimos de guardar uno, lo avisamos.
+  useEffect(() => {
+    if (saved) toast({ message: saved });
+  }, [location.key]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -26,7 +32,6 @@ export function RecurringScreen() {
         Lo que entra o sale igual cada mes, como tu sueldo, la renta o una suscripción. Centavo lo anota solo el día que toca, y
         siempre puedes deshacerlo.
       </p>
-      <UndoToast message={message} />
       {items && items.length === 0 && <p className="text-xl text-stone-700">Todavía no tienes ninguno.</p>}
       <ul className="flex flex-col gap-3">
         {items?.map((r) => (
