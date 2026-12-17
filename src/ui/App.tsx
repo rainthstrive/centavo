@@ -1,5 +1,6 @@
 import { HashRouter, Route, Routes } from 'react-router';
 import { DbProvider } from './DbContext';
+import { ToolsProvider } from './ToolsContext';
 import { Layout } from './Layout';
 import { HomeScreen } from './screens/HomeScreen';
 import { ExpenseScreen, IncomeScreen } from './screens/ExpenseScreen';
@@ -31,6 +32,7 @@ import { WealthScreen } from './screens/WealthScreen';
 import { InvoiceScreen } from './screens/InvoiceScreen';
 import { TaxWorksheetScreen } from './screens/TaxWorksheetScreen';
 import { MoreScreen } from './screens/MoreScreen';
+import { ToolsScreen } from './screens/ToolsScreen';
 
 /**
  * Raíz de la interfaz: abre la base (DbProvider) y define qué pantalla corresponde a cada ruta.
@@ -42,6 +44,7 @@ import { MoreScreen } from './screens/MoreScreen';
 export function App() {
   return (
     <DbProvider>
+      <ToolsProvider>
       <HashRouter>
         <Routes>
           <Route element={<Layout />}>
@@ -54,6 +57,7 @@ export function App() {
             <Route path="impuestos/factura" element={<InvoiceScreen />} />
             <Route path="impuestos/hoja" element={<TaxWorksheetScreen />} />
             <Route path="mas" element={<MoreScreen />} />
+            <Route path="mas/herramientas" element={<ToolsScreen />} />
             <Route path="respaldo" element={<BackupScreen />} />
             <Route path="tarjeta/:id" element={<CardScreen />} />
             <Route path="mover" element={<TransferScreen />} />
@@ -81,6 +85,7 @@ export function App() {
           </Route>
         </Routes>
       </HashRouter>
+      </ToolsProvider>
     </DbProvider>
   );
 }

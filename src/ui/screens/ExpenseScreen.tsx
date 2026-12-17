@@ -71,6 +71,10 @@ function MovementScreen({ kind }: { kind: Kind }) {
   const [payees, setPayees] = useState<string[]>([]);
   const [suggested, setSuggested] = useState<string | null>(null);
   const [showTag, setShowTag] = useState(false);
+  /** Lugar, dividir y etiqueta van cerrados: casi nunca se usan y alargaban la pantalla. */
+  const [showMore, setShowMore] = useState(false);
+  /** La cuenta se muestra en una línea («Pagaste con: Efectivo») y se abre la lista solo para cambiarla. */
+  const [pickAccount, setPickAccount] = useState(false);
   const [tag, setTag] = useState('');
   const [tags, setTags] = useState<string[]>([]);
   const ids = useId();
@@ -171,6 +175,8 @@ function MovementScreen({ kind }: { kind: Kind }) {
     setPayee('');
     setTag('');
     setShowTag(false);
+    setShowMore(false);
+    setPickAccount(false);
     setMsiMonths(null);
     loadLabels();
     // Listo para el siguiente: de vuelta arriba con el cursor en la cantidad.
@@ -243,20 +249,33 @@ function MovementScreen({ kind }: { kind: Kind }) {
         </div>
       </fieldset>
 
-      {accounts.length > 1 && (
-        <label className="flex flex-col gap-2 text-xl font-semibold">
-          {t(k.account)}
-          <select
-            value={accountId ?? ''}
-            onChange={(e) => setAccountId(e.target.value)}
-            className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-xl font-normal"
-          >
+      {accounts.length > 1 &&
+        (pickAccount ? (
+          <fieldset className="flex flex-col gap-3">
+            <legend className="mb-2 text-xl font-semibold">{t(k.account)}</legend>
             {accounts.map((a) => (
-              <option key={a.id} value={a.id}>{a.name}</option>
+              <Choice
+                key={a.id}
+                selected={a.id === accountId}
+                onClick={() => {
+                  setAccountId(a.id);
+                  setPickAccount(false);
+                }}
+              >
+                {a.name}
+              </Choice>
             ))}
-          </select>
-        </label>
-      )}
+          </fieldset>
+        ) : (
+          <p className="flex flex-wrap items-center gap-x-3 text-xl">
+            <span>
+              {kind === 'expense' ? 'Pagaste con:' : 'Llegó a:'} <strong>{accounts.find((a) => a.id === accountId)?.name}</strong>
+            </span>
+            <button type="button" onClick={() => setPickAccount(true)} className="min-h-12 font-bold text-emerald-900 underline">
+              Cambiar
+            </button>
+          </p>
+        ))}
 
       {kind === 'expense' && isCredit && splitRows.length === 0 && (
         <fieldset className="flex flex-col gap-3">
@@ -270,142 +289,155 @@ function MovementScreen({ kind }: { kind: Kind }) {
         </fieldset>
       )}
 
-      <div className="flex flex-col gap-2">
-        <label htmlFor={`${ids}-payee`} className="text-xl font-semibold">
-          {kind === 'expense' ? '¿Dónde fue?' : '¿De dónde viene?'} <span className="font-normal text-stone-600">(si quieres)</span>
-        </label>
-        <input
-          id={`${ids}-payee`}
-          value={payee}
-          onChange={(e) => setPayee(e.target.value)}
-          autoComplete="off"
-          aria-describedby={`${ids}-payee-hint`}
-          className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-xl"
-        />
-        <p id={`${ids}-payee-hint`} className="text-stone-600">
-          {kind === 'expense' ? 'Por ejemplo: OXXO, farmacia, el mercado' : 'Por ejemplo: tu trabajo, una venta'}
-        </p>
-        {payees.length > 0 && (
-          <div role="group" aria-label="Usados hace poco" className="flex flex-wrap gap-2">
-            {payees.map((p) => (
-              <button
-                key={p}
-                type="button"
-                aria-pressed={payee.trim().toLowerCase() === p.toLowerCase()}
-                onClick={() => setPayee(p)}
-                className={`min-h-12 rounded-full border-2 px-4 text-lg ${
-                  payee.trim().toLowerCase() === p.toLowerCase() ? 'border-emerald-800 bg-emerald-50 font-bold' : 'border-stone-300 bg-white'
-                }`}
-              >
-                {p}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {kind === 'expense' &&
-        (splitRows.length === 0 ? (
-          <button
-            type="button"
-            onClick={() => setSplitRows([{ categoryId: '', amountText: '' }])}
-            className="min-h-16 rounded-2xl border-2 border-dashed border-stone-400 bg-white px-5 text-xl font-semibold"
-          >
-            ✂️ Parte fue de otra cosa (dividir el gasto)
-          </button>
-        ) : (
-          <fieldset className="flex flex-col gap-4 rounded-2xl bg-white p-4 ring-1 ring-stone-300">
-            <legend className="px-1 text-xl font-semibold">¿Qué parte fue de otra cosa?</legend>
-            <p className="text-lg text-stone-700">
-              Por ejemplo, en el ticket del súper también compraste medicina. Lo demás queda en la categoría que elegiste arriba.
-            </p>
-            {splitRows.map((r, i) => {
-              const rowError = splitTried ? split.rowErrors[i] : undefined;
-              return (
-                <div key={i} className="flex flex-col gap-2 border-t-2 border-stone-200 pt-3">
-                  <label className="flex flex-col gap-2 text-xl font-semibold">
-                    ¿En qué fue?
-                    <select
-                      value={r.categoryId}
-                      onChange={(e) => setSplitRows((rows) => rows.map((x, j) => (j === i ? { ...x, categoryId: e.target.value } : x)))}
-                      className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-xl font-normal"
-                    >
-                      <option value="">Elige…</option>
-                      {categories.map((c) => (
-                        <option key={c.id} value={c.id}>{c.icon} {c.name}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <MoneyInput
-                    label="¿Cuánto fue de esto?"
-                    size="normal"
-                    value={r.amountText}
-                    onChange={(v) => setSplitRows((rows) => rows.map((x, j) => (j === i ? { ...x, amountText: v } : x)))}
-                    error={rowError ?? false}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setSplitRows((rows) => rows.filter((_, j) => j !== i))}
-                    className="min-h-12 self-start rounded-xl border-2 border-stone-300 px-4 text-lg"
-                  >
-                    Quitar esta parte
-                  </button>
-                </div>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => setSplitRows((rows) => [...rows, { categoryId: '', amountText: '' }])}
-              className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-5 text-xl font-semibold"
-            >
-              ➕ Agregar otra parte
-            </button>
-            {split.error ? (
-              <p role="alert" className="text-lg font-semibold text-red-800">{split.error}</p>
-            ) : (
-              total !== null && (
-                <p className="text-lg">
-                  A {mainName ? `«${mainName}»` : 'la categoría de arriba'} le quedan <strong>{formatMoney(split.rest)}</strong>.
-                </p>
-              )
-            )}
-          </fieldset>
-        ))}
-
-      {!showTag ? (
-        <button type="button" onClick={() => setShowTag(true)} className="min-h-16 rounded-2xl border-2 border-dashed border-stone-400 bg-white px-5 text-xl font-semibold">
-          🏷️ Agregar una etiqueta (si quieres)
+      {!showMore ? (
+        <button
+          type="button"
+          aria-expanded={false}
+          onClick={() => setShowMore(true)}
+          className="min-h-16 rounded-2xl border-2 border-dashed border-stone-400 bg-white px-5 text-xl font-semibold"
+        >
+          {kind === 'expense' ? 'Más opciones: dónde fue, dividir, etiqueta' : 'Más opciones: de dónde vino, etiqueta'}
         </button>
       ) : (
+        <>
         <div className="flex flex-col gap-2">
-          <label htmlFor={`${ids}-tag`} className="text-xl font-semibold">🏷️ Etiqueta</label>
+          <label htmlFor={`${ids}-payee`} className="text-xl font-semibold">
+            {kind === 'expense' ? '¿Dónde fue?' : '¿De dónde viene?'} <span className="font-normal text-stone-600">(si quieres)</span>
+          </label>
           <input
-            id={`${ids}-tag`}
-            value={tag}
-            onChange={(e) => setTag(e.target.value)}
+            id={`${ids}-payee`}
+            value={payee}
+            onChange={(e) => setPayee(e.target.value)}
             autoComplete="off"
-            aria-describedby={`${ids}-tag-hint`}
+            aria-describedby={`${ids}-payee-hint`}
             className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-xl"
           />
-          <p id={`${ids}-tag-hint`} className="text-stone-600">Para juntar gastos de algo especial, como «Vacaciones» o «Boda de Ana»</p>
-          {tags.length > 0 && (
-            <div role="group" aria-label="Etiquetas usadas" className="flex flex-wrap gap-2">
-              {tags.map((x) => (
+          <p id={`${ids}-payee-hint`} className="text-stone-600">
+            {kind === 'expense' ? 'Por ejemplo: OXXO, farmacia, el mercado' : 'Por ejemplo: tu trabajo, una venta'}
+          </p>
+          {payees.length > 0 && (
+            <div role="group" aria-label="Usados hace poco" className="flex flex-wrap gap-2">
+              {payees.map((p) => (
                 <button
-                  key={x}
+                  key={p}
                   type="button"
-                  aria-pressed={tag.trim().toLowerCase() === x.toLowerCase()}
-                  onClick={() => setTag(x)}
+                  aria-pressed={payee.trim().toLowerCase() === p.toLowerCase()}
+                  onClick={() => setPayee(p)}
                   className={`min-h-12 rounded-full border-2 px-4 text-lg ${
-                    tag.trim().toLowerCase() === x.toLowerCase() ? 'border-emerald-800 bg-emerald-50 font-bold' : 'border-stone-300 bg-white'
+                    payee.trim().toLowerCase() === p.toLowerCase() ? 'border-emerald-800 bg-emerald-50 font-bold' : 'border-stone-300 bg-white'
                   }`}
                 >
-                  {x}
+                  {p}
                 </button>
               ))}
             </div>
           )}
         </div>
+
+        {kind === 'expense' &&
+          (splitRows.length === 0 ? (
+            <button
+              type="button"
+              onClick={() => setSplitRows([{ categoryId: '', amountText: '' }])}
+              className="min-h-16 rounded-2xl border-2 border-dashed border-stone-400 bg-white px-5 text-xl font-semibold"
+            >
+              ✂️ Parte fue de otra cosa (dividir el gasto)
+            </button>
+          ) : (
+            <fieldset className="flex flex-col gap-4 rounded-2xl bg-white p-4 ring-1 ring-stone-300">
+              <legend className="px-1 text-xl font-semibold">¿Qué parte fue de otra cosa?</legend>
+              <p className="text-lg text-stone-700">
+                Por ejemplo, en el ticket del súper también compraste medicina. Lo demás queda en la categoría que elegiste arriba.
+              </p>
+              {splitRows.map((r, i) => {
+                const rowError = splitTried ? split.rowErrors[i] : undefined;
+                return (
+                  <div key={i} className="flex flex-col gap-2 border-t-2 border-stone-200 pt-3">
+                    <label className="flex flex-col gap-2 text-xl font-semibold">
+                      ¿En qué fue?
+                      <select
+                        value={r.categoryId}
+                        onChange={(e) => setSplitRows((rows) => rows.map((x, j) => (j === i ? { ...x, categoryId: e.target.value } : x)))}
+                        className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-xl font-normal"
+                      >
+                        <option value="">Elige…</option>
+                        {categories.map((c) => (
+                          <option key={c.id} value={c.id}>{c.icon} {c.name}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <MoneyInput
+                      label="¿Cuánto fue de esto?"
+                      size="normal"
+                      value={r.amountText}
+                      onChange={(v) => setSplitRows((rows) => rows.map((x, j) => (j === i ? { ...x, amountText: v } : x)))}
+                      error={rowError ?? false}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setSplitRows((rows) => rows.filter((_, j) => j !== i))}
+                      className="min-h-12 self-start rounded-xl border-2 border-stone-300 px-4 text-lg"
+                    >
+                      Quitar esta parte
+                    </button>
+                  </div>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => setSplitRows((rows) => [...rows, { categoryId: '', amountText: '' }])}
+                className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-5 text-xl font-semibold"
+              >
+                ➕ Agregar otra parte
+              </button>
+              {split.error ? (
+                <p role="alert" className="text-lg font-semibold text-red-800">{split.error}</p>
+              ) : (
+                total !== null && (
+                  <p className="text-lg">
+                    A {mainName ? `«${mainName}»` : 'la categoría de arriba'} le quedan <strong>{formatMoney(split.rest)}</strong>.
+                  </p>
+                )
+              )}
+            </fieldset>
+          ))}
+
+        {!showTag ? (
+          <button type="button" onClick={() => setShowTag(true)} className="min-h-16 rounded-2xl border-2 border-dashed border-stone-400 bg-white px-5 text-xl font-semibold">
+            🏷️ Agregar una etiqueta (si quieres)
+          </button>
+        ) : (
+          <div className="flex flex-col gap-2">
+            <label htmlFor={`${ids}-tag`} className="text-xl font-semibold">🏷️ Etiqueta</label>
+            <input
+              id={`${ids}-tag`}
+              value={tag}
+              onChange={(e) => setTag(e.target.value)}
+              autoComplete="off"
+              aria-describedby={`${ids}-tag-hint`}
+              className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-xl"
+            />
+            <p id={`${ids}-tag-hint`} className="text-stone-600">Para juntar gastos de algo especial, como «Vacaciones» o «Boda de Ana»</p>
+            {tags.length > 0 && (
+              <div role="group" aria-label="Etiquetas usadas" className="flex flex-wrap gap-2">
+                {tags.map((x) => (
+                  <button
+                    key={x}
+                    type="button"
+                    aria-pressed={tag.trim().toLowerCase() === x.toLowerCase()}
+                    onClick={() => setTag(x)}
+                    className={`min-h-12 rounded-full border-2 px-4 text-lg ${
+                      tag.trim().toLowerCase() === x.toLowerCase() ? 'border-emerald-800 bg-emerald-50 font-bold' : 'border-stone-300 bg-white'
+                    }`}
+                  >
+                    {x}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        </>
       )}
 
       {/* Barra fija justo encima del menú: guardar siempre a la vista, sin bajar. El aviso de «guardado» flota encima. */}

@@ -14,6 +14,8 @@ import { decryptText, encryptText, isEncrypted, type EncryptedBackup } from '../
 import { backupFileName, deliverBackup } from '../../backup/file';
 import { syncBillReminders } from '../../bills/sync';
 import { useDb } from '../DbContext';
+import { useTools } from '../ToolsContext';
+
 import { BigLink } from '../BigButton';
 import { fullDate } from '../goalText';
 import { today } from '../useMonth';
@@ -37,6 +39,7 @@ function lastBackupText(days: number | null): string {
 /** Sacar una copia de los datos del teléfono y recuperarla. Sin nube: la persona guarda el archivo. */
 export function BackupScreen() {
   const db = useDb();
+  const tools = useTools();
   const ids = useId();
   const fileInput = useRef<HTMLInputElement>(null);
   const [days, setDays] = useState<number | null | undefined>(undefined);
@@ -238,9 +241,11 @@ export function BackupScreen() {
         </div>
       </section>
 
+      {tools.csv && (
       <section className="flex flex-col gap-4 border-t-2 border-stone-200 pt-6">
         <BigLink to="/csv" icon="📊" label="Hoja de cálculo (CSV)" detail="Llevar a Excel o traer del banco" detailTone="info" />
       </section>
+      )}
     </div>
   );
 }

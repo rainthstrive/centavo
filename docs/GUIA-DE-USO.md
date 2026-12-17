@@ -5,6 +5,10 @@ Todo lo que anotas se queda en tu teléfono: la app no se conecta a Internet y n
 
 ## Antes de empezar: tres ideas
 
+Centavo empieza sencilla: anotar gastos, lo que te llega y tus recibos. Las metas, los impuestos, las inversiones,
+la previsión de fin de mes y Excel son **herramientas** que enciendes en **Más** → **Más herramientas** cuando las
+necesites (si ya tienes datos de alguna, ya está encendida). Apagarla no borra nada.
+
 1. **Lo importante es anotar.** Centavo solo sabe lo que le dices. Un gasto anotado el mismo día toma
    10 segundos; uno de hace dos semanas ya no te acuerdas cuánto fue.
 2. **Nada se rompe.** Todo se puede deshacer o cambiar después. Si te equivocas, toca **Deshacer** en el aviso
@@ -55,7 +59,7 @@ Todo lo que anotas se queda en tu teléfono: la app no se conecta a Internet y n
 ### «Quiero llegar a fin de mes sin sustos»
 
 1. Ten al día tus pagos fijos, recibos y tarjetas (ver «Primer día»).
-2. Ve a **Más** → **¿Cómo voy a terminar el mes?** (cuando ya tengas 2 meses de datos, la frase también sale en Inicio, en «Este mes»): verás tu dinero día por día con cada
+2. Ve a **Más** → **¿Cómo voy a terminar el mes?** (se enciende sola cuando tienes 2 meses de datos, y entonces la frase también sale en Inicio, en «Este mes»; antes puedes encenderla en **Más herramientas**): verás tu dinero día por día con cada
    pago e ingreso en su fecha.
 3. Si sale **«Ojo: el … no te alcanza para …»**, tienes tiempo de mover dinero, posponer una compra o hablar con
    quien te cobra. También te llega un aviso al teléfono dos días antes.
@@ -74,7 +78,7 @@ Todo lo que anotas se queda en tu teléfono: la app no se conecta a Internet y n
 
 ### «Quiero ahorrar para comprar mi casa»
 
-1. **Ver mis metas** → **Nueva meta** → casa. Escribe el precio de la casa que buscas y para cuándo. Centavo calcula
+1. Enciende **Mis metas** en **Más** → **Más herramientas**. Luego **Más** → **Mis metas** → **Nueva meta** → casa. Escribe el precio de la casa que buscas y para cuándo. Centavo calcula
    el enganche (10 %) y los gastos de escrituración (6 %), y te dice **cuánto apartar por quincena**.
 2. Escribe el **saldo de tu subcuenta de vivienda Infonavit** (viene en tu estado de cuenta): cuenta para el
    enganche.
@@ -85,7 +89,7 @@ Todo lo que anotas se queda en tu teléfono: la app no se conecta a Internet y n
 
 ### «Tengo un ahorro en CETES, un fondo o acciones»
 
-1. **Mis cuentas** → **Agregar una cuenta** → Inversión. Elige el tipo, escribe cuánto has puesto, cuánto vale hoy
+1. Enciende **Inversiones y Afore** en **Más** → **Más herramientas**. Luego **Más** → **Mis cuentas** → **Agregar una cuenta** → Inversión. Elige el tipo, escribe cuánto has puesto, cuánto vale hoy
    y desde cuándo la tienes.
 2. Cuando metas más dinero, usa **Meter más dinero** desde tu banco; cuando saques, **Sacar dinero**. Así Centavo
    sabe cuánto es tuyo y cuánto es ganancia.
@@ -95,7 +99,7 @@ Todo lo que anotas se queda en tu teléfono: la app no se conecta a Internet y n
 
 ### «Quiero pagar menos impuestos para mi retiro (PPR y Afore)»
 
-1. Agrega tu **PPR** y tu **Afore** como inversiones. En la Afore anota el saldo que dice tu estado de cuenta.
+1. Enciende **Inversiones y Afore** y **Mis impuestos** en **Más** → **Más herramientas**. Agrega tu **PPR** y tu **Afore** como inversiones. En la Afore anota el saldo que dice tu estado de cuenta.
 2. En **Mis impuestos** escribe lo de tu sueldo (de tu constancia). Centavo te dice **cuánto más puedes poner en
    tu PPR** este año y cuánto impuesto te ahorrarías. En diciembre te lo recuerda.
 3. Cuando pases dinero a tu PPR o Afore con **Pasar dinero**, Mis impuestos te ofrece anotarlo como deducción.
@@ -104,6 +108,9 @@ Todo lo que anotas se queda en tu teléfono: la app no se conecta a Internet y n
    y en **Lo que tengo y lo que debo** van aparte.
 
 ### «Quiero que me regresen impuestos»
+
+Enciende **Mis impuestos** en **Más** → **Más herramientas**; desde entonces también te llegan los avisos de abril
+(declaración) y diciembre (PPR).
 
 1. Durante el año, cuando pagues un doctor, dentista, lentes, hospital, colegiatura o intereses de tu casa,
    **pide factura a tu RFC** y paga con tarjeta o transferencia (en efectivo no se deducen los gastos médicos).
@@ -120,13 +127,13 @@ Centavo no presenta la declaración ni se conecta al SAT: es tu hoja de apoyo. H
 
 ### «Quiero ver cuánto tengo en total»
 
-**Más** → **Lo que tengo y lo que debo**: tu efectivo, bancos, inversiones, Afore y PPR y tu subcuenta Infonavit, menos lo
+Con **Inversiones y Afore** encendida, **Más** → **Lo que tengo y lo que debo**: tu efectivo, bancos, inversiones, Afore y PPR y tu subcuenta Infonavit, menos lo
 que debes en tarjetas. Abajo verás cómo ha cambiado al cierre de cada mes del último año. Es el mejor número para
 saber si vas avanzando, aunque un mes hayas gastado más.
 
 ### «Ya llevo mis cuentas en Excel o quiero traer lo del banco»
 
-**Respaldar mis datos** → **Hoja de cálculo (CSV)**:
+Enciende **Excel y lo del banco** en **Más** → **Más herramientas** y ábrela desde **Más**:
 
 - **Llevar a Excel**: exporta todos tus movimientos para hacer tus propias cuentas.
 - **Traer del banco**: descarga el estado de cuenta en CSV desde la app de tu banco e impórtalo. Centavo te muestra

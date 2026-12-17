@@ -8,12 +8,15 @@ import { annualText, gainText, investmentKinds } from '../investmentText';
 import { BigLink } from '../BigButton';
 import { accountIcon, describeBalance } from '../accountText';
 import { useDb } from '../DbContext';
+import { useTools } from '../ToolsContext';
+
 import { useToast } from '../Toast';
 import { today } from '../useMonth';
 
 /** Cuánto hay en cada lugar (efectivo, banco, tarjeta) y el total; las inversiones van en su propia sección. */
 export function AccountsScreen() {
   const db = useDb();
+  const tools = useTools();
   const location = useLocation();
   const navigate = useNavigate();
   const state = location.state as { archived?: string; saved?: string } | null;
@@ -111,9 +114,9 @@ export function AccountsScreen() {
         </section>
       )}
       {accounts && accounts.length > 1 && <BigLink to="/mover" icon="🔁" label="Pasar dinero de una cuenta a otra" primary />}
-      <BigLink to="/patrimonio" icon="⚖️" label={t('wealth.title')} detail="Incluye inversiones y Afore" detailTone="info" />
+      {tools.investments && <BigLink to="/patrimonio" icon="⚖️" label={t('wealth.title')} detail="Incluye inversiones y Afore" detailTone="info" />}
       <BigLink to="/cuentas/nueva" icon="➕" label={t('accounts.add')} />
-      <BigLink to="/csv" icon="📂" label="Traer movimientos del banco (CSV)" />
+      {tools.csv && <BigLink to="/csv" icon="📂" label="Traer movimientos del banco (CSV)" />}
     </div>
   );
 }
