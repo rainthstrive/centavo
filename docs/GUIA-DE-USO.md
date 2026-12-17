@@ -146,7 +146,7 @@ Enciende **Excel y lo del banco** en **Más** → **Más herramientas** y ábrel
 2. Agrega su pensión o sueldo y sus **pagos fijos** (renta, medicinas) en **Más** → **Pagos e ingresos fijos**, y sus
    **recibos** en **Mis recibos**: los avisos del teléfono le recuerdan
    qué pagar y cuándo, sin tener que abrir la app.
-3. En **Más** → **Tamaño de letra** elige «Grande» o «Muy grande» (también respeta el tamaño de letra de Android). Los botones tienen texto para que TalkBack los lea.
+3. En **Más** → **Tamaño de letra** elige «Grande» (o «Chico» si prefieres ver más en la pantalla) (también respeta el tamaño de letra de Android). Los botones tienen texto para que TalkBack los lea.
 4. Enséñale solo los dos botones grandes de Inicio: **Gasté** y **Me llegó dinero**. Lo pendiente le sale solo en «Para hoy»; lo demás está guardado en **Más**.
 5. Haz tú el primer respaldo y guarda la contraseña.
 

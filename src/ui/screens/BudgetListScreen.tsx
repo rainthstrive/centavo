@@ -25,7 +25,7 @@ export function BudgetListScreen() {
           <li key={l.categoryId}>
             <Link
               to={`/presupuesto/${l.categoryId}`}
-              className="flex min-h-16 items-center justify-between gap-3 rounded-2xl border-2 border-stone-300 bg-white px-4 py-3 text-xl"
+              className="money-row min-h-16 items-center rounded-2xl border-2 border-stone-300 bg-white px-4 py-3 text-xl"
             >
               <span className="min-w-0 [overflow-wrap:anywhere]"><span aria-hidden="true">{l.icon} </span>{l.name}</span>
               <span className={l.limit === null ? 'text-stone-600' : 'font-bold'}>

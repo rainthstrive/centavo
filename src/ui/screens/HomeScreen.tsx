@@ -19,6 +19,7 @@ import { currentMonth, today } from '../useMonth';
 import { forecastMonth, MIN_MONTHS, rememberForecast } from '../../repos/forecast';
 import { monthEndText } from '../forecastText';
 import { todayAlerts, type TodayAlert } from '../todayText';
+import { BigAmount } from '../BigAmount';
 
 /**
  * Pantalla de Inicio (`#/`). Al abrir:
@@ -98,7 +99,7 @@ export function HomeScreen() {
 
       <section aria-live="polite" className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
         <p className="text-xl text-stone-700">{t('home.haveNow')}</p>
-        <p className="text-5xl font-bold tracking-tight">{haveNow === null ? '…' : formatMoney(haveNow)}</p>
+        <BigAmount maxRem={3} className="tracking-tight" text={haveNow === null ? '…' : formatMoney(haveNow)} />
         <p className="mt-1 text-lg text-stone-700">{t('home.haveNowHint')}</p>
       </section>
 
@@ -161,11 +162,11 @@ export function HomeScreen() {
             <p className="py-3 text-lg text-stone-700">{t('home.nothingThisMonth')}</p>
           ) : (
             <dl className="text-xl">
-              <div className="flex justify-between border-b border-stone-200 py-3">
+              <div className="money-row border-b border-stone-200 py-3">
                 <dt>{t('home.spent')}</dt>
                 <dd className="font-bold">{month === null ? '…' : formatMoney(month.expense)}</dd>
               </div>
-              <div className="flex justify-between border-b border-stone-200 py-3">
+              <div className="money-row border-b border-stone-200 py-3">
                 <dt>{t('home.received')}</dt>
                 <dd className="font-bold">{month === null ? '…' : formatMoney(month.income)}</dd>
               </div>

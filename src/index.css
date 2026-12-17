@@ -46,3 +46,49 @@ body {
 .toast-in {
   animation: toast-in 180ms ease-out;
 }
+
+/*
+ * Renglón «texto … cantidad» (Gastaste … $1,200). El primer hijo es el texto y el último la cantidad.
+ * Si la cantidad no cabe junto al texto (por ejemplo $1,000,000.00 con letra grande), baja a su propia línea,
+ * pegada a la derecha, en vez de apretar el texto o salirse de la tarjeta. Si ni sola cabe, se parte.
+ */
+@utility money-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.75rem;
+
+  /* Sin min-width: 0 a propósito: el texto nunca queda más angosto que su palabra más larga. */
+  & > :first-child {
+    flex: 1 1 5em;
+  }
+
+  & > :last-child:not(:first-child) {
+    margin-left: auto;
+    min-width: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+}
+
+/*
+ * Tarjeta de lista con icono, textos y una acción a la derecha («Cambiar», «Ver»). Con letra grande o cantidades
+ * largas, la acción baja a una segunda línea (a la derecha) para que los textos tengan todo el ancho.
+ * Hijos: icono, columna de textos y acción.
+ */
+@utility list-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.75rem;
+
+  & > :nth-child(2) {
+    flex: 1 1 8em;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  & > :last-child:not(:nth-child(2)) {
+    margin-left: auto;
+  }
+}

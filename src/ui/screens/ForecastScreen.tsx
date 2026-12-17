@@ -6,6 +6,7 @@ import { longDate } from '../../bills/reminders';
 import { useDb } from '../DbContext';
 import { about, checkLine, goalPace, monthEndText, monthNetText, forecastReasons, itemLine, planText, rangeText } from '../forecastText';
 import { today } from '../useMonth';
+import { BigAmount } from '../BigAmount';
 
 /**
  * Pantalla "¿Cómo voy a terminar el mes?" (`#/prevision`, herramienta de Más): con cuánto llegas a fin de mes,
@@ -55,7 +56,7 @@ export function ForecastScreen() {
         className={`flex flex-col gap-2 rounded-2xl p-5 ring-2 ${head.tone === 'warn' ? 'bg-amber-50 ring-amber-600' : 'bg-emerald-50 ring-emerald-700'}`}
       >
         <p className="text-lg">Al {longDate(f.endDate)}</p>
-        <p className="text-4xl font-bold">{f.end < 0 ? `−${about(-f.end)}` : about(f.end)}</p>
+        <BigAmount text={f.end < 0 ? `−${about(-f.end)}` : about(f.end)} />
         <p className="text-xl font-semibold">{head.text}.</p>
         {range && <p className="text-lg">{range}</p>}
       </section>
@@ -78,17 +79,17 @@ export function ForecastScreen() {
               >
                 <span className="font-semibold">{longDate(d.date)}</span>
                 {d.items.map((i) => (
-                  <span key={i.name} className="flex justify-between gap-3">
+                  <span key={i.name} className="money-row">
                     <span>{i.name}</span>
-                    <span className={`whitespace-nowrap ${i.amount > 0 ? 'text-emerald-800' : ''}`}>
+                    <span className={i.amount > 0 ? 'text-emerald-800' : ''}>
                       {i.amount > 0 ? '+' : '−'}
                       {formatMoney(Math.abs(i.amount))}
                     </span>
                   </span>
                 ))}
-                <span className={`flex justify-between gap-3 ${d.balance < 0 ? 'font-bold text-red-900' : 'text-stone-700'}`}>
+                <span className={`money-row ${d.balance < 0 ? 'font-bold text-red-900' : 'text-stone-700'}`}>
                   <span>Te quedaría</span>
-                  <span className="whitespace-nowrap">{money(d.balance)}</span>
+                  <span>{money(d.balance)}</span>
                 </span>
               </li>
             );
@@ -101,14 +102,14 @@ export function ForecastScreen() {
         <h2 className="text-2xl font-bold">La cuenta</h2>
         <dl className="flex flex-col gap-1 text-lg">
           {rows.filter(([, value], n) => n < 2 || value !== 0).map(([label, value]) => (
-            <div key={label} className="flex justify-between gap-4">
+            <div key={label} className="money-row">
               <dt>{label}</dt>
-              <dd className="whitespace-nowrap font-semibold tabular-nums">{value < 0 ? `−${formatMoney(-value)}` : formatMoney(value)}</dd>
+              <dd className="font-semibold tabular-nums">{value < 0 ? `−${formatMoney(-value)}` : formatMoney(value)}</dd>
             </div>
           ))}
-          <div className="mt-1 flex justify-between gap-4 border-t-2 border-stone-300 pt-2 text-xl font-bold">
+          <div className="money-row mt-1 border-t-2 border-stone-300 pt-2 text-xl font-bold">
             <dt>Te quedaría</dt>
-            <dd className="whitespace-nowrap tabular-nums">{f.end < 0 ? `−${formatMoney(-f.end)}` : formatMoney(f.end)}</dd>
+            <dd className="tabular-nums">{f.end < 0 ? `−${formatMoney(-f.end)}` : formatMoney(f.end)}</dd>
           </div>
         </dl>
       </section>
@@ -128,9 +129,9 @@ export function ForecastScreen() {
           <p className="text-lg text-stone-700">No mueven tu efectivo hasta que pagas la tarjeta.</p>
           <ul className="flex flex-col gap-2 text-lg">
             {onCard.map((i, n) => (
-              <li key={`${i.date}-${i.name}-${n}`} className="flex justify-between gap-3 rounded-xl bg-white p-3 ring-1 ring-stone-200">
+              <li key={`${i.date}-${i.name}-${n}`} className="money-row rounded-xl bg-white p-3 ring-1 ring-stone-200">
                 <span>{itemLine(i).label}</span>
-                <span className={`whitespace-nowrap font-semibold ${i.kind === 'income' ? 'text-emerald-800' : ''}`}>{itemLine(i).amount}</span>
+                <span className={`font-semibold ${i.kind === 'income' ? 'text-emerald-800' : ''}`}>{itemLine(i).amount}</span>
               </li>
             ))}
           </ul>

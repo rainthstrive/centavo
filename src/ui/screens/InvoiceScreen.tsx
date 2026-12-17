@@ -137,11 +137,11 @@ export function InvoiceScreen() {
         {invoice && (
           <section aria-label="Lo que dice la factura" className="flex flex-col gap-4 rounded-2xl bg-white p-4 ring-2 ring-emerald-800">
             <dl className="flex flex-col gap-2 text-lg">
-              <div className="flex justify-between gap-3"><dt>De</dt><dd className="text-right font-semibold [overflow-wrap:anywhere]">{invoice.issuer.name ?? invoice.issuer.rfc}</dd></div>
-              <div className="flex justify-between gap-3"><dt>Fecha</dt><dd className="font-semibold">{fullDate(invoice.date)}</dd></div>
-              <div className="flex justify-between gap-3"><dt>Total</dt><dd className="text-2xl font-bold">{formatMoney(invoice.total)}</dd></div>
-              <div className="flex justify-between gap-3"><dt>Pagada con</dt><dd className="font-semibold">{paymentFormText(invoice.paymentForm)}</dd></div>
-              <div className="flex justify-between gap-3"><dt>A nombre de</dt><dd className="font-semibold">{invoice.receiver.rfc}</dd></div>
+              <div className="money-row"><dt>De</dt><dd className="text-right font-semibold [overflow-wrap:anywhere]">{invoice.issuer.name ?? invoice.issuer.rfc}</dd></div>
+              <div className="money-row"><dt>Fecha</dt><dd className="font-semibold">{fullDate(invoice.date)}</dd></div>
+              <div className="money-row"><dt>Total</dt><dd className="text-2xl font-bold">{formatMoney(invoice.total)}</dd></div>
+              <div className="money-row"><dt>Pagada con</dt><dd className="font-semibold">{paymentFormText(invoice.paymentForm)}</dd></div>
+              <div className="money-row"><dt>A nombre de</dt><dd className="font-semibold">{invoice.receiver.rfc}</dd></div>
               {invoice.concepts.length > 0 && (
                 <div className="flex flex-col gap-1"><dt>Por</dt><dd className="text-stone-800">{invoice.concepts.slice(0, 3).join(' · ')}</dd></div>
               )}

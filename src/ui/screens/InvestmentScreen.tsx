@@ -19,6 +19,7 @@ import { aforeVoluntaryText, annualText, contributedText, gainText, investmentKi
 import { MoneyInput } from '../MoneyInput';
 import { useToast } from '../Toast';
 import { today } from '../useMonth';
+import { BigAmount } from '../BigAmount';
 
 /**
  * Pantalla de una inversión (`#/inversion/:id`): cuánto vale, cuánto has puesto y cuánto has ganado;
@@ -88,7 +89,7 @@ export function InvestmentScreen() {
 
       <section className="flex flex-col gap-1 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
         <p className="text-lg text-stone-700">{isAfore ? "Saldo de hoy" : "Vale hoy"}</p>
-        <p className="text-4xl font-bold">{formatMoney(inv.value)}</p>
+        <BigAmount text={formatMoney(inv.value)} />
         {isAfore ? (
           <>
             <p className="mt-2 text-lg">{aforeVoluntaryText(inv.contributed)}</p>
@@ -135,9 +136,9 @@ export function InvestmentScreen() {
         {values.length === 0 && <p className="text-lg">Aún no anotas ningún valor.</p>}
         <ul className="flex flex-col gap-2">
           {values.map((v) => (
-            <li key={v.id} className="flex items-baseline justify-between gap-3 rounded-2xl bg-white p-4 text-lg ring-1 ring-stone-200">
+            <li key={v.id} className="money-row rounded-2xl bg-white p-4 text-lg ring-1 ring-stone-200">
               <span>{fullDate(v.date)}</span>
-              <span className="whitespace-nowrap font-bold">{formatMoney(v.value)}</span>
+              <span className="font-bold">{formatMoney(v.value)}</span>
             </li>
           ))}
         </ul>

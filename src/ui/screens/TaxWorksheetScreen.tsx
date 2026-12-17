@@ -14,9 +14,9 @@ import { useToast } from '../Toast';
 /** Un renglón de concepto e importe. */
 function Line({ label, amount, strong, muted }: { label: string; amount: number; strong?: boolean; muted?: boolean }) {
   return (
-    <div className={`flex justify-between gap-3 ${muted ? 'text-stone-600 line-through' : ''}`}>
+    <div className={`money-row ${muted ? 'text-stone-600 line-through' : ''}`}>
       <dt className={strong ? 'font-bold' : ''}>{label}</dt>
-      <dd className="whitespace-nowrap font-bold">{formatMoney(amount)}</dd>
+      <dd className="font-bold">{formatMoney(amount)}</dd>
     </div>
   );
 }

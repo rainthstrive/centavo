@@ -102,18 +102,22 @@ export function SummaryScreen() {
       <MonthNav month={month} lastMonth={thisMonth} onChange={goTo} />
 
       <section className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
-        <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-xl">
-          <dt>{t('stats.in')}</dt>
-          <dd className="text-right font-bold">{lines === null ? '…' : formatMoney(totals.income)}</dd>
-          <dt>{t('stats.out')}</dt>
-          <dd className="text-right font-bold">{lines === null ? '…' : `− ${formatMoney(totals.expense)}`}</dd>
+        <dl className="flex flex-col gap-1 text-xl">
+          <div className="money-row">
+            <dt>{t('stats.in')}</dt>
+            <dd className="font-bold">{lines === null ? '…' : formatMoney(totals.income)}</dd>
+          </div>
+          <div className="money-row">
+            <dt>{t('stats.out')}</dt>
+            <dd className="font-bold">{lines === null ? '…' : `− ${formatMoney(totals.expense)}`}</dd>
+          </div>
           {totals.income > 0 && (
-            <>
-              <dt className="border-t-2 border-stone-300 pt-1 font-semibold">{left < 0 ? t('stats.short') : t('stats.left')}</dt>
-              <dd className={`border-t-2 border-stone-300 pt-1 text-right text-2xl font-bold ${left < 0 ? 'text-amber-900' : 'text-emerald-900'}`}>
+            <div className="money-row border-t-2 border-stone-300 pt-1">
+              <dt className="font-semibold">{left < 0 ? t('stats.short') : t('stats.left')}</dt>
+              <dd className={`text-2xl font-bold ${left < 0 ? 'text-amber-900' : 'text-emerald-900'}`}>
                 {lines === null ? '…' : formatMoney(Math.abs(left))}
               </dd>
-            </>
+            </div>
           )}
         </dl>
         <p className="text-lg">{savingsText(rate, totals)}</p>
@@ -137,7 +141,7 @@ export function SummaryScreen() {
             const fill = l.limit !== null ? Math.min(1, l.spent / l.limit) : l.spent / maxSpent;
             return (
               <li key={l.categoryId} className="flex flex-col gap-2 rounded-2xl border-2 border-stone-300 bg-white p-4">
-                <span className="flex items-baseline justify-between gap-3 text-xl">
+                <span className="money-row text-xl">
                   <span className="font-semibold"><span aria-hidden="true">{l.icon} </span>{l.name}</span>
                   <span className="font-bold">{formatMoney(l.spent)}</span>
                 </span>
@@ -176,7 +180,7 @@ export function SummaryScreen() {
                 onClick={() => goTo(m.month)}
                 aria-current={m.month === month ? 'true' : undefined}
                 aria-label={`${monthLabel(m.month)}: te llegó ${formatMoney(m.income)}, gastaste ${formatMoney(m.expense)}`}
-                className={`grid w-full grid-cols-[4.5rem_1fr] items-center gap-x-3 rounded-2xl border-2 px-3 py-2 text-left ${
+                className={`grid w-full grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-3 rounded-2xl border-2 px-3 py-2 text-left ${
                   m.month === month ? 'border-emerald-800 bg-emerald-50' : 'border-stone-200 bg-white'
                 }`}
               >
@@ -195,15 +199,15 @@ export function SummaryScreen() {
         {/* Solo los últimos; la lista completa, con filtros y borrar, está en "Mis movimientos". */}
         <ul className="flex flex-col gap-2">
           {moves.slice(0, RECENT).map((m) => (
-            <li key={m.id} className="grid grid-cols-[1fr_auto] gap-x-3 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
-              <span className="min-w-0 text-lg font-semibold [overflow-wrap:anywhere]">
+            <li key={m.id} className="flex flex-wrap items-baseline gap-x-3 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+              <span className="min-w-0 flex-[1_1_7em] text-lg font-semibold [overflow-wrap:anywhere]">
                 <span aria-hidden="true">{movementKind(m) === 'transfer' ? '🔁' : m.icon} </span>
                 {movementTitle(m)}
               </span>
-              <span className={`text-right text-lg font-bold tabular-nums ${movementKind(m) === 'income' ? 'text-emerald-900' : ''}`}>
+              <span className={`ml-auto min-w-0 text-right text-lg font-bold tabular-nums [overflow-wrap:anywhere] ${movementKind(m) === 'income' ? 'text-emerald-900' : ''}`}>
                 {movementAmount(m)}
               </span>
-              <span className="col-span-2 text-base text-stone-700 [overflow-wrap:anywhere]">
+              <span className="basis-full text-base text-stone-700 [overflow-wrap:anywhere]">
                 {dayLabel(m.date, today())} · {movementSubtitle(m)}
               </span>
             </li>
@@ -236,10 +240,10 @@ function movementsLink(month: string, extra?: string): string {
 function TrendBar({ value, max, className }: { value: number; max: number; className: string }) {
   return (
     <span aria-hidden="true" className="flex items-center gap-2">
-      <span className="relative block h-3 flex-1 rounded-full bg-stone-100">
+      <span className="relative block h-3 min-w-8 flex-1 rounded-full bg-stone-100">
         <span className={`absolute inset-y-0 left-0 rounded-full ${className}`} style={{ width: `${(value / max) * 100}%` }} />
       </span>
-      <span className="w-28 shrink-0 text-right text-base tabular-nums">{formatMoney(value)}</span>
+      <span className="min-w-0 text-right text-base tabular-nums [overflow-wrap:anywhere]">{formatMoney(value)}</span>
     </span>
   );
 }
@@ -264,11 +268,11 @@ function LabelList({ title, items }: { title: string; items: LabelTotal[] }) {
       <h2 className="text-2xl font-bold">{title}</h2>
       <ul className="flex flex-col gap-2">
         {items.map((i) => (
-          <li key={i.label} className="flex items-baseline justify-between gap-3 rounded-2xl bg-white p-4 text-xl ring-1 ring-stone-200">
+          <li key={i.label} className="money-row rounded-2xl bg-white p-4 text-xl ring-1 ring-stone-200">
             <span className="min-w-0 [overflow-wrap:anywhere]">
               {i.label} <span className="text-lg text-stone-600">({i.count} {i.count === 1 ? 'vez' : 'veces'})</span>
             </span>
-            <span className="shrink-0 font-bold">{formatMoney(i.spent)}</span>
+            <span className="font-bold">{formatMoney(i.spent)}</span>
           </li>
         ))}
       </ul>

@@ -41,10 +41,10 @@ export function RecurringScreen() {
           <li key={r.id}>
             <Link
               to={`/fijos/${r.id}`}
-              className={`flex min-h-16 items-center gap-3 rounded-2xl border-2 px-4 py-3 ${r.active ? 'border-stone-300 bg-white' : 'border-dashed border-stone-400 bg-stone-100'}`}
+              className={`list-card min-h-16 rounded-2xl border-2 px-4 py-3 ${r.active ? 'border-stone-300 bg-white' : 'border-dashed border-stone-400 bg-stone-100'}`}
             >
               <span aria-hidden="true" className="text-3xl">{r.icon ?? (r.kind === 'income' ? '💰' : '🧾')}</span>
-              <span className="flex min-w-0 flex-1 flex-col">
+              <span className="flex flex-col">
                 <span className="text-xl font-semibold [overflow-wrap:anywhere]">{r.name}</span>
                 <span className={`text-xl font-bold ${r.kind === 'income' ? 'text-emerald-900' : ''}`}>
                   {r.kind === 'income' ? 'Entra' : 'Sale'} {formatMoney(r.amount)}

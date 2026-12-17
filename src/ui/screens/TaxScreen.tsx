@@ -26,6 +26,7 @@ import { MoneyInput } from '../MoneyInput';
 import { kindInfo, useTaxYear } from '../taxText';
 import { today } from '../useMonth';
 import { useToast } from '../Toast';
+import { BigAmount } from '../BigAmount';
 
 /** Centavos a texto para un campo editable; cero se deja vacío. */
 const toText = (c: number) => (c ? String(c / 100) : '');
@@ -116,13 +117,13 @@ export function TaxScreen() {
           {result.balance > 0 ? (
             <>
               <p className="text-lg">✅ Te saldría a favor, aproximadamente</p>
-              <p className="text-4xl font-bold text-emerald-900">{formatMoney(result.balance)}</p>
+              <BigAmount className="text-emerald-900" text={formatMoney(result.balance)} />
               <p className="text-lg">Es dinero que el SAT te puede regresar si presentas tu declaración.</p>
             </>
           ) : result.balance < 0 ? (
             <>
               <p className="text-lg font-semibold text-red-900">⚠️ Tendrías que pagar, aproximadamente</p>
-              <p className="text-4xl font-bold text-red-900">{formatMoney(-result.balance)}</p>
+              <BigAmount className="text-red-900" text={formatMoney(-result.balance)} />
             </>
           ) : (
             <p className="text-2xl font-bold">Sales en ceros: ni pagas ni te regresan.</p>
@@ -200,13 +201,13 @@ export function TaxScreen() {
             const info = kindInfo(d.kind);
             return (
               <li key={d.id} className="flex flex-col gap-2 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
-                <span className="flex items-baseline justify-between gap-3 text-lg">
+                <span className="money-row text-lg">
                   <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">
                     <span aria-hidden="true">{info.icon} </span>
                     {d.description || info.label}
                     {d.student ? ` · ${d.student}` : ''}
                   </span>
-                  <span className="shrink-0 font-bold">{formatMoney(d.amount)}</span>
+                  <span className="font-bold">{formatMoney(d.amount)}</span>
                 </span>
                 <span className="text-stone-700">
                   {fullDate(d.date)}

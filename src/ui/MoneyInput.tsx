@@ -1,4 +1,5 @@
 import { useId, type Ref } from 'react';
+import { fitFontSize } from './fitText';
 
 /** Campo grande para escribir una cantidad en pesos, con ayuda y mensaje de error accesibles. */
 export function MoneyInput({
@@ -26,8 +27,8 @@ export function MoneyInput({
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor={id} className="text-xl font-semibold">{label}</label>
-      <div className="flex items-center gap-2 rounded-2xl border-2 border-stone-400 bg-white px-4 focus-within:border-emerald-800">
-        <span aria-hidden="true" className={`${size === 'big' ? 'text-3xl' : 'text-2xl'} text-stone-600`}>$</span>
+      <div className="@container flex items-center gap-2 rounded-2xl border-2 border-stone-400 bg-white px-4 focus-within:border-emerald-800">
+        <span aria-hidden="true" className={`${size === 'big' ? 'text-3xl' : 'text-2xl'} shrink-0 text-stone-600`}>$</span>
         <input
           id={id}
           ref={inputRef}
@@ -38,7 +39,9 @@ export function MoneyInput({
           onChange={(e) => onChange(e.target.value)}
           aria-describedby={hint || error ? `${id}-hint` : undefined}
           aria-invalid={error ? true : undefined}
-          className={`min-h-16 w-full bg-transparent ${size === 'big' ? 'text-4xl' : 'text-2xl'} font-bold outline-none`}
+          className="min-h-16 w-full min-w-0 bg-transparent font-bold outline-none"
+          // Letra del tamaño de siempre; con cantidades largas se encoge para que se vea completa.
+          style={{ fontSize: fitFontSize(value || '0', size === 'big' ? 2.25 : 1.5, 1.25, '2.5rem') }}
         />
       </div>
       {(hint || error) && (

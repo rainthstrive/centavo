@@ -153,13 +153,13 @@ export function CsvScreen() {
                 <>
                   <ul className="flex flex-col gap-2">
                     {plan.rows.slice(0, 5).map((r) => (
-                      <li key={r.line} className="flex items-baseline justify-between gap-3 border-b border-stone-200 pb-2 text-lg">
+                      <li key={r.line} className="money-row border-b border-stone-200 pb-2 text-lg">
                         <span className="min-w-0 [overflow-wrap:anywhere]">
                           {fullDate(r.date)}
                           {r.description ? ` · ${r.description}` : ''}
                           <span className="block text-base text-stone-600">{r.categoryName}</span>
                         </span>
-                        <span className={`shrink-0 font-bold ${r.amount < 0 ? 'text-red-900' : 'text-emerald-900'}`}>
+                        <span className={`font-bold ${r.amount < 0 ? 'text-red-900' : 'text-emerald-900'}`}>
                           {r.amount < 0 ? '−' : '+'}{formatMoney(Math.abs(r.amount))}
                         </span>
                       </li>
