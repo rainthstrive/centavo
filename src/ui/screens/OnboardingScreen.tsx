@@ -52,8 +52,8 @@ export function OnboardingScreen() {
     <div className="flex flex-col gap-6">
       <h1 className="text-3xl font-bold">¡Listo! 🎉</h1>
       <p className="text-xl">
-        Ya puedes empezar. Cuando gastes algo, toca <strong>Registrar un gasto</strong>. Todo lo que contestaste lo puedes cambiar
-        después en Mis cuentas, Pagos e ingresos fijos y Mis metas.
+        Ya puedes empezar. Cuando gastes algo, toca <strong>Gasté</strong> en Inicio. Todo lo que contestaste lo puedes cambiar
+        después en <strong>Más</strong>.
       </p>
       <button type="button" onClick={finish} className="min-h-16 rounded-2xl bg-emerald-800 px-5 text-2xl font-bold text-white">
         Ir al inicio

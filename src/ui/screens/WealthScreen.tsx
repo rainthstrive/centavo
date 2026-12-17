@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { t } from '../../i18n';
 import { formatMoney } from '../../money/money';
 import { netWorth, type NetWorth, type NetWorthPoint } from '../../repos/wealth';
 import { BigLink } from '../BigButton';
@@ -8,7 +9,7 @@ import { today } from '../useMonth';
 import { barWidth, changeText } from '../wealthText';
 
 /**
- * Pantalla "Todo lo que tienes" (`#/patrimonio`): patrimonio neto de hoy (lo que tienes menos lo que debes),
+ * Pantalla "Lo que tengo y lo que debo" (`#/patrimonio`): patrimonio neto de hoy (lo que tienes menos lo que debes),
  * de qué está hecho y cómo ha cambiado mes a mes.
  */
 export function WealthScreen() {
@@ -40,7 +41,7 @@ export function WealthScreen() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-3xl font-bold">Todo lo que tienes</h1>
+      <h1 className="text-3xl font-bold">{t('wealth.title')}</h1>
 
       <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
         <p className="text-lg text-stone-700">Lo que tienes menos lo que debes</p>

@@ -49,8 +49,8 @@ describe('textos de la predicción', () => {
       monthsOfData: 6,
       season: { month: '2025-12', expenses: [{ name: 'Ropa', lastYear: 3_000_00, typical: 800_00 }], extraIncome: [{ name: 'Aguinaldo', amount: 15_000_00 }] },
     });
-    expect(r).toContain('En diciembre de 2025 gastaste $3,000.00 en Ropa, más de lo normal ($800.00), así que este mes esperamos lo mismo.');
-    expect(r).toContain('En diciembre de 2025 te llegaron $15,000.00 de Aguinaldo. No lo contamos hasta que llegue; si llega, te quedará más.');
+    expect(r).toContain('En diciembre de 2025 gastaste $3,000 en Ropa, más de lo normal ($800), así que este mes esperamos lo mismo.');
+    expect(r).toContain('En diciembre de 2025 te llegaron $15,000 de Aguinaldo. No lo contamos hasta que llegue; si llega, te quedará más.');
   });
 
   it('meta y acierto', () => {
@@ -59,7 +59,7 @@ describe('textos de la predicción', () => {
     expect(goalPace(goal, -1, '2026-12-11')).toBeNull();
     expect(monthNetText(4_040_00)).toBe('Este mes te sobrarían unos $4,000.');
     expect(checkLine({ month: '2026-11', madeOn: '2026-11-01', predicted: 10_000_00, actual: 11_000_00, hit: 91 })).toBe(
-      'En noviembre calculamos que gastarías $10,000.00 y gastaste $11,000.00: acertamos 91 %.',
+      'En noviembre calculamos que gastarías $10,000 y gastaste $11,000: acertamos 91 %.',
     );
   });
 });

@@ -30,6 +30,7 @@ import { InvestmentScreen } from './screens/InvestmentScreen';
 import { WealthScreen } from './screens/WealthScreen';
 import { InvoiceScreen } from './screens/InvoiceScreen';
 import { TaxWorksheetScreen } from './screens/TaxWorksheetScreen';
+import { MoreScreen } from './screens/MoreScreen';
 
 /**
  * Raíz de la interfaz: abre la base (DbProvider) y define qué pantalla corresponde a cada ruta.
@@ -52,6 +53,7 @@ export function App() {
             <Route path="impuestos/deduccion" element={<TaxDeductionScreen />} />
             <Route path="impuestos/factura" element={<InvoiceScreen />} />
             <Route path="impuestos/hoja" element={<TaxWorksheetScreen />} />
+            <Route path="mas" element={<MoreScreen />} />
             <Route path="respaldo" element={<BackupScreen />} />
             <Route path="tarjeta/:id" element={<CardScreen />} />
             <Route path="mover" element={<TransferScreen />} />

@@ -21,4 +21,12 @@ describe('formatMoney', () => {
   it('formatea pesos mexicanos', () => {
     expect(formatMoney(123456)).toBe('$1,234.56');
   });
+
+  it('solo muestra centavos cuando los hay', () => {
+    expect(formatMoney(15000)).toBe('$150');
+    expect(formatMoney(796450)).toBe('$7,964.50');
+    expect(formatMoney(5)).toBe('$0.05');
+    expect(formatMoney(0)).toBe('$0');
+    expect(formatMoney(-50000)).toBe('-$500');
+  });
 });

@@ -2,7 +2,7 @@ import { formatMoney, type Cents } from '../money/money';
 import { monthLabel } from './budgetText';
 
 /**
- * Frases del patrimonio neto (Todo lo que tienes).
+ * Frases del patrimonio neto (Lo que tengo y lo que debo).
  */
 
 /** Cuánto subió o bajó desde el cierre del mes pasado, con su color; null si no hay mes pasado. */

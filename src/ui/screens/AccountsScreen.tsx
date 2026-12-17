@@ -111,7 +111,7 @@ export function AccountsScreen() {
         </section>
       )}
       {accounts && accounts.length > 1 && <BigLink to="/mover" icon="🔁" label="Pasar dinero de una cuenta a otra" primary />}
-      <BigLink to="/patrimonio" icon="⚖️" label="Todo lo que tienes" detail="Lo que tienes menos lo que debes" detailTone="info" />
+      <BigLink to="/patrimonio" icon="⚖️" label={t('wealth.title')} detail="Incluye inversiones y Afore" detailTone="info" />
       <BigLink to="/cuentas/nueva" icon="➕" label={t('accounts.add')} />
       <BigLink to="/csv" icon="📂" label="Traer movimientos del banco (CSV)" />
     </div>

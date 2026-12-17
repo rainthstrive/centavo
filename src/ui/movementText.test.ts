@@ -47,7 +47,7 @@ describe('movimientos', () => {
     expect(oneLinePerTransfer([into, out, lonely])).toEqual([out, lonely]);
     expect(movementTitle(out)).toBe('De Efectivo a BBVA');
     expect(movementTitle(lonely)).toBe('De Nu a BBVA');
-    expect(movementAmount(out)).toBe('$50.00');
+    expect(movementAmount(out)).toBe('$50');
   });
 
   it('filtra por tipo, categoría y búsqueda sin acentos', () => {
@@ -92,14 +92,14 @@ describe('movimientos', () => {
     expect(movementTitle(mv({}))).toBe('Comida');
     expect(movementSubtitle(mv({}))).toBe('Efectivo');
     expect(movementTitle(mv({ categoryName: null }))).toBe('Gasto sin categoría');
-    expect(movementAmount(mv({}))).toBe('− $100.00');
-    expect(movementAmount(mv({ amount: 25_00 }))).toBe('+ $25.00');
+    expect(movementAmount(mv({}))).toBe('− $100');
+    expect(movementAmount(mv({ amount: 25_00 }))).toBe('+ $25');
   });
 
   it('total de lo que se ve', () => {
     const list = [mv({ amount: -100_00 }), mv({ amount: -50_00 }), mv({ amount: 1_000_00 })];
-    expect(listTotalText(list, 'all')).toBe('3 movimientos · gastaste $150.00 · te llegó $1,000.00');
-    expect(listTotalText(list.slice(0, 1), 'expense')).toBe('1 gasto: $100.00');
+    expect(listTotalText(list, 'all')).toBe('3 movimientos · gastaste $150 · te llegó $1,000');
+    expect(listTotalText(list.slice(0, 1), 'expense')).toBe('1 gasto: $100');
     expect(listTotalText([], 'all')).toBe('');
   });
 });
