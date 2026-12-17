@@ -8,7 +8,7 @@ import { estimateAnnual } from '../tax/calc';
 import { today } from './useMonth';
 
 /**
- * Nombres, iconos y ayudas de las deducciones personales, y frases de impuestos para Inicio.
+ * Nombres, iconos y ayudas de las deducciones personales, y la frase corta de impuestos que se ve en Más.
  */
 
 /** Cada tipo de deducción con el texto que ve la persona y una ayuda de qué cuenta y qué pedir. */
@@ -42,7 +42,10 @@ export function useTaxYear(): number {
   return Number.isInteger(y) && y > 2000 ? y : defaultTaxYear(today());
 }
 
-/** Línea corta para Inicio: saldo a favor estimado, devolución pendiente o temporada de declaración. */
+/**
+ * Línea corta bajo «Mis impuestos» en Más (solo con la herramienta encendida): saldo a favor estimado,
+ * devolución pendiente o temporada de declaración.
+ */
 export async function taxHomeDetail(db: Db, todayIso: string): Promise<string | undefined> {
   const year = defaultTaxYear(todayIso);
   const tables = taxYear(year);

@@ -13,7 +13,11 @@ import { useTools } from '../ToolsContext';
 import { useToast } from '../Toast';
 import { today } from '../useMonth';
 
-/** Cuánto hay en cada lugar (efectivo, banco, tarjeta) y el total; las inversiones van en su propia sección. */
+/**
+ * Pantalla "Mis cuentas" (`#/cuentas`, se abre desde Más): cuánto hay en cada lugar (efectivo, banco, tarjeta) y el
+ * total; las inversiones van en su propia sección. «Lo que tengo y lo que debo» solo sale con Inversiones y Afore
+ * encendida, y traer del banco (CSV) solo con Excel encendida.
+ */
 export function AccountsScreen() {
   const db = useDb();
   const tools = useTools();

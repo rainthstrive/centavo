@@ -1,6 +1,7 @@
 # Arquitectura de Centavo
 
-Decisiones tomadas desde el 11 de diciembre de 2026 y estado del código al terminar la fase 2 (versión 0.10.0).
+Decisiones tomadas desde el 11 de diciembre de 2026 y estado del código en la versión 0.14.0: fase 2 terminada y la
+app simplificada (Inicio con una cifra, menú de cuatro, herramientas que se encienden en Más).
 
 ## Decisiones
 
@@ -19,6 +20,9 @@ Decisiones tomadas desde el 11 de diciembre de 2026 y estado del código al term
 | Predicción de gastos | Fase 1.5, terminada: sumas y promedios en el teléfono, sin librerías ni modelos externos |
 | Firma de Android | Siempre la misma llave, guardada solo en los secretos del repositorio; nunca en el código |
 | Dos niveles | Inicio y el menú solo tienen lo diario. Lo avanzado son herramientas que se encienden en Más (`src/repos/tools.ts`, ajustes `tool.<id>` en `settings`); sin ajuste guardado, una herramienta está encendida solo si ya tiene datos. Apagada, se esconde en todas las pantallas (`useTools()`) y no manda avisos |
+| Menú | Cuatro secciones fijas abajo: Inicio, Mis gastos, Mis recibos y Más (`src/ui/Layout.tsx`). Gasté no va en el menú porque es el botón principal de Inicio. Las pantallas de adentro marcan la sección a la que pertenecen (Mis cuentas marca Más) |
+| Confirmaciones | Lo que ya se hizo se confirma con un aviso breve (`useToast()`) con Deshacer; nada de ventanas emergentes ni paneles que se queden en la pantalla |
+| Tamaño de letra | Normal, Grande o Muy grande en Más (ajuste `textSize`), encima del tamaño de letra del teléfono |
 | Licencia | MIT |
 
 ## Capas
@@ -90,9 +94,13 @@ Reglas de dominio que conviene saber, por tema.
   los movimientos pero no regresa la fecha, así que no se vuelven a crear. Pausar y reanudar sigue desde hoy, sin
   anotar lo de la pausa. Quitar la regla deja los movimientos que ya creó. La quincena es el 15 y el último día.
 - **Recibos:** pagar crea el movimiento y el pago en una sola transacción; deshacer quita ambos.
-- **Bienvenida:** el ajuste `onboarding` guarda el paso (`1` para qué, `2` efectivo, `3` meta o `done`) para retomar si se cierra la app; `onboarding.purposes` guarda lo elegido y enciende las herramientas. `hint.setup` recuerda el «No, gracias» a la sugerencia de banco y sueldo. `textSize` guarda el tamaño de letra (`src/ui/textSize.ts`).
-  Solo sale si no hay movimientos, metas, recibos, fijos ni cuentas además de Efectivo; si ya hay datos se marca
-  `done`. El sueldo queda como ingreso fijo y la meta de casa usa 10 % de enganche y 6 % de escrituración.
+- **Bienvenida:** el ajuste `onboarding` guarda el paso (`1` para qué, `2` efectivo, `3` meta o `done`) para retomar
+  si se cierra la app; `onboarding.purposes` guarda lo elegido y enciende las herramientas («Ahorrar para algo»
+  enciende Mis metas; «Llevar mis impuestos e inversiones» enciende Mis impuestos e Inversiones y Afore). Solo sale si
+  no hay movimientos, metas, recibos, fijos ni cuentas además de Efectivo; si ya hay datos se marca `done`. La meta de
+  casa usa 10 % de enganche y 6 % de escrituración. Banco, tarjeta y sueldo no se piden ahí: tras 3 gastos con solo
+  Efectivo y sin fijos, «Para hoy» los sugiere (`shouldSuggestSetup`); `hint.setup` recuerda el «No, gracias».
+  `textSize` guarda el tamaño de letra (`src/ui/textSize.ts`).
 - **Comercios y etiquetas:** el comercio va en `transactions.payee` y una etiqueta libre en `tag` (una por
   movimiento). Al escribir un comercio se sugiere su última categoría (`lastCategoryFor`), salvo que la persona ya
   haya elegido una. Las categorías no se reordenan para que no cambien de lugar.
@@ -242,7 +250,7 @@ Reglas de dominio que conviene saber, por tema.
   - ✅ Transferencias entre cuentas
   - ✅ Tarjetas: corte, fecha límite, pago sin intereses, meses sin intereses y aviso
   - ✅ Pagos e ingresos fijos: nómina quincenal, renta, suscripciones
-  - ✅ Primer uso guiado: tu dinero de hoy, tu sueldo y tu primera meta
+  - ✅ Primer uso guiado (desde la versión 0.14.0: para qué la quieres usar, tu efectivo de hoy y, si quieres ahorrar, tu primera meta)
   - ✅ Exportar e importar CSV
   - ✅ Comercios, etiquetas y sugerir la última categoría
   - ✅ Impuestos de asalariados: anual, deducciones, PPR, devolución
@@ -260,6 +268,14 @@ Reglas de dominio que conviene saber, por tema.
   5. ✅ Afore: saldo, aportaciones voluntarias y su deducción
   6. ✅ Importar facturas CFDI (XML)
   7. ✅ Hoja de trabajo de la declaración anual
+- **Más fácil de usar** (terminada, versiones 0.11 a 0.14):
+  1. ✅ Mis movimientos por día, con filtros y detalles; botón de guardar siempre a la vista en Gasté
+  2. ✅ Confirmaciones como aviso breve con Deshacer (`src/ui/Toast.tsx`)
+  3. ✅ Inicio con una sola cifra, Gasté y Me llegó dinero, y «Para hoy» (`src/ui/todayText.ts`); menú de cuatro con Más
+  4. ✅ Herramientas avanzadas detrás de interruptores en Más, apagadas para quien empieza (`src/repos/tools.ts`);
+     Gasté más corto con «Más opciones»
+  5. ✅ Bienvenida de dos preguntas que enciende solo lo que hace falta, sugerencia de banco y sueldo en «Para hoy» tras
+     3 gastos, y tamaño de letra en Más
 - **Fase 3, ecosistema** (sin empezar; el alcance y el orden se deciden antes de arrancar):
   - Sincronización entre equipos sin servidor
   - Multimoneda

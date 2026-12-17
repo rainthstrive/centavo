@@ -10,7 +10,7 @@ import { useDb } from '../DbContext';
 import { fullDate } from '../goalText';
 import { today } from '../useMonth';
 
-/** Estado de una tarjeta de crédito en palabras: cuánto debes, cuánto pagar y para cuándo. */
+/** Pantalla "Mi tarjeta" (`#/tarjeta/:id`, desde Mis cuentas): cuánto debes, cuánto pagar y para cuándo, en palabras. */
 export function CardScreen() {
   const db = useDb();
   const { id = '' } = useParams();

@@ -1,6 +1,6 @@
 /**
  * Botones grandes para ir al mes anterior o al siguiente, con el mes elegido en medio.
- * Lo usan el Resumen y "Mis movimientos".
+ * Lo usan "Mis gastos" y "Mis movimientos".
  */
 import { t } from '../i18n';
 import { shiftMonth } from '../repos/transactions';

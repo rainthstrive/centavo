@@ -7,7 +7,10 @@ import { useDb } from '../DbContext';
 import { about, checkLine, goalPace, monthEndText, monthNetText, forecastReasons, itemLine, planText, rangeText } from '../forecastText';
 import { today } from '../useMonth';
 
-/** ¿Con cuánto llego a fin de mes? El número, de dónde sale y lo que falta por pasar. */
+/**
+ * Pantalla "¿Cómo voy a terminar el mes?" (`#/prevision`, herramienta de Más): con cuánto llegas a fin de mes,
+ * de dónde sale el número y lo que falta por pasar.
+ */
 export function ForecastScreen() {
   const db = useDb();
   const [f, setF] = useState<MonthForecast | null>(null);

@@ -14,7 +14,7 @@ necesites (si ya tienes datos de alguna, ya está encendida). Apagarla no borra 
 2. **Nada se rompe.** Todo se puede deshacer o cambiar después. Si te equivocas, toca **Deshacer** en el aviso
    que aparece unos segundos abajo (mientras lo tocas no se va), o borra el movimiento desde **Mis movimientos**.
 3. **Haz respaldo.** Si pierdes o cambias de teléfono, tus datos solo regresan con un respaldo. La app te lo
-   recuerda cada semana.
+   recuerda en «Para hoy» si pasa una semana sin hacerlo.
 
 ## Primer día (10 minutos)
 
@@ -38,22 +38,22 @@ necesites (si ya tienes datos de alguna, ya está encendida). Apagarla no borra 
 | **Cada día** (1 minuto) | Abre la app. Centavo anota tus fijos, te dice en «Para hoy» si algo vence o no alcanza. | Inicio |
 | **Cada quincena** | Revisa que tu sueldo se anotó. Aparta para tus metas. Paga la tarjeta antes de su fecha límite con **Pasar dinero**. | Inicio, **Más** → **Mis metas** y **Mis cuentas** |
 | **Cada mes** | Mira en qué se te fue el dinero y si te pasaste de algún límite. Anota cuánto valen tus inversiones según tu estado de cuenta. | **Mis gastos**, **Más** → **Mis cuentas** |
-| **Cada semana** | Haz respaldo cuando la app te lo recuerde. | **Respaldar mis datos** |
-| **Diciembre** | Revisa cuánto más puedes poner en tu PPR para pagar menos impuestos. | **Mis impuestos** |
-| **Enero a abril** | Junta tus facturas, escribe tu constancia de sueldos y saca la hoja para tu declaración. | **Mis impuestos** |
+| **Cada semana** | Haz respaldo cuando la app te lo recuerde en «Para hoy». | **Más** → **Respaldar mis datos** |
+| **Diciembre** | Revisa cuánto más puedes poner en tu PPR para pagar menos impuestos. | **Más** → **Mis impuestos** |
+| **Enero a abril** | Junta tus facturas, escribe tu constancia de sueldos y saca la hoja para tu declaración. | **Más** → **Mis impuestos** |
 
 ## Casos de uso
 
 ### «No sé en qué se me va el dinero»
 
-1. Durante un mes, anota **todo**, aunque sean $15 de un café. Usa **dónde** (Oxxo, el súper, la tiendita) para
-   que la app aprenda tus categorías.
+1. Durante un mes, anota **todo**, aunque sean $15 de un café. En **Más opciones** escribe **dónde** fue (Oxxo, el
+   súper, la tiendita) para que la app aprenda tus categorías.
 2. Al terminar el mes, abre **Mis gastos**: verás cuánto te llegó, cuánto gastaste, qué porcentaje ahorraste,
    tus categorías más altas y dónde gastaste más. En cada categoría, **Ver estos gastos** te lleva a la lista de
    esos gastos, día por día.
-3. Si una categoría te sorprende (comida fuera, por ejemplo), ponle un límite: **Mis gastos** → límites.
+3. Si una categoría te sorprende (comida fuera, por ejemplo), ponle un límite: **Mis gastos** → **Poner límites de gasto**.
    Centavo te avisa al llegar al 80 % y al pasarte, justo cuando registras el gasto.
-4. Usa **etiquetas** para separar lo que no es de todos los meses: «Vacaciones», «Boda de mi prima»,
+4. Usa **etiquetas** (en **Más opciones** de Gasté) para separar lo que no es de todos los meses: «Vacaciones», «Boda de mi prima»,
    «Remodelación». En Mis gastos verás cuánto costó cada una.
 
 ### «Quiero llegar a fin de mes sin sustos»
@@ -141,9 +141,10 @@ Enciende **Excel y lo del banco** en **Más** → **Más herramientas** y ábrel
 
 ### «Le voy a configurar la app a mi mamá o mi papá»
 
-1. Instálala en su teléfono y contesta la bienvenida: marca solo «Saber en qué se me va el dinero» y, si quiere, los
-   recibos. Así no ve metas, impuestos ni inversiones. Luego agrega su pensión o sueldo en **Más** → **Pagos e ingresos fijos**.
-2. Agrega sus **pagos fijos** (pensión, renta, medicinas) y sus **recibos**: los avisos del teléfono le recuerdan
+1. Instálala en su teléfono y contesta la bienvenida: marca solo «Saber en qué se me va el dinero» y, si quiere,
+   «Que me recuerde pagar luz, agua, gas». Así no ve metas, impuestos ni inversiones.
+2. Agrega su pensión o sueldo y sus **pagos fijos** (renta, medicinas) en **Más** → **Pagos e ingresos fijos**, y sus
+   **recibos** en **Mis recibos**: los avisos del teléfono le recuerdan
    qué pagar y cuándo, sin tener que abrir la app.
 3. En **Más** → **Tamaño de letra** elige «Grande» o «Muy grande» (también respeta el tamaño de letra de Android). Los botones tienen texto para que TalkBack los lea.
 4. Enséñale solo los dos botones grandes de Inicio: **Gasté** y **Me llegó dinero**. Lo pendiente le sale solo en «Para hoy»; lo demás está guardado en **Más**.
@@ -151,15 +152,15 @@ Enciende **Excel y lo del banco** en **Más** → **Más herramientas** y ábrel
 
 ### «Cambié de teléfono»
 
-1. En el teléfono viejo: **Respaldar mis datos** con contraseña y guárdalo en Drive, correo o una memoria.
-2. En el nuevo: instala Centavo, salta los pasos de la bienvenida, ve a **Respaldar mis datos** → **Recuperar mis datos de un
+1. En el teléfono viejo: **Más** → **Respaldar mis datos** con contraseña y guárdalo en Drive, correo o una memoria.
+2. En el nuevo: instala Centavo, salta los pasos de la bienvenida, ve a **Más** → **Respaldar mis datos** → **Recuperar mis datos de un
    respaldo**, elige el archivo y escribe la contraseña. Todo regresa como estaba.
 
 ## Consejos
 
 - **Anota en el momento**, en la fila de la caja o al salir de la tienda. Es lo que más diferencia hace.
-- **Un ticket con varias cosas** (súper con medicinas y ropa): en Gasté toca **Parte fue de otra cosa
-  (dividir el gasto)**.
+- **Un ticket con varias cosas** (súper con medicinas y ropa): en Gasté abre **Más opciones** y toca **Parte fue de
+  otra cosa (dividir el gasto)**.
 - **Sacar del cajero** no es gasto: usa **Pasar dinero** del banco al efectivo. El gasto lo anotas cuando
   compras con ese efectivo.
 - **Pausa un fijo** cuando no aplique (vacaciones del gimnasio) en lugar de borrarlo.

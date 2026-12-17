@@ -11,6 +11,7 @@ export interface SplitRow {
   amountText: string;
 }
 
+/** Resultado de revisar el formulario de dividir: lo que se guardaría y cuánto le queda a la categoría principal. */
 export interface SplitCheck {
   /** Partes listas para guardar (la principal primero), o null si algo falta. */
   parts: { categoryId: string; amount: Cents }[] | null;

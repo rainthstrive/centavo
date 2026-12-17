@@ -37,7 +37,7 @@ const filters: { value: MovementFilter; icon: string; label: string }[] = [
   { value: 'transfer', icon: '🔁', label: 'Entre mis cuentas' },
 ];
 
-/** Lista de movimientos del mes, por día, con filtros y borrar con Deshacer. */
+/** Lista de movimientos del mes, por día, con filtros y borrar con Deshacer. Se abre desde Mis gastos. */
 export function MovementsScreen() {
   const db = useDb();
   const thisMonth = currentMonth();

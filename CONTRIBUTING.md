@@ -34,7 +34,11 @@ Gracias por ayudar. Estas reglas existen para que la app siga siendo segura, pri
 - Cálculos sin base de datos: `src/goals/`, `src/tax/` (incluida la hoja de la declaración, `worksheet.ts`),
   `src/cards/calc.ts`, `src/forecast/`, `src/wealth/` (rendimiento de inversiones), `src/cfdi/` (facturas XML),
   `src/bills/dates.ts`, `src/recurring/dates.ts`, `src/csv/csv.ts`.
-- Avisos del teléfono: arma la lista en un `reminders.ts` y súmala en `src/bills/sync.ts`.
+- Avisos del teléfono: arma la lista en un `reminders.ts` y súmala en `src/bills/sync.ts`. Si solo tiene sentido con una
+  herramienta (como los de impuestos), prográmala solo cuando esté encendida.
+- Una función avanzada nueva (que no todos usan): agrégala como herramienta en `src/repos/tools.ts` y
+  `src/ui/toolText.ts`, y escóndela con `useTools()` donde se vea. Inicio y el menú de abajo no crecen: lo nuevo va
+  en Más, y en Inicio solo entra algo que pida hacer algo hoy (en `src/ui/todayText.ts`).
 - Pruebas con facturas: usa las de `src/cfdi/testInvoice.ts` (RFC y UUID inventados); nunca una factura real.
 - Textos fijos: `src/i18n/es-MX.ts`. Frases con números: `src/ui/*Text.ts`, con su prueba.
 - Pantallas: `src/ui/screens/` (una por ruta, registradas en `src/ui/App.tsx`); componentes compartidos

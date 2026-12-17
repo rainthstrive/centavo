@@ -8,7 +8,10 @@ import { useDb } from '../DbContext';
 import { frequencyText } from '../recurringText';
 import { useToast } from '../Toast';
 
-/** Pagos e ingresos que se repiten igual (sueldo, renta, suscripciones). Centavo los anota solo. */
+/**
+ * Pantalla "Pagos e ingresos fijos" (`#/fijos`, se abre desde Más): lo que se repite igual (sueldo, renta,
+ * suscripciones). Centavo los anota solo al abrir Inicio.
+ */
 export function RecurringScreen() {
   const db = useDb();
   const location = useLocation();

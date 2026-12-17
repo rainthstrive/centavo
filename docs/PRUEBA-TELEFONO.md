@@ -47,10 +47,11 @@ Marca cada punto; si no sabes qué hace una función, [la guía de uso](GUIA-DE-
 
 **Respaldo y CSV**
 
-- [ ] Respaldar mis datos con contraseña: se abre el menú Compartir; guárdalo en Archivos o Drive.
+- [ ] Más → Respaldar mis datos con contraseña: se abre el menú Compartir; guárdalo en Archivos o Drive.
 - [ ] Borra los datos de la app (Ajustes → Apps → Centavo → Almacenamiento → Borrar datos),
       abre de nuevo y recupera el respaldo con la contraseña: todo regresa.
-- [ ] Hoja de cálculo (CSV): exportar abre el menú Compartir; importar abre el selector de archivos.
+- [ ] Con Excel y lo del banco encendida (Más → Más herramientas), en Más → Excel y lo del banco: exportar abre el
+      menú Compartir; importar abre el selector de archivos.
 
 **Base cifrada**
 
@@ -60,32 +61,33 @@ Marca cada punto; si no sabes qué hace una función, [la guía de uso](GUIA-DE-
 
 **Tarjetas y predicción**
 
-- [ ] Agrega una tarjeta con su deuda de hoy, día de corte y día de pago: "Mi tarjeta" dice cuánto pagar y para cuándo.
-- [ ] Con 2 meses de datos o más, en Inicio → Este mes sale "Si sigues así, a fin de mes…"; al tocar "¿Por qué?" se ve la cuenta y el día por día. Con menos, no sale (se ve en Más → ¿Cómo voy a terminar el mes?).
+- [ ] En Más → Mis cuentas, agrega una tarjeta con su deuda de hoy, día de corte y día de pago: "Mi tarjeta" dice cuánto pagar y para cuándo.
+- [ ] Con 2 meses de datos o más, en Inicio → Este mes sale "Si sigues así, a fin de mes…"; al tocar "¿Por qué?" se ve la cuenta y el día por día. Con menos, no sale (si la enciendes en Más → Más herramientas, se ve en Más → ¿Cómo voy a terminar el mes?).
 - [ ] Agrega un pago fijo más grande de lo que tienes: Inicio dice en «Para hoy» "Ojo: el … no te alcanza" y, dos días
       antes, llega la notificación.
 
-**Inversiones y retiro**
+**Inversiones y retiro** (con Inversiones y Afore encendida en Más → Más herramientas)
 
-- [ ] Mis cuentas → Agregar una cuenta → Inversión → CETES, con lo que has puesto y lo que vale hoy: aparece en
+- [ ] Más → Mis cuentas → Agregar una cuenta → Inversión → CETES, con lo que has puesto y lo que vale hoy: aparece en
       "Tus inversiones" con su ganancia, y **no** suma a "Tienes en efectivo y bancos".
 - [ ] En la inversión, "Meter más dinero" desde el banco: suben lo puesto y lo que vale; la ganancia no cambia.
 - [ ] Una inversión con "¿Desde cuándo la tienes?" de hace más de 3 meses dice "Rinde cerca de … % al año".
-- [ ] En una meta, "Ligar una inversión": lo que llevas sube con lo que vale; con un PPR en la meta de casa sale el aviso de impuestos.
+- [ ] En una meta (con Mis metas encendida), "Ligar una inversión": lo que llevas sube con lo que vale; con un PPR en la meta de casa sale el aviso de impuestos.
 - [ ] Agrega tu Afore con su saldo: aparece aparte, sin ganancia ni rendimiento.
 - [ ] Más → Lo que tengo y lo que debo: el total es efectivo y bancos + inversiones + Afore y PPR + Infonavit − tarjetas.
 
-**Impuestos**
+**Impuestos** (con Mis impuestos encendida)
 
 - [ ] Pasa dinero a tu PPR o Afore: en Mis impuestos sale "Anotar … como deducción".
-- [ ] Mis impuestos → Traer una factura (XML): se abre el selector de archivos y una factura médica con tu RFC se
+- [ ] Más → Mis impuestos → Traer una factura (XML): se abre el selector de archivos y una factura médica con tu RFC se
       anota como gasto y deducción. Traerla otra vez avisa que ya la habías anotado.
-- [ ] Mis impuestos → Hoja para tu declaración → "Llevar la hoja a Excel" abre el menú Compartir.
+- [ ] Más → Mis impuestos → Hoja para tu declaración → "Llevar la hoja a Excel" abre el menú Compartir.
 
 **Uso**
 
 - [ ] Mis gastos → Ver todos mis movimientos: lo de hoy sale bajo "Hoy"; al tocar un gasto se ven sus detalles y se puede borrar y deshacer. Una transferencia sale en una sola línea.
 - [ ] Mis gastos → en una categoría, "Ver estos gastos" abre Mis movimientos ya filtrado.
 - [ ] El gesto de regresar (deslizar desde la orilla) vuelve a la pantalla anterior y no cierra la app.
-- [ ] Letras y botones se leen bien con el tamaño de letra del sistema en "Grande".
+- [ ] Letras y botones se leen bien con el tamaño de letra del sistema en "Grande", también con Más → Tamaño de letra en
+      "Muy grande" (el botón de guardar de Gasté y el menú no se enciman).
 - [ ] TalkBack lee los botones con su texto.

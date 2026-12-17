@@ -14,10 +14,13 @@ import { dayLabel, movementAmount, movementKind, movementSubtitle, movementTitle
 import { useToast } from '../Toast';
 import { currentMonth, today } from '../useMonth';
 
-/** Lo que manda la pantalla de límites al regresar, para mostrar el mensaje y poder deshacer. */
+/** Lo que manda la pantalla de límites al regresar, para confirmarlo con un aviso breve y poder deshacer. */
 type BudgetChange = { message: string; categoryId: string; previous: number | null };
 
-/** Cuánto entró, cuánto salió y en qué, mes por mes. Legible sin saber leer gráficas. */
+/**
+ * Pantalla "Mis gastos" (`#/resumen`, segunda sección del menú de abajo): cuánto entró, cuánto salió y en qué,
+ * mes por mes, con los límites de cada categoría. Legible sin saber leer gráficas.
+ */
 export function SummaryScreen() {
   const db = useDb();
   const thisMonth = currentMonth();
@@ -220,7 +223,7 @@ export function SummaryScreen() {
   );
 }
 
-/** Cuántos movimientos recientes se ven en el Resumen antes del botón a la lista completa. */
+/** Cuántos movimientos recientes se ven en Mis gastos antes del botón a la lista completa. */
 const RECENT = 3;
 
 /** Dirección de "Mis movimientos" para un mes ('YYYY-MM'), con filtros extra (por ejemplo 'cat=…'). */

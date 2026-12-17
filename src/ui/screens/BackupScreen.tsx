@@ -36,7 +36,10 @@ function lastBackupText(days: number | null): string {
   return `${days >= 7 ? '⚠️ ' : ''}Tu último respaldo fue hace ${days} días.`;
 }
 
-/** Sacar una copia de los datos del teléfono y recuperarla. Sin nube: la persona guarda el archivo. */
+/**
+ * Pantalla "Respaldar mis datos" (`#/respaldo`, se abre desde Más o desde «Para hoy»): sacar una copia de los datos
+ * del teléfono y recuperarla. Sin nube: la persona guarda el archivo.
+ */
 export function BackupScreen() {
   const db = useDb();
   const tools = useTools();

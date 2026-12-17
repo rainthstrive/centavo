@@ -21,7 +21,7 @@ export interface InvoiceImport {
 
 /**
  * ¿Ya se había importado esta factura? Devuelve cuándo, o null. Si su gasto y su deducción ya se borraron
- * (desde el Resumen o Mis impuestos), cuenta como no importada y se puede volver a traer.
+ * (desde Mis movimientos o Mis impuestos), cuenta como no importada y se puede volver a traer.
  */
 export async function invoiceImportedOn(db: Db, uuid: string): Promise<string | null> {
   const [row] = await db.query<{ createdAt: string; alive: number }>(

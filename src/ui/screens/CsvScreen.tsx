@@ -12,7 +12,10 @@ import { useToast } from '../Toast';
 /** "1 movimiento", "3 movimientos". */
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** Llevar los movimientos a una hoja de cálculo, y traer los del banco. Todo con archivos, nunca por Internet. */
+/**
+ * Pantalla "Excel y lo del banco" (`#/csv`, herramienta de Más): llevar los movimientos a una hoja de cálculo y
+ * traer los del banco. Todo con archivos, nunca por Internet.
+ */
 export function CsvScreen() {
   const db = useDb();
   const ids = useId();

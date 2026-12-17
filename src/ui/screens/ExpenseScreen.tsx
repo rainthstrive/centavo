@@ -120,8 +120,8 @@ function MovementScreen({ kind }: { kind: Kind }) {
   const isCredit = accounts.find((a) => a.id === accountId)?.type === 'credit';
 
   /**
-   * Valida, guarda y deja la pantalla lista para el siguiente. El mensaje dice si el gasto acerca o rebasa
-   * el límite de su categoría.
+   * Valida, guarda y deja la pantalla lista para el siguiente. Lo confirma con un aviso breve (`useToast`) con
+   * Deshacer, que también dice si el gasto acerca o rebasa el límite de su categoría.
    */
   async function save(e: FormEvent) {
     e.preventDefault();

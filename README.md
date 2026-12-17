@@ -3,7 +3,7 @@
 Finanzas personales **local-first**, **mobile-first** y pensada para **México**.
 Tus datos viven solo en tu teléfono: sin cuentas, sin servidores y sin conexión a Internet.
 
-> **Estado (versión 0.10.0):** fases 1, 1.5 y 2 terminadas; la app se probó en un teléfono Android. Cubre el día a día (gastos, cuentas, tarjetas, fijos, recibos, límites y metas), la predicción de fin de mes, inversiones y patrimonio, y la declaración anual de asalariados con facturas CFDI. Cada cambio genera un APK en GitHub Actions ([cómo instalarlo y qué revisar](docs/PRUEBA-TELEFONO.md)). Lo que sigue está en el [roadmap](docs/ARQUITECTURA.md#roadmap).
+> **Estado (versión 0.14.0):** fases 1, 1.5 y 2 terminadas, y la app se simplificó para que cualquiera la pueda usar sola: Inicio con una sola cifra y dos botones, un menú de cuatro secciones, herramientas avanzadas que se encienden en Más, una bienvenida de dos preguntas y avisos breves con Deshacer. Cubre el día a día (gastos, cuentas, tarjetas, fijos, recibos y límites) y, como herramientas, metas, la predicción de fin de mes, inversiones y patrimonio, la declaración anual de asalariados con facturas CFDI y Excel. Se probó en un teléfono Android. Cada cambio genera un APK en GitHub Actions ([cómo instalarlo y qué revisar](docs/PRUEBA-TELEFONO.md)). Lo que sigue está en el [roadmap](docs/ARQUITECTURA.md#roadmap).
 >
 > ¿La vas a usar? Empieza por [cómo sacarle provecho](docs/GUIA-DE-USO.md): primeros pasos, rutina y casos de uso.
 
@@ -11,11 +11,13 @@ Tus datos viven solo en tu teléfono: sin cuentas, sin servidores y sin conexió
 
 - **Tus datos son tuyos.** Base SQLite cifrada en el almacenamiento privado de la app. Nada sale del teléfono, salvo el respaldo que tú decides guardar.
 - **Sin red.** En Android la app no tiene permiso de Internet; en todas las plataformas la política de seguridad bloquea cualquier conexión.
-- **Sencilla para todos.** Letra y botones grandes, lenguaje llano, sin ventanas emergentes y todo se puede deshacer. Si una persona mayor no la puede usar sola, es un error.
+- **Sencilla para todos.** Letra y botones grandes (y un tamaño de letra que se puede subir), lenguaje llano, sin ventanas emergentes y todo se puede deshacer. Lo avanzado está apagado hasta que lo pides. Si una persona mayor no la puede usar sola, es un error.
 - **Hecha para México.** Pesos, recibos de CFE, Infonavit, PPR y declaración anual.
 - **Pocas dependencias.** Cada librería nueva se justifica en el PR.
 
 ## Qué incluye hoy
+
+Las marcadas con 🔧 son herramientas: quien empieza de cero las tiene apagadas y se encienden en **Más** → **Más herramientas**.
 
 | Pantalla | Qué hace |
 | --- | --- |
@@ -24,23 +26,23 @@ Tus datos viven solo en tu teléfono: sin cuentas, sin servidores y sin conexió
 | **Inicio** | Una sola cifra grande (lo que tienes hoy en efectivo y bancos), los botones **Gasté** y **Me llegó dinero**, «Para hoy» solo cuando hay algo que hacer (recibos por vencer con botón para pagar, un pago que no alcanza, límites rebasados, respaldo atrasado) y un resumen corto del mes. Con 2 meses de datos o más agrega con cuánto llegarías a fin de mes. |
 | **Menú de abajo** | Cuatro secciones: Inicio, Mis gastos, Mis recibos y Más. |
 | **Más** | Lo que no es de todos los días: Mis cuentas, Pagos e ingresos fijos y Respaldar mis datos, más las herramientas que tengas encendidas. |
-| **Más herramientas** | Interruptores para la previsión de fin de mes, Mis metas, Mis impuestos, Inversiones y Afore (con Lo que tengo y lo que debo) y Excel (CSV). Quien empieza de cero las tiene apagadas; quien ya tiene datos de una, la tiene encendida. Apagada, una herramienta no aparece en ningún lado ni manda avisos (los de impuestos de abril y diciembre incluidos); sus datos se quedan. La previsión se enciende sola con 2 meses de movimientos. |
-| **Gasté** / **Me llegó dinero** | Registrar un gasto o un ingreso en una sola pantalla: cuánto, en qué y de qué cuenta (en una línea, «Pagaste con: Efectivo · Cambiar»). Dónde fue, dividir y etiqueta van en «Más opciones», cerrado. El teclado se abre solo en la cantidad y el botón de guardar (con la cantidad escrita) queda siempre a la vista encima del menú, sin bajar; al guardar sale un aviso breve que se va solo, con Deshacer. Si ya compraste en ese lugar, elige sola la categoría de la última vez. Etiqueta opcional, como «Vacaciones». Un gasto se puede dividir en varias categorías (el ticket del súper con medicina y ropa). Siempre con Deshacer. Si el gasto acerca o rebasa un límite, lo dice al guardar. |
-| **Mis cuentas** | Efectivo, cuenta de banco, tarjeta de crédito e inversiones con su saldo de hoy. En tarjetas se muestra lo que debes. **Pasar dinero** de una cuenta a otra (cajero, pagar la tarjeta, meter a una inversión) sin que cuente como gasto. |
-| **Mis inversiones** | CETES, fondos, acciones o ETF, PPR u otra: cuánto has puesto, cuánto vale hoy, cuánto has ganado o perdido y cuánto rinde al año (con 3 meses o más). El valor lo anotas tú cuando ves tu estado de cuenta (con Deshacer); meter o sacar dinero usa Pasar dinero. No cuentan como dinero para gastar en la predicción. |
-| **Mi Afore** | Tu saldo de la Afore (lo anotas del estado de cuenta) y lo que le metes por tu cuenta. Mis impuestos te recuerda anotar como deducción lo que pasaste a tu PPR o Afore. |
-| **Lo que tengo y lo que debo** | Tu patrimonio neto: efectivo, bancos, inversiones, Afore y PPR, y subcuenta Infonavit menos lo que debes en tarjetas, y cómo ha cambiado mes a mes en el último año. |
+| **Más herramientas** | Interruptores para ¿Cómo voy a terminar el mes?, Mis metas, Mis impuestos, Inversiones y Afore (con Lo que tengo y lo que debo) y Excel y lo del banco (CSV). Quien empieza de cero las tiene apagadas; quien ya tiene datos de una, la tiene encendida. Apagada, una herramienta no aparece en ningún lado ni manda avisos (los de impuestos de abril y diciembre incluidos); sus datos se quedan. La previsión se enciende sola con 2 meses de movimientos. |
+| **Gasté** / **Me llegó dinero** | Registrar un gasto o un ingreso en una sola pantalla: cuánto, en qué y de qué cuenta (en una línea, «Pagaste con: Efectivo · Cambiar»). Dónde fue, dividir y etiqueta (como «Vacaciones») van en «Más opciones», cerrado. Si ya compraste en ese lugar, elige sola la categoría de la última vez. Un gasto se puede dividir en varias categorías (el ticket del súper con medicina y ropa). El teclado se abre solo en la cantidad y el botón de guardar (con la cantidad escrita) queda siempre a la vista encima del menú, sin bajar. Al guardar sale un aviso breve que se va solo, con Deshacer, y dice si el gasto acerca o rebasa un límite. |
+| **Mis cuentas** | En Más. Efectivo, cuenta de banco, tarjeta de crédito e inversiones con su saldo de hoy. En tarjetas se muestra lo que debes. **Pasar dinero** de una cuenta a otra (cajero, pagar la tarjeta, meter a una inversión) sin que cuente como gasto. |
+| **Mis inversiones** 🔧 | CETES, fondos, acciones o ETF, PPR u otra: cuánto has puesto, cuánto vale hoy, cuánto has ganado o perdido y cuánto rinde al año (con 3 meses o más). El valor lo anotas tú cuando ves tu estado de cuenta (con Deshacer); meter o sacar dinero usa Pasar dinero. No cuentan como dinero para gastar en la predicción. |
+| **Mi Afore** 🔧 | Tu saldo de la Afore (lo anotas del estado de cuenta) y lo que le metes por tu cuenta. Mis impuestos te recuerda anotar como deducción lo que pasaste a tu PPR o Afore. |
+| **Lo que tengo y lo que debo** 🔧 | Tu patrimonio neto: efectivo, bancos, inversiones, Afore y PPR, y subcuenta Infonavit menos lo que debes en tarjetas, y cómo ha cambiado mes a mes en el último año. |
 | **Mi tarjeta** | Con tu día de corte y de pago: cuánto pagar para no generar intereses y para cuándo, crédito disponible, compras a meses sin intereses con su avance y aviso 3 días antes de la fecha límite. Al registrar un gasto con tarjeta puedes decir que fue a 3, 6, 9, 12, 18 o 24 meses. |
-| **¿Cómo voy a terminar el mes?** | Predicción de fin de mes y de tu dinero día por día: avisa (también con notificación) si algún pago no te va a alcanzar. Suma lo que tienes hoy, más tus ingresos fijos, menos pagos fijos, recibos, tarjetas y lo que sueles gastar por categoría en tus últimos meses. Explica de dónde sale cada número, muestra un rango si tus gastos varían y compara por categoría lo que sueles gastar con lo que llevas. Con un año de historia toma en cuenta la temporada (diciembre, enero, regreso a clases). Dice cuándo llegarías a tus metas con lo que te sobra y, al cerrar cada mes, qué tanto acertó. Con menos de 2 meses de historia solo cuenta lo seguro. |
-| **Pagos e ingresos fijos** | Sueldo, renta o suscripciones que se repiten cada mes (un día que eliges) o cada quincena (el 15 y el último día). Centavo los anota solo al abrir, aunque hayas pasado días sin entrar, y en Inicio avisa qué anotó con Deshacer. Se pueden pausar o quitar. |
+| **¿Cómo voy a terminar el mes?** 🔧 | Predicción de fin de mes y de tu dinero día por día: avisa (también con notificación) si algún pago no te va a alcanzar. Suma lo que tienes hoy, más tus ingresos fijos, menos pagos fijos, recibos, tarjetas y lo que sueles gastar por categoría en tus últimos meses. Explica de dónde sale cada número, muestra un rango si tus gastos varían y compara por categoría lo que sueles gastar con lo que llevas. Con un año de historia toma en cuenta la temporada (diciembre, enero, regreso a clases). Dice cuándo llegarías a tus metas con lo que te sobra y, al cerrar cada mes, qué tanto acertó. Con menos de 2 meses de historia solo cuenta lo seguro. |
+| **Pagos e ingresos fijos** | En Más. Sueldo, renta o suscripciones que se repiten cada mes (un día que eliges) o cada quincena (el 15 y el último día). Centavo los anota solo al abrir, aunque hayas pasado días sin entrar, y al abrir Inicio avisa qué anotó, con Deshacer. Se pueden pausar o quitar. |
 | **Mis recibos** | Luz (CFE), agua, gas, internet y teléfono, mensuales o bimestrales. Aviso en el teléfono días antes y el día que vencen; "Ya lo pagué" registra el gasto. |
 | **Mis gastos** | Por mes: te llegó, gastaste, te quedó y porcentaje ahorrado; gasto por categoría con su límite, por etiqueta y dónde gastaste más; últimos 12 meses y lo más reciente. |
-| **Mis movimientos** | Todo lo del mes agrupado por día ("Hoy", "Ayer", "Jueves 10 de diciembre") con lo gastado cada día. Filtra por gastos, ingresos o pasos entre tus cuentas, por categoría, o busca por tienda, nota o etiqueta. Al tocar un movimiento ves sus detalles y puedes borrarlo, con Deshacer. Las transferencias salen en una sola línea. |
-| **Límites de gasto** | Un límite mensual por categoría que se repite cada mes. Aviso al 80 % y al pasarse. |
-| **Mis metas** | Cuánto apartar por quincena para llegar a tiempo. La meta de casa calcula enganche y escrituración, suma tu subcuenta Infonavit y trae un simulador de crédito hipotecario. Puedes ligar inversiones a una meta: lo que valen cuenta en lo que llevas, y se separa lo que puedes usar ya de lo que está en tu PPR. |
-| **Mis impuestos** | Declaración anual de asalariados: con tu constancia de sueldos estima si te sale a favor o a pagar. Registra deducciones con sus topes (médicos, colegiaturas, PPR, intereses de la casa…), dice cuánto más puedes poner en tu PPR y da seguimiento a la devolución. Avisos en abril y diciembre. **Hoja para tu declaración**: todo lo que pide el portal del SAT, renglón por renglón, y se lleva a Excel. **Traer una factura (XML)**: la lee en el teléfono, dice si es deducible y la anota como gasto y deducción, sin repetirla. |
-| **Hoja de cálculo (CSV)** | Exporta todos los movimientos para abrirlos en Excel. Importa el estado de cuenta del banco (fecha e importe, o cargo y abono; separador coma o punto y coma; fechas día/mes/año): muestra qué encontró antes de agregar, no repite lo que ya estaba y se puede deshacer. |
-| **Respaldar mis datos** | Archivo con todos tus datos, con contraseña opcional (AES-256). Se guarda con el menú Compartir del teléfono. Recuperar reemplaza todo o no cambia nada. Recordatorio semanal. |
+| **Mis movimientos** | Desde Mis gastos. Todo lo del mes agrupado por día ("Hoy", "Ayer", "Jueves 10 de diciembre") con lo gastado cada día. Filtra por gastos, ingresos o pasos entre tus cuentas, por categoría, o busca por tienda, nota o etiqueta. Al tocar un movimiento ves sus detalles y puedes borrarlo, con Deshacer. Las transferencias salen en una sola línea. |
+| **Límites de gasto** | Desde Mis gastos. Un límite mensual por categoría que se repite cada mes. Aviso al 80 % y al pasarse. |
+| **Mis metas** 🔧 | Cuánto apartar por quincena para llegar a tiempo. La meta de casa calcula enganche y escrituración, suma tu subcuenta Infonavit y trae un simulador de crédito hipotecario. Puedes ligar inversiones a una meta: lo que valen cuenta en lo que llevas, y se separa lo que puedes usar ya de lo que está en tu PPR. |
+| **Mis impuestos** 🔧 | Declaración anual de asalariados: con tu constancia de sueldos estima si te sale a favor o a pagar. Registra deducciones con sus topes (médicos, colegiaturas, PPR, intereses de la casa…), dice cuánto más puedes poner en tu PPR y da seguimiento a la devolución. Avisos en abril y diciembre. **Hoja para tu declaración**: todo lo que pide el portal del SAT, renglón por renglón, y se lleva a Excel. **Traer una factura (XML)**: la lee en el teléfono, dice si es deducible y la anota como gasto y deducción, sin repetirla. |
+| **Excel y lo del banco (CSV)** 🔧 | Exporta todos los movimientos para abrirlos en Excel. Importa el estado de cuenta del banco (fecha e importe, o cargo y abono; separador coma o punto y coma; fechas día/mes/año): muestra qué encontró antes de agregar, no repite lo que ya estaba y se puede deshacer. |
+| **Respaldar mis datos** | Archivo con todos tus datos, con contraseña opcional (AES-256). Se guarda con el menú Compartir del teléfono. Recuperar reemplaza todo o no cambia nada. Si pasa una semana sin respaldo, lo recuerda en «Para hoy» y en Más. |
 
 Lo que sigue está en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md#roadmap).
 
@@ -71,7 +73,7 @@ src/
   money/     dinero en centavos: convertir y dar formato
   repos/     consultas SQL por tema: cuentas, categorías, movimientos, recibos, fijos, límites,
              metas, inversiones, patrimonio, impuestos, facturas, etiquetas, bienvenida,
-             predicción y ajustes
+             herramientas encendidas, predicción y ajustes
   bills/     fechas de vencimiento y avisos locales del teléfono (todos se programan en sync.ts)
   cards/     tarjetas: corte, fecha límite, pago sin intereses, meses sin intereses
   recurring/ fechas de pagos e ingresos fijos (cada mes o cada quincena)
@@ -83,7 +85,8 @@ src/
   cfdi/      leer facturas CFDI (XML) y proponer su deducción
   backup/    exportar, validar y recuperar respaldos; cifrado con contraseña
   i18n/      textos de la app (español de México)
-  ui/        pantallas (ui/screens), componentes compartidos y textos armados (*Text.ts)
+  ui/        pantallas (ui/screens), menú (Layout), avisos breves (Toast), herramientas encendidas
+             (ToolsContext), tamaño de letra (textSize), componentes compartidos y textos armados (*Text.ts)
 android/     proyecto nativo de Android (Capacitor); la versión se sube en app/build.gradle
 ios/         proyecto nativo de iOS (Capacitor)
 docs/        guía de uso, arquitectura, guía del código y prueba en teléfono

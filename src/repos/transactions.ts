@@ -177,7 +177,7 @@ export function savingsRate(t: Pick<MonthTotals, 'income' | 'expense'>): number 
   return (t.income - t.expense) / t.income;
 }
 
-/** Un movimiento listo para mostrarse en el Resumen. */
+/** Un movimiento listo para mostrarse en Mis gastos y Mis movimientos. */
 export interface Movement {
   id: string;
   /** Fecha del movimiento, 'YYYY-MM-DD'. */
