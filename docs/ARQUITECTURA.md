@@ -90,7 +90,7 @@ Reglas de dominio que conviene saber, por tema.
   los movimientos pero no regresa la fecha, así que no se vuelven a crear. Pausar y reanudar sigue desde hoy, sin
   anotar lo de la pausa. Quitar la regla deja los movimientos que ya creó. La quincena es el 15 y el último día.
 - **Recibos:** pagar crea el movimiento y el pago en una sola transacción; deshacer quita ambos.
-- **Bienvenida:** el ajuste `onboarding` guarda el paso (`1`, `2`, `3` o `done`) para retomar si se cierra la app.
+- **Bienvenida:** el ajuste `onboarding` guarda el paso (`1` para qué, `2` efectivo, `3` meta o `done`) para retomar si se cierra la app; `onboarding.purposes` guarda lo elegido y enciende las herramientas. `hint.setup` recuerda el «No, gracias» a la sugerencia de banco y sueldo. `textSize` guarda el tamaño de letra (`src/ui/textSize.ts`).
   Solo sale si no hay movimientos, metas, recibos, fijos ni cuentas además de Efectivo; si ya hay datos se marca
   `done`. El sueldo queda como ingreso fijo y la meta de casa usa 10 % de enganche y 6 % de escrituración.
 - **Comercios y etiquetas:** el comercio va en `transactions.payee` y una etiqueta libre en `tag` (una por

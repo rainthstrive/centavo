@@ -19,7 +19,8 @@ Tus datos viven solo en tu teléfono: sin cuentas, sin servidores y sin conexió
 
 | Pantalla | Qué hace |
 | --- | --- |
-| **Bienvenida** | La primera vez: tres preguntas (tu dinero de hoy, tu sueldo y tu primera meta) para que la app no abra vacía. Cada paso se puede saltar y todo se cambia después. Si ya hay datos, por ejemplo al recuperar un respaldo, no sale. |
+| **Bienvenida** | La primera vez: para qué quieres usar Centavo (enciende solo las herramientas que hacen falta) y cuánto efectivo traes hoy; si elegiste ahorrar, también tu primera meta. Al terminar abre Gasté para anotar lo último que compraste. Banco, tarjeta y sueldo se sugieren después en «Para hoy», tras 3 gastos, con «No, gracias». Cada paso se puede saltar. Si ya hay datos, por ejemplo al recuperar un respaldo, no sale. |
+| **Tamaño de letra** | En Más: Normal, Grande o Muy grande, encima del tamaño de letra del teléfono. |
 | **Inicio** | Una sola cifra grande (lo que tienes hoy en efectivo y bancos), los botones **Gasté** y **Me llegó dinero**, «Para hoy» solo cuando hay algo que hacer (recibos por vencer con botón para pagar, un pago que no alcanza, límites rebasados, respaldo atrasado) y un resumen corto del mes. Con 2 meses de datos o más agrega con cuánto llegarías a fin de mes. |
 | **Menú de abajo** | Cuatro secciones: Inicio, Mis gastos, Mis recibos y Más. |
 | **Más** | Lo que no es de todos los días: Mis cuentas, Pagos e ingresos fijos y Respaldar mis datos, más las herramientas que tengas encendidas. |

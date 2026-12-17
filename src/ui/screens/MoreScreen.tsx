@@ -9,6 +9,8 @@ import { taxHomeDetail } from '../taxText';
 import { toolInfo } from '../toolText';
 import { useTools } from '../ToolsContext';
 import { today } from '../useMonth';
+import { Choice } from '../Choice';
+import { getTextSize, setTextSize, textSizes, type TextSize } from '../textSize';
 
 /**
  * Pantalla Más (`#/mas`): todo lo que no es de todos los días. Así Inicio se queda con lo diario
@@ -21,6 +23,7 @@ export function MoreScreen() {
   const tools = useTools();
   const [details, setDetails] = useState<Partial<Record<ToolId, string>>>({});
   const [backupDetail, setBackupDetail] = useState<string | undefined>();
+  const [size, setSize] = useState<TextSize | null>(null);
 
   useEffect(() => {
     listGoals(db, today()).then((goals) => {
@@ -28,6 +31,7 @@ export function MoreScreen() {
       if (first) setDetails((d) => ({ ...d, goals: `${first.name}: ${Math.round(first.plan.ratio * 100)} %` }));
     });
     taxHomeDetail(db, today()).then((text) => text && setDetails((d) => ({ ...d, taxes: text })));
+    getTextSize(db).then(setSize);
     backupDue(db).then(({ due, days }) => {
       if (due) setBackupDetail(days === null ? 'Todavía no haces un respaldo' : `Tu último respaldo fue hace ${days} días`);
     });
@@ -51,6 +55,25 @@ export function MoreScreen() {
         </section>
       )}
       <BigLink to="/mas/herramientas" icon="⚙️" label={t('more.tools')} detail={t('more.toolsIntro')} detailTone="info" />
+      {size && (
+        <fieldset className="flex flex-col gap-3">
+          <legend className="mb-2 text-2xl font-bold">Tamaño de letra</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {textSizes.map((o) => (
+              <Choice
+                key={o.value}
+                selected={size === o.value}
+                onClick={() => {
+                  setSize(o.value);
+                  void setTextSize(db, o.value);
+                }}
+              >
+                {o.label}
+              </Choice>
+            ))}
+          </div>
+        </fieldset>
+      )}
     </div>
   );
 }
