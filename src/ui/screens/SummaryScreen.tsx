@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { t } from '../../i18n';
 import { formatMoney } from '../../money/money';
 import { budgetOverview, setBudget, type BudgetLine } from '../../repos/budgets';
@@ -11,13 +11,11 @@ import { describeBudget, monthLabel, shortMonthLabel } from '../budgetText';
 import { useDb } from '../DbContext';
 import { MonthNav } from '../MonthNav';
 import { dayLabel, movementAmount, movementKind, movementSubtitle, movementTitle, oneLinePerTransfer } from '../movementText';
-import { UndoToast } from '../UndoToast';
+import { useToast } from '../Toast';
 import { currentMonth, today } from '../useMonth';
 
 /** Lo que manda la pantalla de límites al regresar, para mostrar el mensaje y poder deshacer. */
 type BudgetChange = { message: string; categoryId: string; previous: number | null };
-/** Un límite cambiado que se puede deshacer, con su mensaje. */
-type Undo = { message: string; run: () => Promise<void> };
 
 /** Cuánto entró, cuánto salió y en qué, mes por mes. Legible sin saber leer gráficas. */
 export function SummaryScreen() {
@@ -27,7 +25,6 @@ export function SummaryScreen() {
   const requested = params.get('mes');
   const month = requested && /^\d{4}-\d{2}$/.test(requested) && requested <= thisMonth ? requested : thisMonth;
   const location = useLocation();
-  const navigate = useNavigate();
   const change = (location.state as { budgetChange?: BudgetChange } | null)?.budgetChange;
 
   const [lines, setLines] = useState<BudgetLine[] | null>(null);
@@ -37,10 +34,9 @@ export function SummaryScreen() {
   const [byTag, setByTag] = useState<LabelTotal[]>([]);
   const [byPayee, setByPayee] = useState<LabelTotal[]>([]);
   const [haveNow, setHaveNow] = useState<number | null>(null);
-  const [undo, setUndo] = useState<Undo | null>(
-    change ? { message: change.message, run: () => setBudget(db, change.categoryId, thisMonth, change.previous ?? 0) } : null,
-  );
-  const [message, setMessage] = useState(change?.message ?? '');
+  /** Sube cada vez que hay que volver a leer los datos (por ejemplo, después de Deshacer). */
+  const [reloads, setReloads] = useState(0);
+  const toast = useToast();
 
   /** Carga todo lo del mes elegido. */
   async function load() {
@@ -64,24 +60,26 @@ export function SummaryScreen() {
 
   useEffect(() => {
     load();
-  }, [db, month]);
+  }, [db, month, reloads]);
+
+  // Si venimos de cambiar un límite, lo avisamos con Deshacer.
+  useEffect(() => {
+    if (change) toast({ message: change.message, onUndo: () => undoBudget(change) });
+  }, [location.key]);
 
   /** Cambia de mes (queda en la dirección como `?mes=2026-11`). */
   function goTo(m: string) {
     setParams(m === thisMonth ? {} : { mes: m }, { replace: true });
-    setMessage('');
-    setUndo(null);
     window.scrollTo(0, 0);
   }
 
-  /** Ejecuta el Deshacer pendiente (un límite cambiado). */
-  async function runUndo() {
-    if (!undo) return;
-    await undo.run();
-    if (change) navigate({ search: location.search }, { replace: true, state: null });
-    setUndo(null);
-    setMessage(t('expense.undone'));
-    await load();
+  /** Regresa el límite que se acaba de cambiar a como estaba (sin límite = 0). */
+  async function undoBudget(c: BudgetChange) {
+    await setBudget(db, c.categoryId, thisMonth, c.previous ?? 0);
+    // Quita el cambio de la navegación (para que no vuelva a ofrecer Deshacer) sin perder el mes elegido.
+    setParams((p) => p, { replace: true });
+    toast({ message: t('expense.undone') });
+    setReloads((n) => n + 1);
   }
 
   const left = totals.income - totals.expense;
@@ -126,7 +124,6 @@ export function SummaryScreen() {
         )}
       </section>
 
-      <UndoToast message={message} onUndo={undo && message === undo.message ? runUndo : undefined} />
 
       <section className="flex flex-col gap-4">
         <h2 className="text-2xl font-bold">{t('stats.byCategory')}</h2>

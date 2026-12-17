@@ -7,7 +7,7 @@ import { billIcon, listBills, restoreBill, type BillOverview } from '../../repos
 import { BigLink } from '../BigButton';
 import { describeDue } from '../billStatus';
 import { useDb } from '../DbContext';
-import { UndoToast } from '../UndoToast';
+import { useToast } from '../Toast';
 import { today } from '../useMonth';
 
 /** Pantalla "Mis recibos" (`#/recibos`): todos los recibos del más urgente al menos urgente. */
@@ -18,7 +18,7 @@ export function BillsScreen() {
   /** Si venimos de quitar un recibo, llega su id para ofrecer Deshacer. */
   const archivedId = (location.state as { archived?: string } | null)?.archived;
   const [bills, setBills] = useState<BillOverview[] | null>(null);
-  const [message, setMessage] = useState(archivedId ? t('bills.archived') : '');
+  const toast = useToast();
 
   async function load() {
     setBills(await listBills(db, today()));
@@ -28,12 +28,14 @@ export function BillsScreen() {
     load();
   }, [db]);
 
+  useEffect(() => {
+    if (archivedId) toast({ message: t('bills.archived'), onUndo: () => undoArchive(archivedId) });
+  }, [location.key]);
+
   /** Regresa el recibo que se acaba de quitar. */
-  async function undoArchive() {
-    if (!archivedId) return;
-    await restoreBill(db, archivedId);
+  async function undoArchive(id: string) {
+    await restoreBill(db, id);
     navigate('.', { replace: true, state: null });
-    setMessage('');
     await load();
     await syncBillReminders(db, today());
   }
@@ -66,7 +68,6 @@ export function BillsScreen() {
         })}
       </ul>
       <BigLink to="/recibos/nuevo" icon="➕" label={t('bills.add')} primary={bills?.length === 0} />
-      <UndoToast message={message} onUndo={archivedId ? undoArchive : undefined} />
     </div>
   );
 }

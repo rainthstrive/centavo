@@ -17,7 +17,7 @@ import {
 } from '../../repos/bills';
 import { describeDue } from '../billStatus';
 import { useDb } from '../DbContext';
-import { UndoToast } from '../UndoToast';
+import { useToast } from '../Toast';
 import { today } from '../useMonth';
 
 /**
@@ -35,8 +35,7 @@ export function BillDetailScreen() {
   const [accountId, setAccountId] = useState<string | null>(null);
   const [amountText, setAmountText] = useState('');
   const [amountError, setAmountError] = useState(false);
-  const [lastPaymentId, setLastPaymentId] = useState<string | null>(null);
-  const [message, setMessage] = useState('');
+  const toast = useToast();
   const [confirmRemove, setConfirmRemove] = useState(false);
 
   /** Recarga el recibo y sus pagos. Con `resetAmount` sugiere el importe del último pago. */
@@ -64,17 +63,17 @@ export function BillDetailScreen() {
     if (!amount || !bill || !accountId) return;
     const paymentId = await payBill(db, { billId: bill.id, amount, accountId: bill.accountId ?? accountId, paidDate: today() });
     const next = await load(true);
-    setLastPaymentId(paymentId);
-    setMessage(`${t('bill.paid')}: ${formatMoney(amount)}. ${t('bill.next')}: ${next ? longDate(next.nextDue) : ''}`);
+    toast({
+      message: `${t('bill.paid')}: ${formatMoney(amount)}. ${t('bill.next')}: ${next ? longDate(next.nextDue) : ''}`,
+      onUndo: () => undo(paymentId),
+    });
     await syncBillReminders(db, today());
   }
 
-  /** Deshace el último pago: borra el gasto y el recibo vuelve a quedar pendiente. */
-  async function undo() {
-    if (!lastPaymentId) return;
-    await undoPayment(db, lastPaymentId);
-    setLastPaymentId(null);
-    setMessage(t('expense.undone'));
+  /** Deshace un pago recién hecho: borra el gasto y el recibo vuelve a quedar pendiente. */
+  async function undo(paymentId: string) {
+    await undoPayment(db, paymentId);
+    toast({ message: t('expense.undone') });
     await load(false);
     await syncBillReminders(db, today());
   }
@@ -144,8 +143,6 @@ export function BillDetailScreen() {
           {t('bill.pay')}
         </button>
       </form>
-
-      <UndoToast message={message} onUndo={lastPaymentId ? undo : undefined} />
 
       <section className="flex flex-col gap-3">
         <h2 className="text-2xl font-bold">{t('bill.history')}</h2>

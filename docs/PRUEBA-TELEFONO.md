@@ -27,6 +27,7 @@ Marca cada punto; si no sabes qué hace una función, [la guía de uso](GUIA-DE-
 
 - [ ] Abre sin conexión: activa el modo avión antes de abrirla por primera vez.
 - [ ] Sale la bienvenida; contesta los tres pasos.
+- [ ] Registra un gasto: sale un aviso breve abajo («Gasto guardado», con Deshacer) que no tapa el botón de guardar y se va solo en unos segundos.
 - [ ] Registra un gasto, cierra la app por completo (quítala de recientes) y vuelve a abrir: el gasto sigue ahí.
 - [ ] En Ajustes de Android → Apps → Centavo → Permisos: **no** aparece Internet ni "Red".
 

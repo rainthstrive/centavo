@@ -8,7 +8,7 @@ import { annualText, gainText, investmentKinds } from '../investmentText';
 import { BigLink } from '../BigButton';
 import { accountIcon, describeBalance } from '../accountText';
 import { useDb } from '../DbContext';
-import { UndoToast } from '../UndoToast';
+import { useToast } from '../Toast';
 import { today } from '../useMonth';
 
 /** Cuánto hay en cada lugar (efectivo, banco, tarjeta) y el total; las inversiones van en su propia sección. */
@@ -19,7 +19,7 @@ export function AccountsScreen() {
   const state = location.state as { archived?: string; saved?: string } | null;
   const [accounts, setAccounts] = useState<Account[] | null>(null);
   const [investments, setInvestments] = useState<Investment[]>([]);
-  const [message, setMessage] = useState(state?.archived ? t('accounts.archived') : state?.saved ?? '');
+  const toast = useToast();
 
   /** Lee las cuentas con su saldo de hoy. */
   async function load() {
@@ -31,12 +31,16 @@ export function AccountsScreen() {
     load();
   }, [db]);
 
+  // Si venimos de guardar o quitar una cuenta, lo avisamos (y al quitarla, con Deshacer).
+  useEffect(() => {
+    if (state?.archived) toast({ message: t('accounts.archived'), onUndo: () => undoArchive(state.archived!) });
+    else if (state?.saved) toast({ message: state.saved });
+  }, [location.key]);
+
   /** Regresa la cuenta que se acaba de quitar. */
-  async function undoArchive() {
-    if (!state?.archived) return;
-    await restoreAccount(db, state.archived);
+  async function undoArchive(id: string) {
+    await restoreAccount(db, id);
     navigate('.', { replace: true, state: null });
-    setMessage('');
     await load();
   }
 
@@ -60,7 +64,6 @@ export function AccountsScreen() {
           </p>
         )}
       </section>
-      <UndoToast message={message} onUndo={state?.archived && message ? undoArchive : undefined} />
       <ul className="flex flex-col gap-3">
         {accounts?.filter((a) => a.type !== 'investment').map((a) => {
           const b = describeBalance(a);

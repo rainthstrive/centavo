@@ -26,7 +26,7 @@ En este orden, cada paso usa lo anterior:
 | `src/db/migrations.ts` | Todas las tablas, con un comentario por migración |
 | `src/money/money.ts` | Cómo se convierte lo que escribe la persona a centavos y de vuelta |
 | `src/repos/transactions.ts` | Registrar, borrar y sumar movimientos: el corazón de la app |
-| `src/ui/screens/ExpenseScreen.tsx` | Una pantalla completa: formulario, guardar, mensaje y Deshacer |
+| `src/ui/screens/ExpenseScreen.tsx` | Una pantalla completa: formulario, guardar, aviso breve (`useToast`) y Deshacer |
 | `src/ui/screens/HomeScreen.tsx` | Qué pasa cada vez que se abre Inicio (fijos, avisos, predicción) |
 
 Después, cada carpeta de `src/` es un tema independiente (recibos, tarjetas, metas, impuestos, predicción…);

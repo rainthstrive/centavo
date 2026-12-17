@@ -6,7 +6,7 @@ import { BigLink } from '../BigButton';
 import { useDb } from '../DbContext';
 import { GoalProgress } from '../GoalProgress';
 import { goalAdvice, toneClass } from '../goalText';
-import { UndoToast } from '../UndoToast';
+import { useToast } from '../Toast';
 import { today } from '../useMonth';
 
 /** Pantalla "Mis metas" (`#/metas`): cada meta con su avance y consejo, y el botón para crear otra. */
@@ -17,7 +17,7 @@ export function GoalsScreen() {
   /** Si venimos de archivar una meta, llega su id para ofrecer Deshacer. */
   const archivedId = (location.state as { archived?: string } | null)?.archived;
   const [goals, setGoals] = useState<GoalOverview[] | null>(null);
-  const [message, setMessage] = useState(archivedId ? t('goals.archived') : '');
+  const toast = useToast();
 
   async function load() {
     setGoals(await listGoals(db, today()));
@@ -27,11 +27,14 @@ export function GoalsScreen() {
     load();
   }, [db]);
 
-  async function undoArchive() {
-    if (!archivedId) return;
-    await restoreGoal(db, archivedId);
+  useEffect(() => {
+    if (archivedId) toast({ message: t('goals.archived'), onUndo: () => undoArchive(archivedId) });
+  }, [location.key]);
+
+  /** Regresa la meta que se acaba de archivar. */
+  async function undoArchive(id: string) {
+    await restoreGoal(db, id);
     navigate('.', { replace: true, state: null });
-    setMessage('');
     await load();
   }
 
@@ -58,7 +61,6 @@ export function GoalsScreen() {
         })}
       </ul>
       <BigLink to="/metas/nueva" icon="➕" label={t('goals.new')} primary={goals?.length === 0} />
-      <UndoToast message={message} onUndo={archivedId && message ? undoArchive : undefined} />
     </div>
   );
 }

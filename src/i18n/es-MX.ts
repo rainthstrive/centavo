@@ -25,6 +25,7 @@ export const esMX = {
   'expense.saved': 'Gasto guardado',
   'expense.undo': 'Deshacer',
   'common.undo': 'Deshacer',
+  'common.close': 'Cerrar',
   'common.back': 'Regresar',
   'expense.undone': 'Listo, lo quitamos',
   'summary.title': 'En qué se va mi dinero',

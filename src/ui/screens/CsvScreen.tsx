@@ -7,7 +7,7 @@ import { listAccounts, type Account } from '../../repos/accounts';
 import { Choice } from '../Choice';
 import { useDb } from '../DbContext';
 import { fullDate } from '../goalText';
-import { UndoToast } from '../UndoToast';
+import { useToast } from '../Toast';
 
 /** "1 movimiento", "3 movimientos". */
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -19,12 +19,10 @@ export function CsvScreen() {
   const fileInput = useRef<HTMLInputElement>(null);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [accountId, setAccountId] = useState<string | null>(null);
-  const [exportMsg, setExportMsg] = useState('');
+  const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [plan, setPlan] = useState<ImportPlan | null>(null);
   const [error, setError] = useState('');
-  const [imported, setImported] = useState<string[]>([]);
-  const [importMsg, setImportMsg] = useState('');
 
   useEffect(() => {
     listAccounts(db).then((list) => {
@@ -40,11 +38,11 @@ export function CsvScreen() {
     try {
       const { text, count } = await exportMovementsCsv(db);
       if (count === 0) {
-        setExportMsg('Todavía no hay movimientos para exportar.');
+        toast({ message: 'Todavía no hay movimientos para exportar.' });
         return;
       }
       const ok = await deliverFile(movementsFileName(), text, 'Movimientos de Centavo', 'text/csv');
-      setExportMsg(ok ? `Listo: ${plural(count, 'movimiento', 'movimientos')} en el archivo.` : 'No se guardó el archivo.');
+      toast({ message: ok ? `Listo: ${plural(count, 'movimiento', 'movimientos')} en el archivo.` : 'No se guardó el archivo.' });
     } finally {
       setBusy(false);
     }
@@ -54,8 +52,6 @@ export function CsvScreen() {
   async function onFile(file: File | undefined) {
     setPlan(null);
     setError('');
-    setImportMsg('');
-    setImported([]);
     if (!file || !accountId) return;
     try {
       if (file.size > MAX_CSV_BYTES) throw new CsvImportError('El archivo es muy grande. Divídelo en partes de unos meses.');
@@ -73,8 +69,7 @@ export function CsvScreen() {
     setBusy(true);
     try {
       const added = await applyImport(db, plan.rows);
-      setImported(added);
-      setImportMsg(`Listo: agregamos ${plural(added.length, 'movimiento', 'movimientos')}.`);
+      toast({ message: `Listo: agregamos ${plural(added.length, 'movimiento', 'movimientos')}.`, onUndo: () => undo(added) });
       setPlan(null);
     } finally {
       setBusy(false);
@@ -82,10 +77,9 @@ export function CsvScreen() {
   }
 
   /** Quita todo lo que se acaba de importar. */
-  async function undo() {
-    await undoImport(db, imported);
-    setImported([]);
-    setImportMsg('Listo, los quitamos todos.');
+  async function undo(added: string[]) {
+    await undoImport(db, added);
+    toast({ message: 'Listo, los quitamos todos.' });
   }
 
   const expenses = plan?.rows.filter((r) => r.amount < 0) ?? [];
@@ -102,7 +96,6 @@ export function CsvScreen() {
         <button type="button" onClick={doExport} disabled={busy} className="min-h-16 rounded-2xl bg-emerald-800 px-5 text-xl font-bold text-white disabled:opacity-60">
           📤 Exportar mis movimientos
         </button>
-        <UndoToast message={exportMsg} />
       </section>
 
       <section className="flex flex-col gap-4 border-t-2 border-stone-200 pt-6">
@@ -133,7 +126,6 @@ export function CsvScreen() {
 
         <div aria-live="polite" className="flex flex-col gap-4">
           {error && <p className="font-semibold text-red-900">{error}</p>}
-          <UndoToast message={importMsg} onUndo={imported.length ? undo : undefined} />
 
           {plan && (
             <div role="group" aria-label="Lo que encontramos" className="flex flex-col gap-3 rounded-2xl bg-white p-4 ring-2 ring-emerald-800">

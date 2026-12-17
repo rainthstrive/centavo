@@ -12,7 +12,7 @@ import { Choice } from '../Choice';
 import { useDb } from '../DbContext';
 import { fullDate } from '../goalText';
 import { kindInfo, tuitionLevels, useTaxYear } from '../taxText';
-import { UndoToast } from '../UndoToast';
+import { useToast } from '../Toast';
 
 /** Por qué no se pudo leer el archivo, en palabras. */
 const errorText: Record<InvoiceError['reason'], string> = {
@@ -53,8 +53,7 @@ export function InvoiceScreen() {
   const [student, setStudent] = useState('');
   const [level, setLevel] = useState<TuitionLevel | null>(null);
   const [formError, setFormError] = useState('');
-  const [message, setMessage] = useState('');
-  const [lastUuid, setLastUuid] = useState<string | null>(null);
+  const toast = useToast();
 
   useEffect(() => {
     listAccounts(db).then((a) => {
@@ -72,8 +71,6 @@ export function InvoiceScreen() {
     setInvoice(null);
     setError('');
     setFormError('');
-    setMessage('');
-    setLastUuid(null);
     if (!file) return;
     try {
       if (file.size > MAX_XML_BYTES) throw new InvoiceError('tooBig');
@@ -103,8 +100,8 @@ export function InvoiceScreen() {
         expense: asExpense ? { accountId, categoryId } : null,
         deduction: asDeduction && deduction ? { kind: deduction.kind, student: student || undefined, level: level ?? undefined } : null,
       });
-      setLastUuid(invoice.uuid);
-      setMessage(`Anotamos la factura de ${invoice.issuer.name ?? invoice.issuer.rfc} por ${formatMoney(invoice.total)}`);
+      const uuid = invoice.uuid;
+      toast({ message: `Anotamos la factura de ${invoice.issuer.name ?? invoice.issuer.rfc} por ${formatMoney(invoice.total)}`, onUndo: () => undo(uuid) });
       setInvoice(null);
     } catch (err) {
       setFormError(err instanceof Error ? err.message : String(err));
@@ -112,11 +109,9 @@ export function InvoiceScreen() {
   }
 
   /** Quita lo que se acaba de anotar. */
-  async function undo() {
-    if (!lastUuid) return;
-    await removeInvoice(db, lastUuid);
-    setLastUuid(null);
-    setMessage('Listo, lo quitamos');
+  async function undo(uuid: string) {
+    await removeInvoice(db, uuid);
+    toast({ message: 'Listo, lo quitamos' });
   }
 
   const select = 'min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-xl';
@@ -138,7 +133,6 @@ export function InvoiceScreen() {
 
       <div aria-live="polite" className="flex flex-col gap-4">
         {error && <p className="font-semibold text-red-900">{error}</p>}
-        <UndoToast message={message} onUndo={lastUuid ? undo : undefined} />
 
         {invoice && (
           <section aria-label="Lo que dice la factura" className="flex flex-col gap-4 rounded-2xl bg-white p-4 ring-2 ring-emerald-800">

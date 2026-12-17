@@ -20,7 +20,7 @@ import { useDb } from '../DbContext';
 import { GoalProgress } from '../GoalProgress';
 import { fullDate, goalAdvice, toneClass } from '../goalText';
 import { MoneyInput } from '../MoneyInput';
-import { UndoToast } from '../UndoToast';
+import { useToast } from '../Toast';
 import { today } from '../useMonth';
 import { listInvestments, type Investment } from '../../repos/investments';
 import { investmentKinds, liquidityText } from '../investmentText';
@@ -41,8 +41,7 @@ export function GoalDetailScreen() {
   const [moves, setMoves] = useState<Contribution[]>([]);
   const [amountText, setAmountText] = useState('');
   const [amountError, setAmountError] = useState<string | false>(false);
-  const [last, setLast] = useState<string | null>(null);
-  const [message, setMessage] = useState('');
+  const toast = useToast();
   const [confirmRemove, setConfirmRemove] = useState(false);
 
   /** Recarga la meta y sus movimientos; devuelve la meta para usarla en el mensaje. */
@@ -69,25 +68,23 @@ export function GoalDetailScreen() {
     }
     try {
       const moveId = await contribute(db, id, sign * amount, today());
-      setLast(moveId);
       setAmountText('');
       const g = await load();
-      setMessage(
-        `${sign > 0 ? 'Apartaste' : 'Sacaste'} ${formatMoney(amount)}. ${g ? `Llevas ${formatMoney(g.plan.saved)}.` : ''}${
+      toast({
+        message: `${sign > 0 ? 'Apartaste' : 'Sacaste'} ${formatMoney(amount)}. ${g ? `Llevas ${formatMoney(g.plan.saved)}.` : ''}${
           g?.plan.reached && sign > 0 ? ' 🎉 ¡Lo lograste!' : ''
         }`,
-      );
+        onUndo: () => undo(moveId),
+      });
     } catch (err) {
       setAmountError(err instanceof Error ? err.message : String(err));
     }
   }
 
-  /** Deshace el último apartar o sacar. */
-  async function undo() {
-    if (!last) return;
-    await undoContribution(db, last);
-    setLast(null);
-    setMessage(t('expense.undone'));
+  /** Deshace un apartar o sacar recién hecho. */
+  async function undo(moveId: string) {
+    await undoContribution(db, moveId);
+    toast({ message: t('expense.undone') });
     await load();
   }
 
@@ -131,7 +128,6 @@ export function GoalDetailScreen() {
           </button>
         </div>
       </section>
-      <UndoToast message={message} onUndo={last ? undo : undefined} />
 
       <InvestmentsSection goal={goal} onChange={load} />
 
@@ -179,7 +175,8 @@ function HomeSection({ goal, onChange }: { goal: GoalOverview; onChange: () => P
   const ids = useId();
   const home = goal.home!;
   const [infonavitText, setInfonavitText] = useState(toText(goal.infonavit));
-  const [infonavitMsg, setInfonavitMsg] = useState('');
+  const [infonavitError, setInfonavitError] = useState('');
+  const toast = useToast();
   const [loanText, setLoanText] = useState(toText(home.loan));
   const [rateText, setRateText] = useState('');
   const [years, setYears] = useState(20);
@@ -189,12 +186,13 @@ function HomeSection({ goal, onChange }: { goal: GoalOverview; onChange: () => P
   async function saveInfonavit() {
     const amount = infonavitText.trim() === '' ? 0 : parseAmount(infonavitText);
     if (amount === null) {
-      setInfonavitMsg('Escribe una cantidad, por ejemplo 85000');
+      setInfonavitError('Escribe una cantidad, por ejemplo 85000');
       return;
     }
+    setInfonavitError('');
     await setInfonavitBalance(db, goal.id, amount);
     await onChange();
-    setInfonavitMsg(`Guardamos tu saldo de Infonavit: ${formatMoney(amount)}`);
+    toast({ message: `Guardamos tu saldo de Infonavit: ${formatMoney(amount)}` });
   }
 
   const loan = parseAmount(loanText);
@@ -227,7 +225,7 @@ function HomeSection({ goal, onChange }: { goal: GoalOverview; onChange: () => P
         <button type="button" onClick={saveInfonavit} className="min-h-16 rounded-2xl border-2 border-emerald-800 bg-white px-5 text-xl font-bold text-emerald-900">
           {t('goal.infonavitSave')}
         </button>
-        <p aria-live="polite" className="text-lg font-semibold">{infonavitMsg}</p>
+        <p aria-live="polite" className="text-lg font-semibold text-red-800">{infonavitError}</p>
       </section>
 
       <section className="flex flex-col gap-4 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
@@ -282,9 +280,7 @@ function InvestmentsSection({ goal, onChange }: { goal: GoalOverview; onChange: 
   const db = useDb();
   const [all, setAll] = useState<Investment[] | null>(null);
   const [picking, setPicking] = useState(false);
-  const [message, setMessage] = useState('');
-  /** Para deshacer: la inversión que se acaba de ligar o quitar y la meta que tenía antes (null = ninguna). */
-  const [last, setLast] = useState<{ accountId: string; before: string | null } | null>(null);
+  const toast = useToast();
 
   useEffect(() => {
     listInvestments(db, today()).then(setAll);
@@ -297,27 +293,25 @@ function InvestmentsSection({ goal, onChange }: { goal: GoalOverview; onChange: 
   /** Liga la inversión a esta meta. */
   async function link(i: Investment) {
     const before = await linkInvestment(db, goal.id, i.account.id);
-    setLast({ accountId: i.account.id, before });
     setPicking(false);
-    setMessage(`${i.account.name} ahora es para ${goal.name}`);
+    toast({ message: `${i.account.name} ahora es para ${goal.name}`, onUndo: () => undo({ accountId: i.account.id, before }) });
     await onChange();
   }
 
   /** Quita la inversión de esta meta (la inversión sigue igual). */
   async function unlink(accountId: string, name: string) {
     await unlinkInvestment(db, accountId);
-    setLast({ accountId, before: goal.id });
-    setMessage(`${name} ya no es para ${goal.name}`);
+    toast({ message: `${name} ya no es para ${goal.name}`, onUndo: () => undo({ accountId, before: goal.id }) });
     await onChange();
   }
 
-  /** Regresa la liga como estaba. */
-  async function undo() {
-    if (!last) return;
+  /**
+   * Regresa la liga como estaba: `before` es la meta que tenía la inversión antes del cambio (null = ninguna).
+   */
+  async function undo(last: { accountId: string; before: string | null }) {
     if (last.before) await linkInvestment(db, last.before, last.accountId);
     else await unlinkInvestment(db, last.accountId);
-    setLast(null);
-    setMessage('Listo, lo regresamos como estaba');
+    toast({ message: 'Listo, lo regresamos como estaba' });
     await onChange();
   }
 
@@ -363,7 +357,6 @@ function InvestmentsSection({ goal, onChange }: { goal: GoalOverview; onChange: 
           </ul>
         </div>
       )}
-      <UndoToast message={message} onUndo={last ? undo : undefined} />
 
       {others.length > 0 && !picking && (
         <button type="button" onClick={() => setPicking(true)} className="min-h-16 rounded-2xl border-2 border-emerald-800 bg-white px-5 text-xl font-bold text-emerald-900">

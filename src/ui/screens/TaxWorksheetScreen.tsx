@@ -9,7 +9,7 @@ import { BigLink } from '../BigButton';
 import { useDb } from '../DbContext';
 import { fullDate } from '../goalText';
 import { useTaxYear } from '../taxText';
-import { UndoToast } from '../UndoToast';
+import { useToast } from '../Toast';
 
 /** Un renglón de concepto e importe. */
 function Line({ label, amount, strong, muted }: { label: string; amount: number; strong?: boolean; muted?: boolean }) {
@@ -30,7 +30,7 @@ export function TaxWorksheetScreen() {
   const year = useTaxYear();
   const tables = taxYear(year);
   const [w, setW] = useState<Worksheet | null>(null);
-  const [message, setMessage] = useState('');
+  const toast = useToast();
 
   useEffect(() => {
     if (!tables) return;
@@ -41,7 +41,7 @@ export function TaxWorksheetScreen() {
   async function exportSheet() {
     if (!w) return;
     const ok = await deliverFile(`declaracion-${year}.csv`, toCsv(worksheetRows(w)), `Hoja de la declaración ${year}`, 'text/csv');
-    setMessage(ok ? 'Listo: la hoja quedó en el archivo.' : 'No se guardó el archivo.');
+    toast({ message: ok ? 'Listo: la hoja quedó en el archivo.' : 'No se guardó el archivo.' });
   }
 
   if (!tables) return <p className="text-xl">Todavía no tenemos las tablas del SAT para {year}.</p>;
@@ -128,7 +128,6 @@ export function TaxWorksheetScreen() {
       <button type="button" onClick={exportSheet} className="min-h-16 rounded-2xl bg-emerald-800 px-5 text-xl font-bold text-white">
         📤 Llevar la hoja a Excel
       </button>
-      <UndoToast message={message} />
       <BigLink to={`/impuestos?anio=${year}`} icon="🧮" label={`Mis impuestos ${year}`} />
     </div>
   );

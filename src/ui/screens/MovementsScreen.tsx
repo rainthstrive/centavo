@@ -4,7 +4,7 @@
  *
  * Se puede abrir ya filtrada desde la dirección: `?mes=2026-11`, `?ver=gastos|ingresos|cuentas` y `?cat=<id>`.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { t } from '../../i18n';
 import { formatMoney } from '../../money/money';
@@ -25,7 +25,7 @@ import {
   oneLinePerTransfer,
   type MovementFilter,
 } from '../movementText';
-import { UndoToast } from '../UndoToast';
+import { useToast } from '../Toast';
 import { currentMonth, today } from '../useMonth';
 
 /** Cómo se escribe cada filtro en la dirección (`?ver=`), en palabras de la persona. */
@@ -54,8 +54,7 @@ export function MovementsScreen() {
   const [moreFilters, setMoreFilters] = useState(!!categoryId);
   const [openId, setOpenId] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
-  const [undo, setUndo] = useState<(() => Promise<void>) | null>(null);
-  const [message, setMessage] = useState('');
+  const toast = useToast();
 
   /** Carga los movimientos del mes elegido. */
   async function load() {
@@ -65,6 +64,10 @@ export function MovementsScreen() {
   useEffect(() => {
     Promise.all([listCategories(db, 'expense'), listCategories(db, 'income')]).then(([e, i]) => setCategories([...e, ...i]));
   }, [db]);
+
+  // Deshacer puede llegar después de cambiar de mes: recarga con el mes que se ve en ese momento.
+  const loadRef = useRef(load);
+  loadRef.current = load;
 
   useEffect(() => {
     load();
@@ -83,8 +86,6 @@ export function MovementsScreen() {
   /** Cambia de mes y regresa arriba. */
   function goTo(m: string) {
     setParam('mes', m === thisMonth ? null : m);
-    setMessage('');
-    setUndo(null);
     window.scrollTo(0, 0);
   }
 
@@ -94,18 +95,15 @@ export function MovementsScreen() {
     setConfirmId(null);
     setOpenId(null);
     if (rows.length) {
-      setUndo(() => () => restoreTransaction(db, rows));
-      setMessage(t('stats.deleted'));
+      toast({
+        message: t('stats.deleted'),
+        onUndo: async () => {
+          await restoreTransaction(db, rows);
+          toast({ message: t('expense.undone') });
+          await loadRef.current();
+        },
+      });
     }
-    await load();
-  }
-
-  /** Vuelve a poner lo que se acaba de borrar. */
-  async function runUndo() {
-    if (!undo) return;
-    await undo();
-    setUndo(null);
-    setMessage(t('expense.undone'));
     await load();
   }
 
@@ -167,8 +165,6 @@ export function MovementsScreen() {
           </div>
         )}
       </section>
-
-      <UndoToast message={message} onUndo={undo ? runUndo : undefined} />
 
       <section aria-live="polite" className="flex flex-col gap-2 rounded-2xl bg-white p-4 text-lg ring-1 ring-stone-200">
         {moves === null ? (
