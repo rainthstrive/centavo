@@ -12,6 +12,7 @@ import { useTools } from '../ToolsContext';
 
 import { useToast } from '../Toast';
 import { today } from '../useMonth';
+import { BigAmount } from '../BigAmount';
 
 /**
  * Pantalla "Mis cuentas" (`#/cuentas`, se abre desde Más): cuánto hay en cada lugar (efectivo, banco, tarjeta) y el
@@ -64,7 +65,7 @@ export function AccountsScreen() {
       <p className="text-xl">{t('accounts.intro')}</p>
       <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
         <p className="text-lg text-stone-700">{t('accounts.total')}</p>
-        <p className={`text-4xl font-bold ${have < 0 ? 'text-red-900' : ''}`}>{accounts === null ? '…' : formatMoney(have)}</p>
+        <BigAmount className={have < 0 ? 'text-red-900' : ''} text={accounts === null ? '…' : formatMoney(have)} />
         {owe > 0 && (
           <p className="mt-2 text-xl font-semibold text-red-900">
             {t('accounts.owe')} {formatMoney(owe)}
@@ -76,9 +77,9 @@ export function AccountsScreen() {
           const b = describeBalance(a);
           return (
             <li key={a.id}>
-              <Link to={a.type === 'credit' ? `/tarjeta/${a.id}` : `/cuentas/${a.id}`} className="flex min-h-16 items-center gap-3 rounded-2xl border-2 border-stone-300 bg-white px-4 py-3">
+              <Link to={a.type === 'credit' ? `/tarjeta/${a.id}` : `/cuentas/${a.id}`} className="list-card min-h-16 rounded-2xl border-2 border-stone-300 bg-white px-4 py-3">
                 <span aria-hidden="true" className="text-3xl">{accountIcon[a.type]}</span>
-                <span className="flex min-w-0 flex-1 flex-col">
+                <span className="flex flex-col">
                   <span className="text-xl font-semibold [overflow-wrap:anywhere]">{a.name}</span>
                   <span className={`text-lg ${b.className}`}>{b.text}</span>
                 </span>
@@ -93,7 +94,7 @@ export function AccountsScreen() {
           <h2 id="inv-title" className="text-2xl font-bold">Tus inversiones</h2>
           <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
             <p className="text-lg text-stone-700">Valen hoy</p>
-            <p className="text-3xl font-bold">{formatMoney(totals.value)}</p>
+            <BigAmount maxRem={1.875} text={formatMoney(totals.value)} />
             <p className={`text-lg ${totalGain.className}`}>{totalGain.text}</p>
           </div>
           <ul className="flex flex-col gap-3">
@@ -101,9 +102,9 @@ export function AccountsScreen() {
               const g = gainText(i);
               return (
                 <li key={i.account.id}>
-                  <Link to={`/inversion/${i.account.id}`} className="flex min-h-16 items-center gap-3 rounded-2xl border-2 border-stone-300 bg-white px-4 py-3">
+                  <Link to={`/inversion/${i.account.id}`} className="list-card min-h-16 rounded-2xl border-2 border-stone-300 bg-white px-4 py-3">
                     <span aria-hidden="true" className="text-3xl">{investmentKinds[i.kind].icon}</span>
-                    <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="flex flex-col">
                       <span className="text-xl font-semibold [overflow-wrap:anywhere]">{i.account.name}</span>
                       <span className="text-lg text-stone-800">Vale {formatMoney(i.value)}</span>
                       {measuresGain(i.kind) && <span className={`text-lg ${g.className}`}>{g.text}</span>}

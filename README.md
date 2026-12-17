@@ -3,7 +3,7 @@
 Finanzas personales **local-first**, **mobile-first** y pensada para **México**.
 Tus datos viven solo en tu teléfono: sin cuentas, sin servidores y sin conexión a Internet.
 
-> **Estado (versión 0.14.0):** fases 1, 1.5 y 2 terminadas, y la app se simplificó para que cualquiera la pueda usar sola: Inicio con una sola cifra y dos botones, un menú de cuatro secciones, herramientas avanzadas que se encienden en Más, una bienvenida de dos preguntas y avisos breves con Deshacer. Cubre el día a día (gastos, cuentas, tarjetas, fijos, recibos y límites) y, como herramientas, metas, la predicción de fin de mes, inversiones y patrimonio, la declaración anual de asalariados con facturas CFDI y Excel. Se probó en un teléfono Android. Cada cambio genera un APK en GitHub Actions ([cómo instalarlo y qué revisar](docs/PRUEBA-TELEFONO.md)). Lo que sigue está en el [roadmap](docs/ARQUITECTURA.md#roadmap).
+> **Estado (versión 0.15.0):** fases 1, 1.5 y 2 terminadas, y la app se simplificó para que cualquiera la pueda usar sola: Inicio con una sola cifra y dos botones, un menú de cuatro secciones, herramientas avanzadas que se encienden en Más, una bienvenida de dos preguntas y avisos breves con Deshacer. Cubre el día a día (gastos, cuentas, tarjetas, fijos, recibos y límites) y, como herramientas, metas, la predicción de fin de mes, inversiones y patrimonio, la declaración anual de asalariados con facturas CFDI y Excel. Se probó en un teléfono Android. Cada cambio genera un APK en GitHub Actions ([cómo instalarlo y qué revisar](docs/PRUEBA-TELEFONO.md)). Lo que sigue está en el [roadmap](docs/ARQUITECTURA.md#roadmap).
 >
 > ¿La vas a usar? Empieza por [cómo sacarle provecho](docs/GUIA-DE-USO.md): primeros pasos, rutina y casos de uso.
 
@@ -22,7 +22,7 @@ Las marcadas con 🔧 son herramientas: quien empieza de cero las tiene apagadas
 | Pantalla | Qué hace |
 | --- | --- |
 | **Bienvenida** | La primera vez: para qué quieres usar Centavo (enciende solo las herramientas que hacen falta) y cuánto efectivo traes hoy; si elegiste ahorrar, también tu primera meta. Al terminar abre Gasté para anotar lo último que compraste. Banco, tarjeta y sueldo se sugieren después en «Para hoy», tras 3 gastos, con «No, gracias». Cada paso se puede saltar. Si ya hay datos, por ejemplo al recuperar un respaldo, no sale. |
-| **Tamaño de letra** | En Más: Normal, Grande o Muy grande, encima del tamaño de letra del teléfono. |
+| **Tamaño de letra** | En Más: Chico, Normal o Grande, encima del tamaño de letra del teléfono. Las cantidades grandes (un millón o más) se acomodan en cualquier tamaño. |
 | **Inicio** | Una sola cifra grande (lo que tienes hoy en efectivo y bancos), los botones **Gasté** y **Me llegó dinero**, «Para hoy» solo cuando hay algo que hacer (recibos por vencer con botón para pagar, un pago que no alcanza, límites rebasados, respaldo atrasado) y un resumen corto del mes. Con 2 meses de datos o más agrega con cuánto llegarías a fin de mes. |
 | **Menú de abajo** | Cuatro secciones: Inicio, Mis gastos, Mis recibos y Más. |
 | **Más** | Lo que no es de todos los días: Mis cuentas, Pagos e ingresos fijos y Respaldar mis datos, más las herramientas que tengas encendidas. |

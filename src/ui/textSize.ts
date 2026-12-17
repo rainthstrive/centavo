@@ -7,20 +7,30 @@ import { getSetting, setSetting } from '../repos/settings';
  */
 
 /** Los tres tamaños que se ofrecen. */
-export type TextSize = 'normal' | 'large' | 'xlarge';
+export type TextSize = 'small' | 'normal' | 'large';
 
-/** Nombre de cada tamaño y cuánto mide la letra base: 18, 20 y 22 px (con el tamaño normal del teléfono). */
+/**
+ * Nombre de cada tamaño y cuánto mide la letra base: 16, 18 y 22 px (con el tamaño normal del teléfono).
+ * Normal (18 px) es el de siempre; Chico es para quien prefiere ver más en la pantalla.
+ */
 export const textSizes: { value: TextSize; label: string; rootPercent: string }[] = [
+  { value: 'small', label: 'Chico', rootPercent: '100%' },
   { value: 'normal', label: 'Normal', rootPercent: '112.5%' },
-  { value: 'large', label: 'Grande', rootPercent: '125%' },
-  { value: 'xlarge', label: 'Muy grande', rootPercent: '137.5%' },
+  { value: 'large', label: 'Grande', rootPercent: '137.5%' },
 ];
+
+/**
+ * Hasta la versión 0.14 los tamaños eran Normal, Grande (20 px) y Muy grande (22 px). Quien eligió Muy grande
+ * se queda con Grande, que ahora mide lo mismo; quien eligió Grande también pasa a Grande, que es el más parecido.
+ */
+const OLD_SIZES: Record<string, TextSize> = { xlarge: 'large' };
 
 const KEY = 'textSize';
 
 /** El tamaño guardado; 'normal' si nunca se ha elegido. */
 export async function getTextSize(db: Db): Promise<TextSize> {
-  const saved = await getSetting(db, KEY);
+  const raw = await getSetting(db, KEY);
+  const saved = raw !== null && raw in OLD_SIZES ? OLD_SIZES[raw] : raw;
   return textSizes.some((t) => t.value === saved) ? (saved as TextSize) : 'normal';
 }
 

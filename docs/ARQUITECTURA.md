@@ -1,6 +1,6 @@
 # Arquitectura de Centavo
 
-Decisiones tomadas desde el 11 de diciembre de 2026 y estado del código en la versión 0.14.0: fase 2 terminada y la
+Decisiones tomadas desde el 11 de diciembre de 2026 y estado del código en la versión 0.15.0: fase 2 terminada y la
 app simplificada (Inicio con una cifra, menú de cuatro, herramientas que se encienden en Más).
 
 ## Decisiones
@@ -22,7 +22,7 @@ app simplificada (Inicio con una cifra, menú de cuatro, herramientas que se enc
 | Dos niveles | Inicio y el menú solo tienen lo diario. Lo avanzado son herramientas que se encienden en Más (`src/repos/tools.ts`, ajustes `tool.<id>` en `settings`); sin ajuste guardado, una herramienta está encendida solo si ya tiene datos. Apagada, se esconde en todas las pantallas (`useTools()`) y no manda avisos |
 | Menú | Cuatro secciones fijas abajo: Inicio, Mis gastos, Mis recibos y Más (`src/ui/Layout.tsx`). Gasté no va en el menú porque es el botón principal de Inicio. Las pantallas de adentro marcan la sección a la que pertenecen (Mis cuentas marca Más) |
 | Confirmaciones | Lo que ya se hizo se confirma con un aviso breve (`useToast()`) con Deshacer; nada de ventanas emergentes ni paneles que se queden en la pantalla |
-| Tamaño de letra | Normal, Grande o Muy grande en Más (ajuste `textSize`), encima del tamaño de letra del teléfono |
+| Tamaño de letra | Chico, Normal o Grande en Más (ajuste `textSize`), encima del tamaño de letra del teléfono |
 | Licencia | MIT |
 
 ## Capas
@@ -276,6 +276,8 @@ Reglas de dominio que conviene saber, por tema.
      Gasté más corto con «Más opciones»
   5. ✅ Bienvenida de dos preguntas que enciende solo lo que hace falta, sugerencia de banco y sueldo en «Para hoy» tras
      3 gastos, y tamaño de letra en Más
+  6. ✅ Cantidades grandes que se acomodan con cualquier tamaño de letra (`BigAmount`, `money-row` y `list-card`
+     en `src/index.css`); tamaño de letra Chico, Normal o Grande (versión 0.15)
 - **Fase 3, ecosistema** (sin empezar; el alcance y el orden se deciden antes de arrancar):
   - Sincronización entre equipos sin servidor
   - Multimoneda

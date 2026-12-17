@@ -138,7 +138,7 @@ export function GoalDetailScreen() {
         {moves.length === 0 && <p className="text-lg">{t('goal.noHistory')}</p>}
         <ul className="flex flex-col gap-2">
           {moves.map((m) => (
-            <li key={m.id} className="flex items-baseline justify-between gap-3 rounded-2xl bg-white p-4 text-lg ring-1 ring-stone-200">
+            <li key={m.id} className="money-row rounded-2xl bg-white p-4 text-lg ring-1 ring-stone-200">
               <span>{m.amount > 0 ? 'Apartaste' : 'Sacaste'} el {fullDate(m.date)}</span>
               <span className={`font-bold ${m.amount < 0 ? 'text-red-900' : ''}`}>
                 {m.amount < 0 ? '−' : '+'}{formatMoney(Math.abs(m.amount))}
@@ -206,11 +206,11 @@ function HomeSection({ goal, onChange }: { goal: GoalOverview; onChange: () => P
       <section className="flex flex-col gap-3 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
         <h2 className="text-2xl font-bold">Cuánto necesitas juntar</h2>
         <dl className="flex flex-col gap-2 text-lg">
-          <div className="flex justify-between gap-3"><dt>Precio de la casa</dt><dd className="font-bold">{formatMoney(home.price)}</dd></div>
-          <div className="flex justify-between gap-3"><dt>Enganche ({home.downPaymentPct} %)</dt><dd className="font-bold">{formatMoney(home.downPayment)}</dd></div>
-          <div className="flex justify-between gap-3"><dt>Escrituración y avalúo ({home.closingCostsPct} %)</dt><dd className="font-bold">{formatMoney(home.closingCosts)}</dd></div>
-          <div className="flex justify-between gap-3 border-t-2 border-stone-200 pt-2"><dt className="font-bold">Total a juntar</dt><dd className="font-bold">{formatMoney(goal.plan.target)}</dd></div>
-          <div className="flex justify-between gap-3 text-stone-700"><dt>Lo que pedirías prestado</dt><dd>{formatMoney(home.loan)}</dd></div>
+          <div className="money-row"><dt>Precio de la casa</dt><dd className="font-bold">{formatMoney(home.price)}</dd></div>
+          <div className="money-row"><dt>Enganche ({home.downPaymentPct} %)</dt><dd className="font-bold">{formatMoney(home.downPayment)}</dd></div>
+          <div className="money-row"><dt>Escrituración y avalúo ({home.closingCostsPct} %)</dt><dd className="font-bold">{formatMoney(home.closingCosts)}</dd></div>
+          <div className="money-row border-t-2 border-stone-200 pt-2"><dt className="font-bold">Total a juntar</dt><dd className="font-bold">{formatMoney(goal.plan.target)}</dd></div>
+          <div className="money-row text-stone-700"><dt>Lo que pedirías prestado</dt><dd>{formatMoney(home.loan)}</dd></div>
         </dl>
       </section>
 
@@ -325,11 +325,11 @@ function InvestmentsSection({ goal, onChange }: { goal: GoalOverview; onChange: 
       ) : (
         <div className="flex flex-col gap-3 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
           <dl className="flex flex-col gap-1 text-lg">
-            <div className="flex justify-between gap-3"><dt>Valen hoy</dt><dd className="whitespace-nowrap font-bold">{formatMoney(goal.invested)}</dd></div>
+            <div className="money-row"><dt>Valen hoy</dt><dd className="font-bold">{formatMoney(goal.invested)}</dd></div>
             {goal.locked > 0 && (
               <>
-                <div className="flex justify-between gap-3"><dt>Puedes usar ya</dt><dd className="whitespace-nowrap font-bold">{formatMoney(usable)}</dd></div>
-                <div className="flex justify-between gap-3"><dt>Guardado para tu retiro (PPR o Afore)</dt><dd className="whitespace-nowrap font-bold">{formatMoney(goal.locked)}</dd></div>
+                <div className="money-row"><dt>Puedes usar ya</dt><dd className="font-bold">{formatMoney(usable)}</dd></div>
+                <div className="money-row"><dt>Guardado para tu retiro (PPR o Afore)</dt><dd className="font-bold">{formatMoney(goal.locked)}</dd></div>
               </>
             )}
           </dl>
@@ -341,12 +341,12 @@ function InvestmentsSection({ goal, onChange }: { goal: GoalOverview; onChange: 
           <ul className="flex flex-col gap-3">
             {goal.investments.map((i) => (
               <li key={i.accountId} className="flex flex-col gap-2 border-t border-stone-200 pt-3 first:border-t-0 first:pt-0">
-                <span className="flex items-baseline justify-between gap-3 text-lg">
+                <span className="money-row text-lg">
                   <span className="flex items-center gap-2 font-semibold [overflow-wrap:anywhere]">
                     <span aria-hidden="true" className="text-2xl">{investmentKinds[i.kind].icon}</span>
                     {i.name}
                   </span>
-                  <span className="whitespace-nowrap font-bold">{formatMoney(i.value)}</span>
+                  <span className="font-bold">{formatMoney(i.value)}</span>
                 </span>
                 <span className="text-base text-stone-700">{liquidityText[i.kind]}</span>
                 <button type="button" onClick={() => unlink(i.accountId, i.name)} className="min-h-12 self-start rounded-xl border-2 border-stone-400 bg-white px-4 text-lg font-semibold">

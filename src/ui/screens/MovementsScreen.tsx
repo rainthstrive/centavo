@@ -197,7 +197,7 @@ export function MovementsScreen() {
 
       {days.map((day) => (
         <section key={day.date} aria-labelledby={`dia-${day.date}`} className="flex flex-col gap-2">
-          <h2 id={`dia-${day.date}`} className="flex items-baseline justify-between gap-3 border-b-2 border-stone-300 pb-1">
+          <h2 id={`dia-${day.date}`} className="money-row border-b-2 border-stone-300 pb-1">
             <span className="text-xl font-bold">{day.label}</span>
             {day.spent > 0 && <span className="text-lg text-stone-700">Gastaste {formatMoney(day.spent)}</span>}
           </h2>
@@ -252,20 +252,24 @@ function MovementRow({
         onClick={onToggle}
         aria-expanded={open}
         aria-controls={detailsId}
-        className="grid w-full grid-cols-[2.5rem_1fr_auto] items-center gap-x-3 gap-y-1 p-4 text-left"
+        className="flex w-full items-start gap-3 p-4 text-left"
       >
-        <span aria-hidden="true" className="row-span-2 text-3xl">{icon}</span>
-        <span className="min-w-0 text-lg font-semibold [overflow-wrap:anywhere]">{movementTitle(m)}</span>
-        <span className={`text-right text-lg font-bold tabular-nums ${kind === 'income' ? 'text-emerald-900' : ''}`}>
-          {movementAmount(m)}
-        </span>
-        <span className="min-w-0 text-base text-stone-700 [overflow-wrap:anywhere]">
-          {movementSubtitle(m)}
-          {m.tag ? ` · 🏷️ ${m.tag}` : ''}
-          {m.note && !open ? ' · 📝' : ''}
-        </span>
-        <span className="text-right text-base font-semibold text-emerald-900 underline">
-          {open ? t('movements.less') : t('movements.more')}
+        <span aria-hidden="true" className="w-10 shrink-0 text-3xl">{icon}</span>
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="money-row">
+            <span className="text-lg font-semibold [overflow-wrap:anywhere]">{movementTitle(m)}</span>
+            <span className={`text-lg font-bold tabular-nums ${kind === 'income' ? 'text-emerald-900' : ''}`}>{movementAmount(m)}</span>
+          </span>
+          <span className="money-row">
+            <span className="text-base text-stone-700 [overflow-wrap:anywhere]">
+              {movementSubtitle(m)}
+              {m.tag ? ` · 🏷️ ${m.tag}` : ''}
+              {m.note && !open ? ' · 📝' : ''}
+            </span>
+            <span className="text-base font-semibold text-emerald-900 underline">
+              {open ? t('movements.less') : t('movements.more')}
+            </span>
+          </span>
         </span>
       </button>
       {open && (

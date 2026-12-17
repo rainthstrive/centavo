@@ -8,7 +8,7 @@ Gracias por ayudar. Estas reglas existen para que la app siga siendo segura, pri
 2. **Dinero en centavos.** Importes como enteros (`Cents`); nunca `float` para dinero.
 3. **Migraciones nuevas, nunca editadas.** Un cambio de esquema es una nueva entrada al final de `src/db/migrations.ts`. Si agregas una tabla, súmala también a `TABLES` en `src/backup/backup.ts` para que entre en el respaldo.
 4. **Dependencias justificadas.** Una librería nueva necesita explicar en el PR por qué no basta con código propio o APIs nativas.
-5. **Accesible por defecto.** Botones de al menos 48 px (preferimos 64), texto de al menos 18 px, contraste alto, icono siempre con texto, nada que dependa solo del color o de gestos ocultos, y una forma de deshacer. Nada de ventanas emergentes (`alert`, `confirm`, modales): las preguntas de confirmación («¿Seguro que lo quitas?») van en la misma pantalla. Los avisos de que algo ya se hizo («Gasto guardado») van en un aviso breve con `useToast()`: no bloquea, se va solo y trae Deshacer cuando aplica.
+5. **Accesible por defecto.** Botones de al menos 48 px (preferimos 64), texto de al menos 18 px con el tamaño Normal (Chico, en Más, lo baja a 16 px solo para quien lo elige), contraste alto, icono siempre con texto, nada que dependa solo del color o de gestos ocultos, y una forma de deshacer. Nada de ventanas emergentes (`alert`, `confirm`, modales): las preguntas de confirmación («¿Seguro que lo quitas?») van en la misma pantalla. Los avisos de que algo ya se hizo («Gasto guardado») van en un aviso breve con `useToast()`: no bloquea, se va solo y trae Deshacer cuando aplica.
 6. **Lenguaje llano.** Los textos van en `src/i18n/es-MX.ts`, escritos como habla la gente: "Gasté", no "Transacción".
 7. **Código que se explica.** Cada archivo nuevo empieza con un comentario `/** … */` que dice para qué sirve.
    Toda función, tipo o componente que se exporta lleva un comentario que diga qué hace, en español y pensando en
@@ -23,7 +23,7 @@ Gracias por ayudar. Estas reglas existen para que la app siga siendo segura, pri
 1. Crea una rama desde `main`.
 2. Agrega pruebas para la lógica nueva (`*.test.ts`). Las consultas se prueban con SQLite real.
 3. Antes del PR: `npm run typecheck && npm test && npm run build`.
-4. Si cambiaste pantallas, recórrelas con `npm run dev` en el navegador a tamaño de teléfono (390 × 844) y revisa que no haya errores en la consola.
+4. Si cambiaste pantallas, recórrelas con `npm run dev` en el navegador a tamaño de teléfono (390 × 844), con los tres tamaños de letra y con cantidades de un millón o más, y revisa que no haya errores en la consola. Para una cantidad grande usa `BigAmount`; para un renglón «texto … cantidad», la clase `money-row`; para una tarjeta con icono, textos y acción, `list-card` (las dos en `src/index.css`).
 5. Describe en el PR qué cambia para la persona que usa la app, y actualiza el README y `docs/ARQUITECTURA.md` si cambia lo que la app hace o cómo está hecha. Si es algo que la persona usará, agrégalo a `docs/GUIA-DE-USO.md` y a la lista de `docs/PRUEBA-TELEFONO.md`.
 6. Si el cambio llega al teléfono, sube `versionCode` (siempre +1) y `versionName` en `android/app/build.gradle`,
    y `version` en `package.json`. Sin eso, Android no instala la versión nueva encima de la anterior.

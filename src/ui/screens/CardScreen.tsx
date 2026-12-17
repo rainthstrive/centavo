@@ -9,6 +9,7 @@ import { BigLink } from '../BigButton';
 import { useDb } from '../DbContext';
 import { fullDate } from '../goalText';
 import { today } from '../useMonth';
+import { BigAmount } from '../BigAmount';
 
 /** Pantalla "Mi tarjeta" (`#/tarjeta/:id`, desde Mis cuentas): cuánto debes, cuánto pagar y para cuándo, en palabras. */
 export function CardScreen() {
@@ -33,7 +34,7 @@ export function CardScreen() {
 
       <section className="flex flex-col gap-1 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
         <p className="text-lg text-stone-700">Debes hoy</p>
-        <p className="text-4xl font-bold">{formatMoney(card.debt)}</p>
+        <BigAmount text={formatMoney(card.debt)} />
         {card.available !== null && (
           <p className={`text-lg ${card.available < 0 ? 'font-semibold text-red-900' : ''}`}>
             {card.available < 0
@@ -49,7 +50,7 @@ export function CardScreen() {
             className={`flex flex-col gap-2 rounded-2xl p-5 ring-2 ${days !== null && days <= 3 ? 'bg-amber-50 ring-amber-600' : 'bg-sky-50 ring-sky-700'}`}
           >
             <p className="text-lg">Para no pagar intereses, paga</p>
-            <p className="text-4xl font-bold">{formatMoney(s.remaining)}</p>
+            <BigAmount text={formatMoney(s.remaining)} />
             <p className="text-xl font-semibold">
               {days! < 0
                 ? `⚠️ La fecha límite fue el ${longDate(s.dueDate)}. Paga lo antes posible.`
@@ -81,27 +82,33 @@ export function CardScreen() {
       <BigLink to={`/mover?a=${card.account.id}`} icon="💸" label="Pagar mi tarjeta" primary />
 
       {s && (
-        <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 rounded-2xl bg-white p-4 text-lg ring-1 ring-stone-200">
-          <dt>Último corte</dt>
-          <dd className="text-right font-semibold">{longDate(s.cut)}</dd>
+        <dl className="flex flex-col gap-2 rounded-2xl bg-white p-4 text-lg ring-1 ring-stone-200">
+          <div className="money-row">
+            <dt>Último corte</dt>
+            <dd className="font-semibold">{longDate(s.cut)}</dd>
+          </div>
           {s.noInterest > 0 ? (
-            <>
+            <div className="money-row">
               <dt>Fecha límite de pago</dt>
-              <dd className="text-right font-semibold">{longDate(s.dueDate)}</dd>
-            </>
+              <dd className="font-semibold">{longDate(s.dueDate)}</dd>
+            </div>
           ) : (
             <>
-              <dt>Próximo corte</dt>
-              <dd className="text-right font-semibold">{longDate(s.nextCut)}</dd>
-              <dt>Fecha límite de ese corte</dt>
-              <dd className="text-right font-semibold">{longDate(dueDateFor(s.nextCut, card.account.paymentDay!))}</dd>
+              <div className="money-row">
+                <dt>Próximo corte</dt>
+                <dd className="font-semibold">{longDate(s.nextCut)}</dd>
+              </div>
+              <div className="money-row">
+                <dt>Fecha límite de ese corte</dt>
+                <dd className="font-semibold">{longDate(dueDateFor(s.nextCut, card.account.paymentDay!))}</dd>
+              </div>
             </>
           )}
           {s.msiPending > 0 && (
-            <>
+            <div className="money-row">
               <dt>Meses sin intereses que se cobran después</dt>
-              <dd className="text-right font-semibold">{formatMoney(s.msiPending)}</dd>
-            </>
+              <dd className="font-semibold">{formatMoney(s.msiPending)}</dd>
+            </div>
           )}
         </dl>
       )}
@@ -114,9 +121,9 @@ export function CardScreen() {
           <ul className="flex flex-col gap-3">
             {card.msi.map((m) => (
               <li key={m.transactionId} className="flex flex-col gap-2 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
-                <span className="flex items-baseline justify-between gap-3 text-lg">
+                <span className="money-row text-lg">
                   <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{m.description}</span>
-                  <span className="shrink-0 font-bold">{formatMoney(m.amount)}</span>
+                  <span className="font-bold">{formatMoney(m.amount)}</span>
                 </span>
                 <span aria-hidden="true" className="relative block h-3 rounded-full bg-stone-200">
                   <span className="absolute inset-y-0 left-0 rounded-full bg-emerald-700" style={{ width: `${(m.paidInstallments / m.months) * 100}%` }} />

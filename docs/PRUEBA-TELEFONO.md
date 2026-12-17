@@ -28,7 +28,9 @@ Marca cada punto; si no sabes qué hace una función, [la guía de uso](GUIA-DE-
 - [ ] Abre sin conexión: activa el modo avión antes de abrirla por primera vez.
 - [ ] Sale la bienvenida: «¿Para qué quieres usar Centavo?» y «¿Cuánto traes hoy?» (más la meta si marcaste ahorrar). Al terminar, «Anotar lo último que compré» abre Gasté. Lo que marcaste enciende sus herramientas en Más → Más herramientas.
 - [ ] Con solo la cuenta de efectivo, tras 3 gastos Inicio sugiere en «Para hoy» agregar banco, tarjeta o sueldo; «No, gracias» la quita para siempre.
-- [ ] Más → Tamaño de letra → Muy grande: toda la app crece al momento y se queda así al cerrar y abrir.
+- [ ] Más → Tamaño de letra → Chico, Normal y Grande: toda la app cambia al momento y se queda así al cerrar y abrir.
+- [ ] Con una cuenta de $1,000,000 o más y letra Grande: Inicio, Mis cuentas, Mis gastos, Mis movimientos y la tarjeta
+      se ven completos, sin cifras cortadas ni que la pantalla se mueva de lado.
 - [ ] Inicio muestra una sola cifra grande (lo que tienes hoy), los botones Gasté y Me llegó dinero, y el menú de abajo con 4 secciones: Inicio, Mis gastos, Mis recibos y Más. Al entrar a Mis cuentas, el menú marca Más.
 - [ ] Con un recibo que vence en unos días, Inicio muestra «Para hoy» con el recibo y un botón Pagar; sin pendientes, esa sección no aparece.
 - [ ] Empezando de cero, Más solo muestra Mis cuentas, Pagos e ingresos fijos, Respaldar mis datos y Más herramientas. Al encender Mis metas en Más herramientas, aparece en Más; al apagarla, desaparece y la meta sigue guardada.
@@ -89,5 +91,5 @@ Marca cada punto; si no sabes qué hace una función, [la guía de uso](GUIA-DE-
 - [ ] Mis gastos → en una categoría, "Ver estos gastos" abre Mis movimientos ya filtrado.
 - [ ] El gesto de regresar (deslizar desde la orilla) vuelve a la pantalla anterior y no cierra la app.
 - [ ] Letras y botones se leen bien con el tamaño de letra del sistema en "Grande", también con Más → Tamaño de letra en
-      "Muy grande" (el botón de guardar de Gasté y el menú no se enciman).
+      "Grande" (el botón de guardar de Gasté y el menú no se enciman).
 - [ ] TalkBack lee los botones con su texto.
