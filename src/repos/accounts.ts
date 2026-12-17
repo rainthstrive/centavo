@@ -17,6 +17,7 @@ export type AccountType = 'cash' | 'debit' | 'credit' | 'investment' | 'loan';
  * no se habla de ganancia: lo aportado es solo lo voluntario.
  */
 export type InvestmentKind = 'cetes' | 'fondo' | 'acciones' | 'ppr' | 'afore' | 'otra';
+/** Todas las clases de inversión, en el orden en que se ofrecen al agregar una. */
 export const INVESTMENT_KINDS: InvestmentKind[] = ['cetes', 'fondo', 'acciones', 'ppr', 'afore', 'otra'];
 
 /** Una cuenta con su saldo de hoy, en centavos. */

@@ -30,7 +30,7 @@ export const TABLES = [
 
 /** Ajuste donde se guarda cuándo fue el último respaldo (no viaja en el archivo). */
 export const LAST_BACKUP_KEY = 'last_backup_at';
-/** Cada cuántos días Inicio recuerda hacer un respaldo. */
+/** Cada cuántos días se recuerda hacer un respaldo, en «Para hoy» de Inicio y en Más (no hay aviso del teléfono). */
 export const BACKUP_EVERY_DAYS = 7;
 
 /** Contenido del archivo de respaldo: todas las tablas como listas de filas. */

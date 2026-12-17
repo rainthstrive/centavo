@@ -20,7 +20,8 @@ En este orden, cada paso usa lo anterior:
 
 | Archivo | Qué vas a entender |
 | --- | --- |
-| `src/main.tsx` → `src/ui/App.tsx` | Cómo arranca la app y qué pantalla corresponde a cada ruta (`#/gasto`, `#/resumen`…) |
+| `src/main.tsx` → `src/ui/App.tsx` | Cómo arranca la app y qué pantalla corresponde a cada ruta (`#/gasto` es Gasté, `#/resumen` es Mis gastos…) |
+| `src/ui/Layout.tsx` | El menú de abajo con sus cuatro secciones (Inicio, Mis gastos, Mis recibos, Más) y dónde viven los avisos breves |
 | `src/ui/DbContext.tsx` | Cómo se abre la base una sola vez y cómo la pide cada pantalla con `useDb()` |
 | `src/db/types.ts` | La interfaz `Db`: las únicas 4 operaciones que la app le pide a SQLite |
 | `src/db/migrations.ts` | Todas las tablas, con un comentario por migración |
@@ -53,10 +54,11 @@ Cuando alguien toca **Guardar** en "Gasté":
 3. `db.run` llega a `src/db/capacitor.ts`, que le pasa el SQL al plugin de SQLite del teléfono. En las pruebas,
    la misma llamada llega a `src/db/node.ts` (SQLite de Node, en memoria).
 4. Si el gasto fue con tarjeta y la persona eligió meses sin intereses, `setMsi` guarda en cuántos meses se cobra.
-5. La pantalla pregunta a `budgetFor` si el gasto acerca o rebasa el límite de la categoría y lo dice en el mensaje.
+5. La pantalla pregunta a `budgetFor` si el gasto acerca o rebasa el límite de la categoría y lo confirma con un aviso
+   breve (`useToast()` de `src/ui/Toast.tsx`) que dice eso y trae Deshacer.
 6. `syncBillReminders` (en `src/bills/sync.ts`) vuelve a programar los avisos del teléfono, porque el saldo cambió
    y puede aparecer o quitarse el aviso de "no te alcanza".
-7. Deshacer llama a `deleteTransaction` con el id que regresó `addExpense`.
+7. El Deshacer del aviso llama a `deleteTransaction` con el id que regresó `addExpense` (el aviso lo lleva consigo).
 
 ## Capas, de arriba a abajo
 
@@ -100,5 +102,9 @@ Los nombres del código van en inglés (`addExpense`, `dueDate`) y los comentari
 | `netWorth` | Patrimonio neto: lo que tienes menos lo que debes |
 | `split_id` | Marca las partes de un gasto dividido en varias categorías |
 | `forecast` | Predicción de fin de mes |
+| `tools` / `ToolId` | Herramientas avanzadas que se encienden en Más (forecast, goals, taxes, investments, csv) |
+| `todayAlerts` | Lo que sale en «Para hoy» de Inicio |
+| `toast` | Aviso breve que confirma algo ya hecho y se va solo, con Deshacer |
+| `summary` | La pantalla Mis gastos (ruta `#/resumen`) |
 | `PPR` | Plan Personal de Retiro: ahorro que se puede deducir de impuestos |
 | `UMA` | Unidad de Medida y Actualización: valor del INEGI con el que se calculan topes fiscales |

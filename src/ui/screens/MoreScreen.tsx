@@ -16,7 +16,8 @@ import { getTextSize, setTextSize, textSizes, type TextSize } from '../textSize'
  * Pantalla Más (`#/mas`): todo lo que no es de todos los días. Así Inicio se queda con lo diario
  * (cuánto tienes, Gasté, Me llegó dinero y lo pendiente) y no crece con cada función nueva.
  * Arriba lo que cualquiera usa de vez en cuando; luego las herramientas encendidas, y al final el botón
- * para encender o apagar herramientas. Quien empieza de cero solo ve tres renglones y ese botón.
+ * para encender o apagar herramientas y el tamaño de letra. Quien empieza de cero solo ve tres renglones, ese botón
+ * y el tamaño de letra.
  */
 export function MoreScreen() {
   const db = useDb();

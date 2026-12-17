@@ -36,6 +36,7 @@ export interface WorksheetLimit {
   cap: Cents;
 }
 
+/** La hoja completa de un ejercicio: sueldos, deducciones por grupo, topes y el cálculo, en el orden del portal. */
 export interface Worksheet {
   year: number;
   income: { taxable: Cents; exempt: Cents; total: Cents; withheld: Cents };

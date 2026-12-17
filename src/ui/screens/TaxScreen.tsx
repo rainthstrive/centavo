@@ -30,7 +30,10 @@ import { useToast } from '../Toast';
 /** Centavos a texto para un campo editable; cero se deja vacío. */
 const toText = (c: number) => (c ? String(c / 100) : '');
 
-/** Declaración anual de asalariados: cuánto te saldría, deducciones, PPR y devolución. */
+/**
+ * Pantalla "Mis impuestos" (`#/impuestos`, herramienta de Más): declaración anual de asalariados, cuánto te
+ * saldría, deducciones, PPR y devolución.
+ */
 export function TaxScreen() {
   const db = useDb();
   const year = useTaxYear();

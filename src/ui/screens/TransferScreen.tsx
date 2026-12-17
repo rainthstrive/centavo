@@ -13,8 +13,8 @@ import { today } from '../useMonth';
 import { syncBillReminders } from '../../bills/sync';
 
 /**
- * Pasar dinero de una cuenta a otra: sacar del cajero, pagar la tarjeta desde el banco,
- * apartar en otra cuenta. No es gasto ni ingreso, solo cambia de lugar.
+ * Pantalla "Pasar dinero" (`#/mover`, desde Mis cuentas o una inversión): de una cuenta a otra, como sacar del
+ * cajero, pagar la tarjeta desde el banco o apartar en otra cuenta. No es gasto ni ingreso, solo cambia de lugar.
  */
 export function TransferScreen() {
   const db = useDb();
