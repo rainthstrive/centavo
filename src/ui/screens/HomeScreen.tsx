@@ -10,6 +10,8 @@ import { syncBillReminders } from '../../bills/sync';
 import { autoRunMessage, runRecurringNow } from '../recurringRun';
 import { useToast } from '../Toast';
 import { useDb } from '../DbContext';
+import { useTools } from '../ToolsContext';
+
 import { listAccounts, ownMoney } from '../../repos/accounts';
 import { Link, useNavigate } from 'react-router';
 import { onboardingStep } from '../../repos/onboarding';
@@ -28,6 +30,7 @@ import { todayAlerts, type TodayAlert } from '../todayText';
  */
 export function HomeScreen() {
   const db = useDb();
+  const tools = useTools();
   const [haveNow, setHaveNow] = useState<number | null>(null);
   const [month, setMonth] = useState<{ income: number; expense: number } | null>(null);
   /** Frase de fin de mes; solo cuando ya hay meses suficientes para que sea confiable. */
@@ -151,7 +154,7 @@ export function HomeScreen() {
               </div>
             </dl>
           )}
-          {forecast && (
+          {forecast && tools.forecast && (
             <Link to="/prevision" className="flex flex-col border-b border-stone-200 py-3 text-lg">
               <span className={forecast.tone === 'warn' ? 'font-semibold text-amber-900' : 'text-stone-800'}>{forecast.text}</span>
               <span className="font-semibold text-emerald-900 underline">¿Por qué?</span>

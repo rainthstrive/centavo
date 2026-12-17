@@ -9,13 +9,17 @@ import { cardOverview } from '../repos/cards';
 import { forecastMonth } from '../repos/forecast';
 import { shortfallReminders } from '../forecast/reminders';
 import { about } from '../ui/forecastText';
+import { getTools } from '../repos/tools';
 
 /**
  * Punto único para programar los avisos del teléfono. Android e iOS reemplazan todos los avisos pendientes
  * al programar, así que aquí se juntan los de recibos, tarjetas, impuestos y saldo que no alcanza.
  */
 
-/** Vuelve a programar todos los avisos: recibos, tarjetas, fechas fiscales y saldo que no alcanza. Se llama tras cualquier cambio. */
+/**
+ * Vuelve a programar todos los avisos: recibos, tarjetas, fechas fiscales (si Mis impuestos está encendida) y
+ * saldo que no alcanza. Se llama tras cualquier cambio.
+ */
 export async function syncBillReminders(db: Db, today: string, askPermission = false) {
   try {
     const bills = await listBills(db, today);
@@ -25,9 +29,11 @@ export async function syncBillReminders(db: Db, today: string, askPermission = f
       const o = await cardOverview(db, a.id, today);
       if (o?.statement) cards.push({ id: a.id, name: a.name, dueDate: o.statement.dueDate, remaining: o.statement.remaining });
     }
+    // Los avisos de impuestos (declaración en abril, PPR en diciembre) solo si la persona usa esa herramienta.
+    const tools = await getTools(db);
     const reminders = [
       ...buildReminders(bills, today),
-      ...taxReminders(today, new Set(filed.map((r) => r.year))),
+      ...(tools.taxes ? taxReminders(today, new Set(filed.map((r) => r.year))) : []),
       ...cardReminders(cards, today),
       ...shortfallReminders((await forecastMonth(db, today)).plan.shortfall, today, about),
     ];

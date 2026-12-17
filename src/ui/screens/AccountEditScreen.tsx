@@ -8,6 +8,8 @@ import { investmentKinds } from '../investmentText';
 import { accountIcon } from '../accountText';
 import { Choice } from '../Choice';
 import { useDb } from '../DbContext';
+import { useTools } from '../ToolsContext';
+
 import { syncBillReminders } from '../../bills/sync';
 import { today as todayIso } from '../useMonth';
 import { MoneyInput } from '../MoneyInput';
@@ -29,6 +31,7 @@ const toText = (cents: number) => (cents === 0 ? '' : String(cents / 100));
  */
 export function AccountEditScreen() {
   const db = useDb();
+  const tools = useTools();
   const navigate = useNavigate();
   const { id } = useParams();
   const nameId = useId();
@@ -136,7 +139,7 @@ export function AccountEditScreen() {
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 text-xl font-semibold">{t('account.type')}</legend>
-        {types.map((o) => (
+        {types.filter((o) => o.type !== 'investment' || tools.investments || type === 'investment').map((o) => (
           <Choice key={o.type} selected={type === o.type} onClick={() => setType(o.type)}>
             <span aria-hidden="true" className="text-2xl">{accountIcon[o.type]}</span>
             {t(o.label)}

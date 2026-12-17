@@ -18,6 +18,7 @@ Decisiones tomadas desde el 11 de diciembre de 2026 y estado del código al term
 | Declaración anual | Hoja de apoyo con lo que pide el portal del SAT; la app no presenta ni envía nada |
 | Predicción de gastos | Fase 1.5, terminada: sumas y promedios en el teléfono, sin librerías ni modelos externos |
 | Firma de Android | Siempre la misma llave, guardada solo en los secretos del repositorio; nunca en el código |
+| Dos niveles | Inicio y el menú solo tienen lo diario. Lo avanzado son herramientas que se encienden en Más (`src/repos/tools.ts`, ajustes `tool.<id>` en `settings`); sin ajuste guardado, una herramienta está encendida solo si ya tiene datos. Apagada, se esconde en todas las pantallas (`useTools()`) y no manda avisos |
 | Licencia | MIT |
 
 ## Capas

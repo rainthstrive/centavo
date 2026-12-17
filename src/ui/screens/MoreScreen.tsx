@@ -2,52 +2,55 @@ import { useEffect, useState } from 'react';
 import { t } from '../../i18n';
 import { backupDue } from '../../backup/backup';
 import { listGoals } from '../../repos/goals';
+import { TOOL_IDS, type ToolId } from '../../repos/tools';
 import { BigLink } from '../BigButton';
 import { useDb } from '../DbContext';
 import { taxHomeDetail } from '../taxText';
+import { toolInfo } from '../toolText';
+import { useTools } from '../ToolsContext';
 import { today } from '../useMonth';
 
 /**
  * Pantalla Más (`#/mas`): todo lo que no es de todos los días. Así Inicio se queda con lo diario
  * (cuánto tienes, Gasté, Me llegó dinero y lo pendiente) y no crece con cada función nueva.
- * Arriba lo que cualquiera usa de vez en cuando; abajo, en «Más herramientas», lo avanzado.
+ * Arriba lo que cualquiera usa de vez en cuando; luego las herramientas encendidas, y al final el botón
+ * para encender o apagar herramientas. Quien empieza de cero solo ve tres renglones y ese botón.
  */
 export function MoreScreen() {
   const db = useDb();
-  const [goalDetail, setGoalDetail] = useState<string | undefined>();
-  const [taxDetail, setTaxDetail] = useState<string | undefined>();
+  const tools = useTools();
+  const [details, setDetails] = useState<Partial<Record<ToolId, string>>>({});
   const [backupDetail, setBackupDetail] = useState<string | undefined>();
 
   useEffect(() => {
     listGoals(db, today()).then((goals) => {
       const first = goals[0];
-      setGoalDetail(first ? `${first.name}: ${Math.round(first.plan.ratio * 100)} %` : 'Ahorrar para algo');
+      if (first) setDetails((d) => ({ ...d, goals: `${first.name}: ${Math.round(first.plan.ratio * 100)} %` }));
     });
-    taxHomeDetail(db, today()).then(setTaxDetail);
+    taxHomeDetail(db, today()).then((text) => text && setDetails((d) => ({ ...d, taxes: text })));
     backupDue(db).then(({ due, days }) => {
       if (due) setBackupDetail(days === null ? 'Todavía no haces un respaldo' : `Tu último respaldo fue hace ${days} días`);
     });
   }, [db]);
 
+  const enabled = TOOL_IDS.filter((id) => tools[id]);
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-3xl font-bold">{t('more.title')}</h1>
       <div className="flex flex-col gap-4">
         <BigLink to="/cuentas" icon="🏦" label={t('home.accounts')} detail="Efectivo, banco y tarjetas" detailTone="info" />
-        <BigLink to="/metas" icon="🎯" label={t('goals.title')} detail={goalDetail} detailTone="info" />
-        <BigLink to="/fijos" icon="🔄" label="Pagos e ingresos fijos" detail="Sueldo, renta, suscripciones" detailTone="info" />
+        <BigLink to="/fijos" icon="🔄" label={t('recurring.title')} detail="Sueldo, pensión, renta: Centavo los anota solo" detailTone="info" />
         <BigLink to="/respaldo" icon="🛟" label={t('home.backup')} detail={backupDetail ?? 'Para no perder tus datos si cambias de teléfono'} detailTone={backupDetail ? 'warn' : 'info'} />
       </div>
-      <section aria-labelledby="mas-herramientas" className="flex flex-col gap-4">
-        <div>
-          <h2 id="mas-herramientas" className="text-2xl font-bold">{t('more.tools')}</h2>
-          <p className="text-lg text-stone-700">{t('more.toolsIntro')}</p>
-        </div>
-        <BigLink to="/prevision" icon="🔮" label="¿Cómo voy a terminar el mes?" detail="Te avisa si no te va a alcanzar" detailTone="info" />
-        <BigLink to="/impuestos" icon="🧮" label="Mis impuestos" detail={taxDetail ?? 'Declaración anual y deducciones'} detailTone="info" />
-        <BigLink to="/patrimonio" icon="⚖️" label={t('wealth.title')} detail="Incluye inversiones y Afore" detailTone="info" />
-        <BigLink to="/csv" icon="📂" label="Excel y lo del banco" detail="Llevar o traer movimientos (CSV)" detailTone="info" />
-      </section>
+      {enabled.length > 0 && (
+        <section aria-labelledby="tus-herramientas" className="flex flex-col gap-4">
+          <h2 id="tus-herramientas" className="text-2xl font-bold">{t('more.yourTools')}</h2>
+          {enabled.map((id) => (
+            <BigLink key={id} to={toolInfo[id].to} icon={toolInfo[id].icon} label={toolInfo[id].label} detail={details[id] ?? toolInfo[id].detail} detailTone="info" />
+          ))}
+        </section>
+      )}
+      <BigLink to="/mas/herramientas" icon="⚙️" label={t('more.tools')} detail={t('more.toolsIntro')} detailTone="info" />
     </div>
   );
 }
