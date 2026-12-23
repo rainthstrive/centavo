@@ -133,7 +133,8 @@ Reglas de dominio que conviene saber, por tema.
   evita capturas de pantalla.
 - **Buscar movimientos:** al escribir, Mis movimientos lee todos los meses (`listMovements(db, null)`) y filtra en
   memoria, sin importar acentos; se dibujan de 100 en 100. La búsqueda viaja en la dirección (`q`, `en`) para conservarla
-  al ir y volver de editar.
+  al ir y volver de editar, igual que la categoría (`cat`) y la cuenta (`cuenta`; una transferencia cuenta en sus dos
+  cuentas, por eso `listMovements` trae `accountId` y `transferAccountId`).
 - **CSV:** `src/csv/csv.ts` lee y escribe sin dependencias (detecta `,` `;` o tabulador, BOM para Excel, y
   antepone `'` a textos que empiezan con `= + - @` para evitar fórmulas). Importar primero arma un plan sin tocar la
   base; un movimiento con la misma cuenta, fecha e importe que uno existente se cuenta como repetido. Las
@@ -319,6 +320,8 @@ Reglas de dominio que conviene saber, por tema.
   9. ✅ Mis gastos y Mis movimientos más compactos, búsqueda en todos los meses y modo oscuro (versión 0.18)
   10. ✅ Cantidades y datos personales ocultos, con botón de ojo (versión 0.19)
   11. ✅ Elegir cuentas con dos toques: las más usadas primero y las demás por tipo (versión 0.20)
+  12. ✅ Mis movimientos más fácil de recorrer: renglones más cortos, el día fijo arriba, filtro por cuenta, filtros
+      puestos a la vista y botón al mes anterior (versión 0.21)
 - **Fase 3, ecosistema** (sin empezar; el alcance y el orden se deciden antes de arrancar):
   - Sincronización entre equipos sin servidor
   - Multimoneda
