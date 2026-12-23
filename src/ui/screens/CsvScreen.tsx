@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { deliverFile } from '../../backup/file';
 import { MAX_CSV_BYTES } from '../../csv/csv';
 import { applyImport, CsvImportError, exportMovementsCsv, movementsFileName, planImport, undoImport, type ImportPlan } from '../../csv/movements';
-import { formatMoney } from '../../money/money';
+import { showMoney } from '../privacy';
 import { listAccounts, type Account } from '../../repos/accounts';
 import { Choice } from '../Choice';
 import { useDb } from '../DbContext';
@@ -87,7 +87,7 @@ export function CsvScreen() {
 
   const expenses = plan?.rows.filter((r) => r.amount < 0) ?? [];
   const incomes = plan?.rows.filter((r) => r.amount > 0) ?? [];
-  const sum = (rows: { amount: number }[]) => formatMoney(Math.abs(rows.reduce((s, r) => s + r.amount, 0)));
+  const sum = (rows: { amount: number }[]) => showMoney(Math.abs(rows.reduce((s, r) => s + r.amount, 0)));
 
   return (
     <div className="flex flex-col gap-6">
@@ -160,7 +160,7 @@ export function CsvScreen() {
                           <span className="block text-base text-stone-600">{r.categoryName}</span>
                         </span>
                         <span className={`font-bold ${r.amount < 0 ? 'text-red-900' : 'text-emerald-900'}`}>
-                          {r.amount < 0 ? '−' : '+'}{formatMoney(Math.abs(r.amount))}
+                          {r.amount < 0 ? '−' : '+'}{showMoney(Math.abs(r.amount))}
                         </span>
                       </li>
                     ))}

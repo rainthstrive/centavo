@@ -2,6 +2,7 @@ import { HashRouter, Route, Routes } from 'react-router';
 import { DbProvider } from './DbContext';
 import { ToolsProvider } from './ToolsContext';
 import { Layout } from './Layout';
+import { useAmountsHidden } from './privacy';
 import { HomeScreen } from './screens/HomeScreen';
 import { EditMovementScreen, ExpenseScreen, IncomeScreen } from './screens/ExpenseScreen';
 import { TaxScreen } from './screens/TaxScreen';
@@ -44,6 +45,8 @@ import { ToolsScreen } from './screens/ToolsScreen';
 
 /** Componente principal. Para agregar una pantalla: créala en `screens/` y registra aquí su ruta. */
 export function App() {
+  // Al tocar el ojo se vuelve a pintar todo desde aquí, y así cada pantalla escribe sus cantidades otra vez.
+  useAmountsHidden();
   return (
     <DbProvider>
       <ToolsProvider>

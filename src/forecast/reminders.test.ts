@@ -15,4 +15,9 @@ describe('aviso de saldo que no alcanza', () => {
     expect(shortfallReminders(s, '2026-12-19', about)[0]!.date).toBe('2026-12-19');
     expect(shortfallReminders(null, '2026-12-11', about)).toEqual([]);
   });
+
+  it('con los datos ocultos no dice cuánto falta', () => {
+    const [r] = shortfallReminders({ date: '2026-12-20', names: ['Renta'], missing: 500_00 }, '2026-12-11', null);
+    expect(r!.body).toBe('Cuando salga Renta te faltaría dinero en efectivo y bancos. Revísalo en Centavo.');
+  });
 });

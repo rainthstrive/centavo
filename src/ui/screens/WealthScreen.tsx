@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { t } from '../../i18n';
-import { formatMoney } from '../../money/money';
+import { showMoney } from '../privacy';
 import { netWorth, type NetWorth, type NetWorthPoint } from '../../repos/wealth';
 import { BigLink } from '../BigButton';
 import { monthLabel } from '../budgetText';
@@ -35,7 +35,7 @@ export function WealthScreen() {
         {label}
       </span>
       <span className={`font-bold ${negative ? 'text-red-900' : ''}`}>
-        {negative ? `− ${formatMoney(amount)}` : formatMoney(amount)}
+        {negative ? `− ${showMoney(amount)}` : showMoney(amount)}
       </span>
     </li>
   );
@@ -46,7 +46,7 @@ export function WealthScreen() {
 
       <section className="rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-stone-200">
         <p className="text-lg text-stone-700">Lo que tienes menos lo que debes</p>
-        <BigAmount className={now.total < 0 ? 'text-red-900' : ''} text={formatMoney(now.total)} />
+        <BigAmount className={now.total < 0 ? 'text-red-900' : ''} text={showMoney(now.total)} />
         {changed && <p className={`mt-1 text-lg ${changed.className}`}>{changed.text}</p>}
       </section>
 
@@ -73,7 +73,7 @@ export function WealthScreen() {
               <li key={p.month} className="flex flex-col gap-1">
                 <span className="money-row text-lg">
                   <span>{i === 0 ? 'Hoy' : `Fin de ${monthLabel(p.month).toLowerCase()}`}</span>
-                  <span className={`font-bold ${p.total < 0 ? 'text-red-900' : ''}`}>{formatMoney(p.total)}</span>
+                  <span className={`font-bold ${p.total < 0 ? 'text-red-900' : ''}`}>{showMoney(p.total)}</span>
                 </span>
                 <span aria-hidden="true" className="h-3 rounded-full bg-stone-100">
                   <span className="block h-3 rounded-full bg-emerald-700" style={{ width: `${barWidth(p.total, max)}%` }} />

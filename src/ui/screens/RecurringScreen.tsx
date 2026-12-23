@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { longDate } from '../../bills/reminders';
-import { formatMoney } from '../../money/money';
+import { showMoney } from '../privacy';
 import { listRecurring, type Recurring } from '../../repos/recurring';
 import { BigLink } from '../BigButton';
 import { useDb } from '../DbContext';
@@ -47,7 +47,7 @@ export function RecurringScreen() {
               <span className="flex flex-col">
                 <span className="text-xl font-semibold [overflow-wrap:anywhere]">{r.name}</span>
                 <span className={`text-xl font-bold ${r.kind === 'income' ? 'text-emerald-900' : ''}`}>
-                  {r.kind === 'income' ? 'Entra' : 'Sale'} {formatMoney(r.amount)}
+                  {r.kind === 'income' ? 'Entra' : 'Sale'} {showMoney(r.amount)}
                 </span>
                 <span className="text-lg text-stone-700">{frequencyText(r.frequency, r.day)}</span>
                 <span className="text-lg text-stone-700">

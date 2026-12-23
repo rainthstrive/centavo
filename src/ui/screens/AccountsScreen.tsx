@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { t } from '../../i18n';
-import { formatMoney } from '../../money/money';
+import { showMoney } from '../privacy';
 import { isSpendable, listAccounts, restoreAccount, type Account } from '../../repos/accounts';
 import { investmentTotals, listInvestments, measuresGain, type Investment } from '../../repos/investments';
 import { annualText, gainText, investmentKinds } from '../investmentText';
@@ -65,10 +65,10 @@ export function AccountsScreen() {
       <p className="text-xl">{t('accounts.intro')}</p>
       <section className="rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-stone-200">
         <p className="text-lg text-stone-700">{t('accounts.total')}</p>
-        <BigAmount className={have < 0 ? 'text-red-900' : ''} text={accounts === null ? '…' : formatMoney(have)} />
+        <BigAmount className={have < 0 ? 'text-red-900' : ''} text={accounts === null ? '…' : showMoney(have)} />
         {owe > 0 && (
           <p className="mt-2 text-xl font-semibold text-red-900">
-            {t('accounts.owe')} {formatMoney(owe)}
+            {t('accounts.owe')} {showMoney(owe)}
           </p>
         )}
       </section>
@@ -94,7 +94,7 @@ export function AccountsScreen() {
           <h2 id="inv-title" className="text-2xl font-bold">Tus inversiones</h2>
           <div className="rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-stone-200">
             <p className="text-lg text-stone-700">Valen hoy</p>
-            <BigAmount maxRem={1.875} text={formatMoney(totals.value)} />
+            <BigAmount maxRem={1.875} text={showMoney(totals.value)} />
             <p className={`text-lg ${totalGain.className}`}>{totalGain.text}</p>
           </div>
           <ul className="flex flex-col gap-3">
@@ -106,7 +106,7 @@ export function AccountsScreen() {
                     <span aria-hidden="true" className="text-3xl">{investmentKinds[i.kind].icon}</span>
                     <span className="flex flex-col">
                       <span className="text-xl font-semibold [overflow-wrap:anywhere]">{i.account.name}</span>
-                      <span className="text-lg text-stone-800">Vale {formatMoney(i.value)}</span>
+                      <span className="text-lg text-stone-800">Vale {showMoney(i.value)}</span>
                       {measuresGain(i.kind) && <span className={`text-lg ${g.className}`}>{g.text}</span>}
                       {i.annualBp !== null && <span className="text-lg text-stone-800">{annualText(i.annualBp)}</span>}
                     </span>

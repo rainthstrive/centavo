@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { t } from '../../i18n';
-import { formatMoney } from '../../money/money';
+import { showMoney } from '../privacy';
 import { budgetOverview, type BudgetLine } from '../../repos/budgets';
 import { useDb } from '../DbContext';
 import { currentMonth } from '../useMonth';
@@ -29,7 +29,7 @@ export function BudgetListScreen() {
             >
               <span className="min-w-0 [overflow-wrap:anywhere]"><span aria-hidden="true">{l.icon} </span>{l.name}</span>
               <span className={l.limit === null ? 'text-stone-600' : 'font-bold'}>
-                {l.limit === null ? t('budget.none') : `${formatMoney(l.limit)} al mes`}
+                {l.limit === null ? t('budget.none') : `${showMoney(l.limit)} al mes`}
               </span>
             </Link>
           </li>

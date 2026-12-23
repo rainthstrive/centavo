@@ -1,5 +1,6 @@
 import { longDate } from '../bills/reminders';
-import { formatMoney, type Cents } from '../money/money';
+import { type Cents } from '../money/money';
+import { showMoney } from './privacy';
 import { MIN_MONTHS, type ForecastCheck, type MonthForecast } from '../repos/forecast';
 import { estimatedDate } from '../goals/calc';
 import type { GoalOverview } from '../repos/goals';
@@ -10,10 +11,15 @@ import { monthLabel } from './budgetText';
  * Se arman aquí y no en la pantalla para poder probarlas solas.
  */
 
-/** Una predicción no es exacta: se redondea a cientos de pesos (a decenas si es poco) para que se lea como "unos". */
-export function about(cents: Cents): string {
+/** Una predicción no es exacta: se redondea a cientos de pesos (a decenas si es poco) para que se lea como "unos". Centavos. */
+export function roundAbout(cents: Cents): Cents {
   const step = Math.abs(cents) >= 1_000_00 ? 100_00 : 10_00;
-  return formatMoney(Math.round(cents / step) * step).replace(/\.00$/, '');
+  return Math.round(cents / step) * step;
+}
+
+/** La cantidad redondeada, escrita para la pantalla (oculta si toca). */
+export function about(cents: Cents): string {
+  return showMoney(roundAbout(cents));
 }
 
 /** La frase de Inicio. */
@@ -38,21 +44,21 @@ export function rangeText(f: MonthForecast): string | null {
 /** El "¿por qué?": de dónde sale cada número, en frases cortas. */
 export function forecastReasons(f: MonthForecast): string[] {
   const out: string[] = [];
-  out.push(`Hoy tienes ${formatMoney(f.haveNow)} en efectivo y bancos.`);
+  out.push(`Hoy tienes ${showMoney(f.haveNow)} en efectivo y bancos.`);
   out.push(
     f.incoming > 0
-      ? `Te entran ${formatMoney(f.incoming)} de tus ingresos fijos. Solo contamos los ingresos que tienes como fijos.`
+      ? `Te entran ${showMoney(f.incoming)} de tus ingresos fijos. Solo contamos los ingresos que tienes como fijos.`
       : 'No contamos ningún ingreso porque no tienes ingresos fijos que lleguen antes de fin de mes.',
   );
-  if (f.fixedOut > 0) out.push(`Salen ${formatMoney(f.fixedOut)} de tus pagos fijos y recibos.`);
-  if (f.cardsOut > 0) out.push(`Salen ${formatMoney(f.cardsOut)} para pagar tus tarjetas sin intereses.`);
+  if (f.fixedOut > 0) out.push(`Salen ${showMoney(f.fixedOut)} de tus pagos fijos y recibos.`);
+  if (f.cardsOut > 0) out.push(`Salen ${showMoney(f.cardsOut)} para pagar tus tarjetas sin intereses.`);
   if (f.monthsOfData < MIN_MONTHS) {
     out.push(
       `Todavía no tenemos ${MIN_MONTHS} meses completos de tus gastos, así que no contamos el gasto de todos los días (súper, comida, transporte). La predicción mejora con el tiempo.`,
     );
   } else if (f.dailyOut > 0) {
     out.push(
-      `Calculamos ${formatMoney(f.dailyOut)} más de gasto de todos los días: lo que sueles gastar por categoría en tus últimos ${f.monthsOfData} meses, menos lo que ya llevas este mes.`,
+      `Calculamos ${showMoney(f.dailyOut)} más de gasto de todos los días: lo que sueles gastar por categoría en tus últimos ${f.monthsOfData} meses, menos lo que ya llevas este mes.`,
     );
   } else {
     out.push('Este mes ya gastaste lo que sueles gastar en el día a día, así que no restamos más.');
@@ -60,10 +66,10 @@ export function forecastReasons(f: MonthForecast): string[] {
   if (f.season) {
     const when = monthYear(f.season.month);
     for (const e of f.season.expenses) {
-      out.push(`En ${when} gastaste ${formatMoney(e.lastYear)} en ${e.name}, más de lo normal (${formatMoney(e.typical)}), así que este mes esperamos lo mismo.`);
+      out.push(`En ${when} gastaste ${showMoney(e.lastYear)} en ${e.name}, más de lo normal (${showMoney(e.typical)}), así que este mes esperamos lo mismo.`);
     }
     for (const i of f.season.extraIncome) {
-      out.push(`En ${when} te llegaron ${formatMoney(i.amount)} de ${i.name}. No lo contamos hasta que llegue; si llega, te quedará más.`);
+      out.push(`En ${when} te llegaron ${showMoney(i.amount)} de ${i.name}. No lo contamos hasta que llegue; si llega, te quedará más.`);
     }
   }
   for (const name of f.billsWithoutAmount) {
@@ -75,7 +81,7 @@ export function forecastReasons(f: MonthForecast): string[] {
 /** Texto de un pago o ingreso en la lista: fecha y nombre por un lado, importe con signo por otro. */
 export function itemLine(i: MonthForecast['items'][number]): { label: string; amount: string } {
   const sign = i.kind === 'income' ? '+' : '−';
-  return { label: `${longDate(i.date)}: ${i.name}`, amount: `${sign}${formatMoney(i.amount)}` };
+  return { label: `${longDate(i.date)}: ${i.name}`, amount: `${sign}${showMoney(i.amount)}` };
 }
 
 /** Lo que dice el saldo día por día, en una frase. */
@@ -118,7 +124,7 @@ export function monthNetText(monthNet: Cents): string {
 /** "En noviembre calculamos $X y gastaste $Y: acertamos 92 %". */
 export function checkLine(c: ForecastCheck): string {
   const when = monthLabel(c.month).split(' ')[0]!.toLowerCase();
-  return `En ${when} calculamos que gastarías ${formatMoney(c.predicted)} y gastaste ${formatMoney(c.actual)}: acertamos ${c.hit} %.`;
+  return `En ${when} calculamos que gastarías ${showMoney(c.predicted)} y gastaste ${showMoney(c.actual)}: acertamos ${c.hit} %.`;
 }
 
 /** 'diciembre de 2025'. */

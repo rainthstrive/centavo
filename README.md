@@ -23,6 +23,7 @@ Las marcadas con 🔧 son herramientas: quien empieza de cero las tiene apagadas
 | --- | --- |
 | **Bienvenida** | La primera vez: para qué quieres usar Centavo (enciende solo las herramientas que hacen falta) y cuánto efectivo traes hoy; si elegiste ahorrar, también tu primera meta. Al terminar abre Gasté para anotar lo último que compraste. Banco, tarjeta y sueldo se sugieren después en «Para hoy», tras 3 gastos, con «No, gracias». Cada paso se puede saltar. Si ya hay datos, por ejemplo al recuperar un respaldo, no sale. |
 | **Mis categorías** | En Más, o con «Agregar otra» desde Gasté. Agrega las tuyas (Mascotas, Gimnasio…), cambia nombre y dibujo o esconde las que no usas; lo ya anotado se conserva. |
+| **Ocultar cantidades** | Las cantidades, tu RFC y el número de contrato de tus recibos empiezan ocultos («$••••»); el ojo de arriba a la derecha los muestra u oculta en toda la app. Se vuelven a ocultar al salir de la app, y los avisos del teléfono no dicen cuánto. Se apaga en Más → Privacidad. |
 | **Claro u oscuro** | En Más: como el teléfono (así empieza), claro u oscuro. |
 | **Animaciones y sonidos** | Movimientos cortos y tonos suaves al guardar, pagar, apartar o deshacer. Cada cosa se apaga por su lado en Más, y se respeta el «menos movimiento» del teléfono. |
 | **Tamaño de letra** | En Más: Chico, Normal o Grande, encima del tamaño de letra del teléfono. Las cantidades grandes (un millón o más) se acomodan en cualquier tamaño. |

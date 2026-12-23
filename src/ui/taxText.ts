@@ -5,6 +5,7 @@ import { defaultTaxYear, taxYear } from '../tax/tables';
 import type { Db } from '../db/types';
 import { getTaxYear, listDeductions } from '../repos/taxes';
 import { estimateAnnual } from '../tax/calc';
+import { showMoney } from './privacy';
 import { today } from './useMonth';
 
 /**
@@ -53,6 +54,6 @@ export async function taxHomeDetail(db: Db, todayIso: string): Promise<string | 
   if (record.refundStatus === 'waiting') return 'Esperando tu devolución';
   if (!tables || record.taxable === 0 || record.filedDate) return undefined;
   const r = estimateAnnual(record, await listDeductions(db, year), tables);
-  if (r.balance > 0) return `Te saldrían a favor unos ${new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 }).format(r.balance / 100)}`;
+  if (r.balance > 0) return `Te saldrían a favor unos ${showMoney(Math.round(r.balance / 100) * 100)}`;
   return undefined;
 }

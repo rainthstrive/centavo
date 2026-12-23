@@ -14,8 +14,11 @@ export interface CardReminderInput {
   remaining: Cents;
 }
 
-/** Aviso 3 días antes y el día de la fecha límite, solo si falta pagar algo para no generar intereses. */
-export function cardReminders(cards: CardReminderInput[], today: string): Reminder[] {
+/**
+ * Aviso 3 días antes y el día de la fecha límite, solo si falta pagar algo para no generar intereses.
+ * Con `hideAmounts` el aviso no dice cuánto, porque se lee con el teléfono bloqueado.
+ */
+export function cardReminders(cards: CardReminderInput[], today: string, hideAmounts = false): Reminder[] {
   const out: Reminder[] = [];
   for (const c of cards) {
     if (c.remaining <= 0) continue;
@@ -25,7 +28,9 @@ export function cardReminders(cards: CardReminderInput[], today: string): Remind
         id: stableId(`card:${c.id}:${c.dueDate}:early`),
         date: early,
         title: `Paga tu tarjeta ${c.name}`,
-        body: `Para no pagar intereses, paga ${formatMoney(c.remaining)} antes del ${longDate(c.dueDate)}.`,
+        body: hideAmounts
+          ? `Para no pagar intereses, paga antes del ${longDate(c.dueDate)}. Ve cuánto en Centavo.`
+          : `Para no pagar intereses, paga ${formatMoney(c.remaining)} antes del ${longDate(c.dueDate)}.`,
       });
     }
     if (daysBetween(today, c.dueDate) >= 0) {
@@ -33,7 +38,9 @@ export function cardReminders(cards: CardReminderInput[], today: string): Remind
         id: stableId(`card:${c.id}:${c.dueDate}:due`),
         date: c.dueDate,
         title: `Hoy es la fecha límite de tu tarjeta ${c.name}`,
-        body: `Paga ${formatMoney(c.remaining)} hoy para no pagar intereses.`,
+        body: hideAmounts
+          ? 'Paga hoy para no pagar intereses. Ve cuánto en Centavo.'
+          : `Paga ${formatMoney(c.remaining)} hoy para no pagar intereses.`,
       });
     }
   }

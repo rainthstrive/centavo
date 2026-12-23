@@ -33,7 +33,7 @@ Marca cada punto; si no sabes qué hace una función, [la guía de uso](GUIA-DE-
       se ven completos, sin cifras cortadas ni que la pantalla se mueva de lado.
 - [ ] Inicio muestra una sola cifra grande (lo que tienes hoy), los botones Gasté y Me llegó dinero, y el menú de abajo con 4 secciones: Inicio, Mis gastos, Mis recibos y Más. Al entrar a Mis cuentas, el menú marca Más.
 - [ ] Con un recibo que vence en unos días, Inicio muestra «Para hoy» con el recibo y un botón Pagar; sin pendientes, esa sección no aparece.
-- [ ] Empezando de cero, Más solo muestra Mis cuentas, Pagos e ingresos fijos, Mis categorías, Respaldar mis datos, Más herramientas y los ajustes de letra, claro u oscuro, animaciones y sonidos. Al encender Mis metas en Más herramientas, aparece en Más; al apagarla, desaparece y la meta sigue guardada.
+- [ ] Empezando de cero, Más solo muestra Mis cuentas, Pagos e ingresos fijos, Mis categorías, Respaldar mis datos, Más herramientas y los ajustes de privacidad, letra, claro u oscuro, animaciones y sonidos. Al encender Mis metas en Más herramientas, aparece en Más; al apagarla, desaparece y la meta sigue guardada.
 - [ ] Con Mis impuestos apagada no se programan los avisos de abril y diciembre.
 - [ ] En Gasté, con dos cuentas, se ve «Pagaste con: …» y Cambiar; dónde fue, dividir y etiqueta aparecen al tocar «Más opciones».
 - [ ] Las cantidades sin centavos se ven sin «.00» ($150); con centavos se ven completas ($85.50).
@@ -43,6 +43,9 @@ Marca cada punto; si no sabes qué hace una función, [la guía de uso](GUIA-DE-
 - [ ] Paga con otra cuenta: el siguiente gasto ya empieza en esa cuenta.
 - [ ] En Gasté escribe una cantidad y toca «Agregar otra»: al guardar la categoría regresas con la cantidad puesta y la nueva elegida.
 - [ ] Con el teléfono en modo oscuro, la app abre en oscuro sin destello blanco, y la hora y la batería se leen arriba. En Más → Claro u oscuro se puede elegir otro, y se queda así al cerrar y abrir.
+- [ ] Al abrir, las cantidades salen como «$••••». El ojo de arriba las muestra en toda la app y otra vez las oculta. Muéstralas, sal a otra app y regresa: están ocultas. En la vista de apps recientes, revisa si se alcanzan a ver.
+- [ ] Más → Ocultar cantidades al abrir, apagado: la app abre con las cantidades a la vista y se queda así al cerrar y abrir.
+- [ ] Con ese ajuste encendido, el aviso para pagar la tarjeta no dice cuánto.
 - [ ] Mis movimientos → Buscar: escribe una tienda sin acentos y salen los gastos de todos los meses; «Solo» y el mes deja nada más ese.
 - [ ] Suena un tono suave al guardar y otro al Deshacer, sin cortar la música que estés oyendo. En Más → Sonidos se apagan.
 - [ ] Deja la app abierta de un día para otro: al volver, Inicio y «Para hoy» ya son del día nuevo.

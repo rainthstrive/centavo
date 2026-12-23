@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { t, type MessageKey } from '../../i18n';
 import { formatMoney, parseAmount } from '../../money/money';
+import { showMoney } from '../privacy';
 import { getAccount, listAccounts, type Account } from '../../repos/accounts';
 import { listCategories, type Category } from '../../repos/categories';
 import {
@@ -297,7 +298,7 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
         if (a) alerts.push(a);
       }
       toast({
-        message: `${t(k.saved)}: ${formatMoney(amount)}${onDay}, dividido en ${split.parts.map((p) => `${name(p.categoryId)} ${formatMoney(p.amount)}`).join(', ')}.${alerts.length ? ` ${alerts.join(' ')}` : ''}`,
+        message: `${t(k.saved)}: ${showMoney(amount)}${onDay}, dividido en ${split.parts.map((p) => `${name(p.categoryId)} ${showMoney(p.amount)}`).join(', ')}.${alerts.length ? ` ${alerts.join(' ')}` : ''}`,
         onUndo: () => undo({ split: true, id: splitId }),
         success: 'expense',
       });
@@ -308,7 +309,7 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
       if (months) await setMsi(db, id, months);
       const alert = checkLimit ? budgetAlert(await budgetFor(db, categoryId, month)) : null;
       toast({
-        message: `${t(k.saved)}: ${formatMoney(amount)}${months ? ` a ${months} meses sin intereses` : ''}${onDay}.${alert ? ` ${alert}` : ''}`,
+        message: `${t(k.saved)}: ${showMoney(amount)}${months ? ` a ${months} meses sin intereses` : ''}${onDay}.${alert ? ` ${alert}` : ''}`,
         onUndo: () => undo({ split: false, id }),
         success: kind,
       });
@@ -346,7 +347,9 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
 
   // Revisión en vivo de las partes, para decir cuánto le queda a la categoría principal.
   const total = parseAmount(amountText);
-  const split = checkSplit(total, categoryId, splitRows);
+  // Al anotar, la persona está escribiendo estas cantidades; al editar ya estaban guardadas y pueden ir ocultas.
+  const money = editing ? showMoney : formatMoney;
+  const split = checkSplit(total, categoryId, splitRows, money);
   const mainName = categories.find((c) => c.id === categoryId)?.name;
 
   const dateField = (
@@ -601,7 +604,7 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
               ) : (
                 total !== null && (
                   <p className="text-lg">
-                    A {mainName ? `«${mainName}»` : 'la categoría de arriba'} le quedan <strong>{formatMoney(split.rest)}</strong>.
+                    A {mainName ? `«${mainName}»` : 'la categoría de arriba'} le quedan <strong>{money(split.rest)}</strong>.
                   </p>
                 )
               )}

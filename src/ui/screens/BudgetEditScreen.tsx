@@ -1,11 +1,13 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { t } from '../../i18n';
-import { formatMoney, parseAmount } from '../../money/money';
+import { parseAmount } from '../../money/money';
+import { showMoney } from '../privacy';
 import { budgetFor, removeBudget, setBudget, type BudgetLine } from '../../repos/budgets';
 import { useDb } from '../DbContext';
 import { currentMonth } from '../useMonth';
 import { fitFontSize } from '../fitText';
+import { useHiddenInput } from '../useHiddenInput';
 
 /**
  * Pantalla para poner o quitar el límite mensual de una categoría (`#/presupuesto/:categoryId`).
@@ -29,6 +31,11 @@ export function BudgetEditScreen() {
     });
   }, [db, categoryId, month]);
 
+  const field = useHiddenInput(text, (v) => {
+    setText(v);
+    setError(false);
+  });
+
   /** Regresa a Mis gastos pasando el límite anterior, para que el Deshacer del aviso lo pueda restaurar. */
   function back(message: string) {
     navigate('/resumen', { state: { budgetChange: { message, categoryId, previous: line?.limit ?? null } } });
@@ -40,7 +47,7 @@ export function BudgetEditScreen() {
     setError(!amount);
     if (!amount) return;
     await setBudget(db, categoryId, month, amount);
-    back(`${t('budget.saved')}: ${formatMoney(amount)} al mes en ${line?.name ?? ''}`);
+    back(`${t('budget.saved')}: ${showMoney(amount)} al mes en ${line?.name ?? ''}`);
   }
 
   async function remove() {
@@ -57,7 +64,7 @@ export function BudgetEditScreen() {
         <span aria-hidden="true">{line.icon}</span>
         {line.name}
       </h1>
-      <p className="text-xl">Este mes llevas <strong>{formatMoney(line.spent)}</strong>.</p>
+      <p className="text-xl">Este mes llevas <strong>{showMoney(line.spent)}</strong>.</p>
       <div className="flex flex-col gap-2">
         <label htmlFor={inputId} className="text-xl font-semibold">
           {t('budget.question')} {line.name.toLowerCase()}?
@@ -68,15 +75,11 @@ export function BudgetEditScreen() {
             id={inputId}
             inputMode="decimal"
             autoComplete="off"
-            value={text}
-            onChange={(e) => {
-              setText(e.target.value);
-              setError(false);
-            }}
+            {...field}
             aria-describedby={`${inputId}-hint`}
             aria-invalid={error || undefined}
             className="min-h-16 w-full min-w-0 bg-transparent font-bold outline-none"
-            style={{ fontSize: fitFontSize(text || '0', 2.25, 1.25, '2.5rem') }}
+            style={{ fontSize: fitFontSize(field.value || '0', 2.25, 1.25, '2.5rem') }}
           />
         </div>
         <p id={`${inputId}-hint`} className={error ? 'font-semibold text-red-900' : 'text-stone-600'}>

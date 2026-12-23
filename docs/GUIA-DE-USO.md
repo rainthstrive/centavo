@@ -160,6 +160,12 @@ Enciende **Excel y lo del banco** en **Más** → **Más herramientas** y ábrel
 2. En el nuevo: instala Centavo, salta los pasos de la bienvenida, ve a **Más** → **Respaldar mis datos** → **Recuperar mis datos de un
    respaldo**, elige el archivo y escribe la contraseña. Todo regresa como estaba.
 
+### «No quiero que otros vean cuánto tengo»
+
+Centavo abre con las cantidades ocultas («$••••»). Toca el **ojo** de arriba a la derecha para verlas, y otra vez para
+ocultarlas. Al salir de la app se ocultan solas, y los avisos del teléfono no dicen cuánto. Para cambiar un dato oculto,
+toca el campo y se ve. Si prefieres verlas siempre, apaga **Más** → **Ocultar cantidades al abrir**.
+
 ## Consejos
 
 - **Anota en el momento**, en la fila de la caja o al salir de la tienda. Es lo que más diferencia hace.

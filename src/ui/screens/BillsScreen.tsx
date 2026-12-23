@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { syncBillReminders } from '../../bills/sync';
 import { t } from '../../i18n';
-import { formatMoney } from '../../money/money';
+import { showMoney } from '../privacy';
 import { billIcon, listBills, restoreBill, type BillOverview } from '../../repos/bills';
 import { BigLink } from '../BigButton';
 import { describeDue } from '../billStatus';
@@ -59,7 +59,7 @@ export function BillsScreen() {
                   {due.text}
                 </span>
                 {b.lastAmount !== null && (
-                  <span className="text-lg text-stone-700">La vez pasada pagaste {formatMoney(b.lastAmount)}</span>
+                  <span className="text-lg text-stone-700">La vez pasada pagaste {showMoney(b.lastAmount)}</span>
                 )}
                 <span className="text-lg font-bold text-emerald-900 underline">{t('bills.open')}</span>
               </Link>

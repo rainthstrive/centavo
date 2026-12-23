@@ -14,6 +14,7 @@ import { decryptText, encryptText, isEncrypted, type EncryptedBackup } from '../
 import { backupFileName, deliverBackup } from '../../backup/file';
 import { syncBillReminders } from '../../bills/sync';
 import { useDb } from '../DbContext';
+import { applyPrivacy, getHideByDefault } from '../privacy';
 import { useTools } from '../ToolsContext';
 
 import { BigLink } from '../BigButton';
@@ -126,6 +127,7 @@ export function BackupScreen() {
     setBusy(true);
     try {
       await restoreData(db, restore.backup);
+      applyPrivacy(await getHideByDefault(db));
       void syncBillReminders(db, today());
       setRestore(null);
       setMessage(t('restore.done'));

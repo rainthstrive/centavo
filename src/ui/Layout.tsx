@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Link, Outlet, useLocation, useNavigationType } from 'react-router';
 import { t, type MessageKey } from '../i18n';
 import { ToastProvider } from './Toast';
+import { hasPrivacyButton, PrivacyButton } from './PrivacyButton';
 import { clearDraft } from './movementDraft';
 import { useKeyboardOpen } from './useKeyboardOpen';
 
@@ -73,6 +74,7 @@ export function Layout() {
   // En la bienvenida no hay menú: una sola cosa a la vez.
   const path = useLocation().pathname;
   const focused = path === '/bienvenida';
+  const eye = hasPrivacyButton(path);
   const navRef = useRef<HTMLElement>(null);
   // Con el teclado abierto el menú se quita: ese espacio es para ver lo que se está llenando.
   const typing = useKeyboardOpen();
@@ -104,7 +106,8 @@ export function Layout() {
   return (
     <ToastProvider>
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col">
-      <main className="flex-1 px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-32">
+      <main className={`relative flex-1 px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-32 ${eye ? 'with-eye' : ''}`}>
+        {eye && <PrivacyButton />}
         {/* La llave hace que cada pantalla entre con su animación (`screen-in` en index.css). */}
         <div key={path} className="screen-in">
           <Outlet />

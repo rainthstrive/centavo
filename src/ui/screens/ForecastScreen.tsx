@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { formatMoney } from '../../money/money';
+import { showMoney } from '../privacy';
 import { forecastChecks, forecastMonth, rememberForecast, type ForecastCheck, type MonthForecast } from '../../repos/forecast';
 import { listGoals, type GoalOverview } from '../../repos/goals';
 import { longDate } from '../../bills/reminders';
@@ -45,7 +45,7 @@ export function ForecastScreen() {
   const paces = goals.map((g) => goalPace(g, f.monthNet, f.today)).filter((x): x is string => x !== null);
   // Solo los días en que pasa algo, más el último, para que la lista se lea de un vistazo.
   const keyDays = f.plan.days.filter((d, n) => d.items.length > 0 || n === f.plan.days.length - 1);
-  const money = (c: number) => (c < 0 ? `−${formatMoney(-c)}` : formatMoney(c));
+  const money = (c: number) => (c < 0 ? `−${showMoney(-c)}` : showMoney(c));
 
   return (
     <div className="flex flex-col gap-6">
@@ -83,7 +83,7 @@ export function ForecastScreen() {
                     <span>{i.name}</span>
                     <span className={i.amount > 0 ? 'text-emerald-900' : ''}>
                       {i.amount > 0 ? '+' : '−'}
-                      {formatMoney(Math.abs(i.amount))}
+                      {showMoney(Math.abs(i.amount))}
                     </span>
                   </span>
                 ))}
@@ -104,12 +104,12 @@ export function ForecastScreen() {
           {rows.filter(([, value], n) => n < 2 || value !== 0).map(([label, value]) => (
             <div key={label} className="money-row">
               <dt>{label}</dt>
-              <dd className="font-semibold tabular-nums">{value < 0 ? `−${formatMoney(-value)}` : formatMoney(value)}</dd>
+              <dd className="font-semibold tabular-nums">{value < 0 ? `−${showMoney(-value)}` : showMoney(value)}</dd>
             </div>
           ))}
           <div className="money-row mt-1 border-t-2 border-stone-300 pt-2 text-xl font-bold">
             <dt>Te quedaría</dt>
-            <dd className="tabular-nums">{f.end < 0 ? `−${formatMoney(-f.end)}` : formatMoney(f.end)}</dd>
+            <dd className="tabular-nums">{f.end < 0 ? `−${showMoney(-f.end)}` : showMoney(f.end)}</dd>
           </div>
         </dl>
       </section>
@@ -149,7 +149,7 @@ export function ForecastScreen() {
                   {c.name}
                 </span>
                 <span>
-                  Sueles gastar {formatMoney(c.typical)}; este mes vas en {formatMoney(c.spent)}.
+                  Sueles gastar {showMoney(c.typical)}; este mes vas en {showMoney(c.spent)}.
                 </span>
                 {c.spent > c.typical && <span className="font-bold text-amber-900">Ya vas arriba de lo normal.</span>}
               </li>

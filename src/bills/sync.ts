@@ -8,7 +8,9 @@ import { listAccounts } from '../repos/accounts';
 import { cardOverview } from '../repos/cards';
 import { forecastMonth } from '../repos/forecast';
 import { shortfallReminders } from '../forecast/reminders';
-import { about } from '../ui/forecastText';
+import { formatMoney } from '../money/money';
+import { roundAbout } from '../ui/forecastText';
+import { getHideByDefault } from '../ui/privacy';
 import { getTools } from '../repos/tools';
 
 /**
@@ -31,11 +33,14 @@ export async function syncBillReminders(db: Db, today: string, askPermission = f
     }
     // Los avisos de impuestos (declaración en abril, PPR en diciembre) solo si la persona usa esa herramienta.
     const tools = await getTools(db);
+    // La notificación se ve con el teléfono bloqueado: con los datos ocultos no lleva cantidades. Depende del ajuste y
+    // no del ojo, porque el aviso llega días después, con la app cerrada.
+    const hide = await getHideByDefault(db);
     const reminders = [
       ...buildReminders(bills, today),
       ...(tools.taxes ? taxReminders(today, new Set(filed.map((r) => r.year))) : []),
-      ...cardReminders(cards, today),
-      ...shortfallReminders((await forecastMonth(db, today)).plan.shortfall, today, about),
+      ...cardReminders(cards, today, hide),
+      ...shortfallReminders((await forecastMonth(db, today)).plan.shortfall, today, hide ? null : (c) => formatMoney(roundAbout(c))),
     ];
     return await scheduleReminders(reminders, askPermission);
   } catch (err) {

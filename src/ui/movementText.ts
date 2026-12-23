@@ -3,7 +3,7 @@
  * los filtros, la búsqueda y el agrupado por día ("Hoy", "Ayer", "Jueves 10 de diciembre").
  */
 import { longDate } from '../bills/reminders';
-import { formatMoney } from '../money/money';
+import { showMoney } from './privacy';
 import type { Movement } from '../repos/transactions';
 
 /** Qué fue el movimiento: un gasto, algo que te llegó o dinero que pasaste entre tus cuentas. */
@@ -112,7 +112,7 @@ export function movementSubtitle(m: Movement): string {
 
 /** El importe con signo en palabras visibles: "− $120.00" si salió, "+ $500.00" si llegó; sin signo si es transferencia. */
 export function movementAmount(m: Movement): string {
-  const money = formatMoney(Math.abs(m.amount));
+  const money = showMoney(Math.abs(m.amount));
   if (m.transferId) return money;
   return m.amount < 0 ? `− ${money}` : `+ ${money}`;
 }
@@ -123,11 +123,11 @@ export function listTotalText(moves: Movement[], filter: MovementFilter): string
   if (n === 0) return '';
   const sum = (kind: MovementKind) => moves.filter((m) => movementKind(m) === kind).reduce((s, m) => s + Math.abs(m.amount), 0);
   const count = (kind: MovementKind) => moves.filter((m) => movementKind(m) === kind).length;
-  if (filter === 'expense') return `${n} ${n === 1 ? 'gasto' : 'gastos'}: ${formatMoney(sum('expense'))}`;
-  if (filter === 'income') return `${n} ${n === 1 ? 'ingreso' : 'ingresos'}: ${formatMoney(sum('income'))}`;
-  if (filter === 'transfer') return `${n} ${n === 1 ? 'paso' : 'pasos'} entre cuentas: ${formatMoney(sum('transfer'))}`;
+  if (filter === 'expense') return `${n} ${n === 1 ? 'gasto' : 'gastos'}: ${showMoney(sum('expense'))}`;
+  if (filter === 'income') return `${n} ${n === 1 ? 'ingreso' : 'ingresos'}: ${showMoney(sum('income'))}`;
+  if (filter === 'transfer') return `${n} ${n === 1 ? 'paso' : 'pasos'} entre cuentas: ${showMoney(sum('transfer'))}`;
   const parts = [`${n} ${n === 1 ? 'movimiento' : 'movimientos'}`];
-  if (count('expense')) parts.push(`gastaste ${formatMoney(sum('expense'))}`);
-  if (count('income')) parts.push(`te llegó ${formatMoney(sum('income'))}`);
+  if (count('expense')) parts.push(`gastaste ${showMoney(sum('expense'))}`);
+  if (count('income')) parts.push(`te llegó ${showMoney(sum('income'))}`);
   return parts.join(' · ');
 }

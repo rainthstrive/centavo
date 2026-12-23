@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { t } from '../../i18n';
-import { formatMoney } from '../../money/money';
+import { showMoney } from '../privacy';
 import { budgetOverview, setBudget, type BudgetLine } from '../../repos/budgets';
 import { spendByTag, topPayees, type LabelTotal } from '../../repos/labels';
 import { listAccounts, ownMoney } from '../../repos/accounts';
@@ -107,17 +107,17 @@ export function SummaryScreen() {
         <dl className="flex flex-col gap-1 text-xl">
           <div className="money-row">
             <dt>{t('stats.in')}</dt>
-            <dd className="font-bold">{lines === null ? '…' : formatMoney(totals.income)}</dd>
+            <dd className="font-bold">{lines === null ? '…' : showMoney(totals.income)}</dd>
           </div>
           <div className="money-row">
             <dt>{t('stats.out')}</dt>
-            <dd className="font-bold">{lines === null ? '…' : `− ${formatMoney(totals.expense)}`}</dd>
+            <dd className="font-bold">{lines === null ? '…' : `− ${showMoney(totals.expense)}`}</dd>
           </div>
           {totals.income > 0 && (
             <div className="money-row border-t-2 border-stone-300 pt-1">
               <dt className="font-semibold">{left < 0 ? t('stats.short') : t('stats.left')}</dt>
               <dd className={`text-2xl font-bold ${left < 0 ? 'text-amber-900' : 'text-emerald-900'}`}>
-                {lines === null ? '…' : formatMoney(Math.abs(left))}
+                {lines === null ? '…' : showMoney(Math.abs(left))}
               </dd>
             </div>
           )}
@@ -125,7 +125,7 @@ export function SummaryScreen() {
         <p className="text-lg">{savingsText(rate, totals)}</p>
         {month === thisMonth && haveNow !== null && (
           <p className="text-lg">
-            Hoy tienes <strong>{formatMoney(haveNow)}</strong> en efectivo y bancos.
+            Hoy tienes <strong>{showMoney(haveNow)}</strong> en efectivo y bancos.
           </p>
         )}
         {totals.income === 0 && month === thisMonth && (
@@ -167,7 +167,7 @@ export function SummaryScreen() {
                 type="button"
                 onClick={() => goTo(m.month)}
                 aria-current={m.month === month ? 'true' : undefined}
-                aria-label={`${monthLabel(m.month)}: te llegó ${formatMoney(m.income)}, gastaste ${formatMoney(m.expense)}`}
+                aria-label={`${monthLabel(m.month)}: te llegó ${showMoney(m.income)}, gastaste ${showMoney(m.expense)}`}
                 className={`grid w-full grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-3 rounded-2xl border-2 px-3 py-2 text-left ${
                   m.month === month ? 'border-emerald-800 bg-emerald-50' : 'border-stone-200 bg-surface'
                 }`}
@@ -232,7 +232,7 @@ function CategoryRow({ line: l, maxSpent, month, open, onToggle }: { line: Budge
         <span className="flex min-w-0 flex-1 flex-col gap-1.5">
           <span className="money-row text-lg">
             <span className="font-semibold">{l.name}</span>
-            <span className="font-bold tabular-nums">{formatMoney(l.spent)}</span>
+            <span className="font-bold tabular-nums">{showMoney(l.spent)}</span>
           </span>
           <span aria-hidden="true" className="relative block h-2 rounded-full bg-stone-200">
             <span className={`bar-grow absolute inset-y-0 left-0 rounded-full ${b?.bar ?? 'bg-emerald-700'}`} style={{ width: `${fill * 100}%` }} />
@@ -270,7 +270,7 @@ function TrendBar({ value, max, className }: { value: number; max: number; class
       <span className="relative block h-3 min-w-8 flex-1 rounded-full bg-stone-100">
         <span className={`bar-grow absolute inset-y-0 left-0 rounded-full ${className}`} style={{ width: `${(value / max) * 100}%` }} />
       </span>
-      <span className="min-w-0 text-right text-base tabular-nums [overflow-wrap:anywhere]">{formatMoney(value)}</span>
+      <span className="min-w-0 text-right text-base tabular-nums [overflow-wrap:anywhere]">{showMoney(value)}</span>
     </span>
   );
 }
@@ -299,7 +299,7 @@ function LabelList({ title, items }: { title: string; items: LabelTotal[] }) {
             <span className="min-w-0 [overflow-wrap:anywhere]">
               {i.label} <span className="text-lg text-stone-600">({i.count} {i.count === 1 ? 'vez' : 'veces'})</span>
             </span>
-            <span className="font-bold">{formatMoney(i.spent)}</span>
+            <span className="font-bold">{showMoney(i.spent)}</span>
           </li>
         ))}
       </ul>

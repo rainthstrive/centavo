@@ -23,8 +23,11 @@ export interface SplitCheck {
   error: string | null;
 }
 
-/** Revisa las partes contra el total (centavos) y calcula lo que le queda a la categoría principal. */
-export function checkSplit(total: Cents | null, mainCategoryId: string | null, rows: SplitRow[]): SplitCheck {
+/**
+ * Revisa las partes contra el total (centavos) y calcula lo que le queda a la categoría principal.
+ * `money` escribe las cantidades del mensaje de error; al editar se pasa `showMoney` para respetar lo oculto.
+ */
+export function checkSplit(total: Cents | null, mainCategoryId: string | null, rows: SplitRow[], money = (c: Cents) => formatMoney(c)): SplitCheck {
   const amounts = rows.map((r) => parseAmount(r.amountText));
   const rowErrors = rows.map((r, i) =>
     !r.categoryId ? 'Elige en qué fue' : !amounts[i] ? 'Escribe cuánto fue de esto' : undefined,
@@ -32,7 +35,7 @@ export function checkSplit(total: Cents | null, mainCategoryId: string | null, r
   const used = amounts.reduce<number>((s, a) => s + (a ?? 0), 0);
   const rest = (total ?? 0) - used;
   let error: string | null = null;
-  if (total && rest <= 0) error = `Las partes suman ${formatMoney(used)}, y el gasto es de ${formatMoney(total)}. Deben sumar menos.`;
+  if (total && rest <= 0) error = `Las partes suman ${money(used)}, y el gasto es de ${money(total)}. Deben sumar menos.`;
   const ok = total && mainCategoryId && !error && rowErrors.every((e) => !e);
   return {
     parts: ok ? [{ categoryId: mainCategoryId, amount: rest }, ...rows.map((r, i) => ({ categoryId: r.categoryId, amount: amounts[i]! }))] : null,

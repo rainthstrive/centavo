@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { deliverFile } from '../../backup/file';
 import { toCsv } from '../../csv/csv';
-import { formatMoney } from '../../money/money';
+import { showMoney } from '../privacy';
 import { getTaxYear, listDeductions } from '../../repos/taxes';
 import { taxYear } from '../../tax/tables';
 import { annualWorksheet, worksheetRows, type Worksheet } from '../../tax/worksheet';
@@ -16,7 +16,7 @@ function Line({ label, amount, strong, muted }: { label: string; amount: number;
   return (
     <div className={`money-row ${muted ? 'text-stone-600 line-through' : ''}`}>
       <dt className={strong ? 'font-bold' : ''}>{label}</dt>
-      <dd className="font-bold">{formatMoney(amount)}</dd>
+      <dd className="font-bold">{showMoney(amount)}</dd>
     </div>
   );
 }
@@ -94,7 +94,7 @@ export function TaxWorksheetScreen() {
               <div key={l.label} className="flex flex-col">
                 <dt>{l.label}</dt>
                 <dd className={l.claimed > l.cap ? 'font-semibold text-red-900' : 'text-stone-800'}>
-                  Capturaste {formatMoney(l.claimed)} de {formatMoney(l.cap)} posibles
+                  Capturaste {showMoney(l.claimed)} de {showMoney(l.cap)} posibles
                 </dd>
               </div>
             ))}

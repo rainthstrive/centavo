@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './ui/App';
 import { startTheme } from './ui/theme';
+import { hideOnLeave } from './ui/privacy';
 import './index.css';
 
 /**
@@ -11,6 +12,7 @@ import './index.css';
 
 // Antes de pintar nada, para que en modo oscuro no haya un destello blanco al abrir.
 startTheme();
+hideOnLeave();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
