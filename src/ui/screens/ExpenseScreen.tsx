@@ -19,6 +19,7 @@ import { movementsReturn } from '../movementReturn';
 import { checkSplit, type SplitRow } from '../split';
 import { budgetFor } from '../../repos/budgets';
 import { MSI_OPTIONS, setMsi } from '../../repos/cards';
+import { AccountPicker } from '../AccountPicker';
 import { Choice } from '../Choice';
 import { budgetAlert } from '../budgetText';
 import { useDb } from '../DbContext';
@@ -137,7 +138,7 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
   const [showMore, setShowMore] = useState(
     editing ? !!editing.payee || !!editing.tag || editing.parts.length > 1 : (draft?.showMore ?? false),
   );
-  /** La cuenta se muestra en una línea («Pagaste con: Efectivo») y se abre la lista solo para cambiarla. */
+  /** Si está abierto el selector de cuenta; al guardar se cierra. */
   const [pickAccount, setPickAccount] = useState(false);
   const [tag, setTag] = useState(editing?.tag ?? draft?.tag ?? '');
   const [tags, setTags] = useState<string[]>([]);
@@ -458,33 +459,17 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
         </fieldset>
       )}
 
-      {accounts.length > 1 &&
-        (pickAccount ? (
-          <fieldset className="flex flex-col gap-3">
-            <legend className="mb-2 text-xl font-semibold">{t(k.account)}</legend>
-            {accounts.map((a) => (
-              <Choice
-                key={a.id}
-                selected={a.id === accountId}
-                onClick={() => {
-                  setAccountId(a.id);
-                  setPickAccount(false);
-                }}
-              >
-                {a.name}
-              </Choice>
-            ))}
-          </fieldset>
-        ) : (
-          <p className="flex flex-wrap items-center gap-x-3 text-xl">
-            <span>
-              {kind === 'expense' ? 'Pagaste con:' : 'Llegó a:'} <strong>{accounts.find((a) => a.id === accountId)?.name}</strong>
-            </span>
-            <button type="button" onClick={() => setPickAccount(true)} className="min-h-12 font-bold text-emerald-900 underline">
-              Cambiar
-            </button>
-          </p>
-        ))}
+      {accounts.length > 1 && (
+        <AccountPicker
+          label={t(k.account)}
+          accounts={accounts}
+          value={accountId}
+          onPick={setAccountId}
+          use={kind}
+          open={pickAccount}
+          onOpenChange={setPickAccount}
+        />
+      )}
 
       {kind === 'expense' && isCredit && splitRows.length === 0 && (
         <fieldset className="flex flex-col gap-3">

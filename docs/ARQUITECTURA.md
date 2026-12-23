@@ -111,6 +111,11 @@ Reglas de dominio que conviene saber, por tema.
   gastos») usa `categoryIdByBaseName` o `baseName`, nunca `name`, para que renombrarla no rompa recibos, facturas ni CSV.
 - **Al anotar:** `lastAccount.expense` y `lastAccount.income` en `settings` guardan la última cuenta usada. Lo escrito en
   Gasté se conserva en memoria (`src/ui/movementDraft.ts`) mientras se crea una categoría desde ahí.
+- **Elegir una cuenta** (`src/ui/AccountPicker.tsx`): el mismo selector en toda la app. Cerrado es un renglón con la cuenta
+  elegida; abierto ofrece las 4 más usadas (todas, si son 6 o menos) y «Ver todas», agrupadas por tipo. El orden sale de
+  `accountUsage`: los movimientos de los últimos 90 días, por separado para pagar, recibir y cada lado de «Pasar dinero».
+  El orden y las reglas de los dos lados están en `src/ui/accountChoice.ts`. El saldo sale solo donde está el ojo. Al pagar
+  un recibo se propone la cuenta del último pago (`suggestedBillAccount`).
 - **Animaciones y sonidos** (`src/ui/effects.ts`, ajustes `animations` y `sounds`): las animaciones son CSS en
   `index.css` y se apagan con `data-motion="off"` o con el «menos movimiento» del teléfono; en JavaScript se consulta
   `lessMotion()`. Los sonidos se generan con Web Audio, sin archivos; un aviso los pide con `success` en `useToast()`, y
@@ -314,7 +319,8 @@ Reglas de dominio que conviene saber, por tema.
      y sonidos (versión 0.17)
   9. ✅ Mis gastos y Mis movimientos más compactos, búsqueda en todos los meses y modo oscuro (versión 0.18)
   10. ✅ Cantidades y datos personales ocultos, con botón de ojo (versión 0.19)
-  11. ✅ Mis movimientos más fácil de recorrer: renglones más cortos, el día fijo arriba, filtro por cuenta, filtros
+  11. ✅ Elegir cuentas con dos toques: las más usadas primero y las demás por tipo (versión 0.20)
+  12. ✅ Mis movimientos más fácil de recorrer: renglones más cortos, el día fijo arriba, filtro por cuenta, filtros
       puestos a la vista y botón al mes anterior (versión 0.21)
 - **Fase 3, ecosistema** (sin empezar; el alcance y el orden se deciden antes de arrancar):
   - Sincronización entre equipos sin servidor
