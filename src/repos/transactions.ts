@@ -220,7 +220,7 @@ export function listMovements(db: Db, month: string): Promise<Movement[]> {
 }
 
 /** Un movimiento completo tal como está en la tabla, para poder volver a insertarlo al deshacer. */
-interface TransactionRow {
+export interface TransactionRow {
   id: string;
   account_id: string;
   date: string;
@@ -306,4 +306,164 @@ export async function addTransfer(db: Db, t: NewTransfer, now = new Date()): Pro
 /** Deshace una transferencia completa. */
 export async function deleteTransfer(db: Db, transferId: string): Promise<void> {
   await db.run('DELETE FROM transactions WHERE transfer_id = ?', [transferId]);
+}
+
+/** Un gasto o ingreso ya registrado, con todo lo que se puede corregir. */
+export interface EditableMovement {
+  id: string;
+  /** Si salió dinero ('expense') o entró ('income'). No cambia al editar. */
+  kind: 'expense' | 'income';
+  /** De qué tipo son sus categorías. Casi siempre igual a `kind`; en una devolución es 'expense' aunque entró dinero. */
+  categoryKind: 'expense' | 'income';
+  /** 'YYYY-MM-DD'. */
+  date: string;
+  accountId: string;
+  payee: string | null;
+  tag: string | null;
+  note: string | null;
+  /** Una parte por categoría, con importe positivo en centavos. Un movimiento sin dividir tiene una sola. */
+  parts: { categoryId: string | null; amount: Cents }[];
+  /** Si fue compra a meses sin intereses, a cuántos; si no, null. */
+  msiMonths: number | null;
+  /** Es el pago de un recibo: se puede corregir, pero no dividir. */
+  fromBill: boolean;
+}
+
+/** Lo que la persona dejó escrito al editar. `parts` con importes positivos en centavos. */
+export interface MovementChange {
+  accountId: string;
+  /** 'YYYY-MM-DD'. */
+  date: string;
+  payee?: string | null;
+  tag?: string | null;
+  note?: string | null;
+  parts: { categoryId: string; amount: Cents }[];
+  msiMonths?: number | null;
+}
+
+/** Cómo estaba un movimiento antes de editarlo, para `undoMovementUpdate`. Son datos planos: se puede guardar o pasar entre pantallas. */
+export interface MovementUndo {
+  before: TransactionRow[];
+  /** Ids que tiene ahora (más de uno si quedó dividido). */
+  ids: string[];
+}
+
+/** Las filas de un gasto o ingreso (todas sus partes si está dividido), con la principal primero. */
+async function movementRows(db: Db, id: string): Promise<TransactionRow[]> {
+  return db.query<TransactionRow>(
+    `SELECT t.*, (SELECT months FROM msi_purchases WHERE transaction_id = t.id) AS msi_months
+       FROM transactions t
+      WHERE t.id = ? OR t.split_id = (SELECT split_id FROM transactions WHERE id = ?)
+      ORDER BY t.rowid`,
+    [id, id],
+  );
+}
+
+/** Carga un gasto o ingreso para editarlo; undefined si no existe o si es dinero pasado entre cuentas. */
+export async function getEditableMovement(db: Db, id: string): Promise<EditableMovement | undefined> {
+  const rows = await movementRows(db, id);
+  const main = rows[0];
+  if (!main || main.transfer_id) return undefined;
+  const [extra] = await db.query<{ categoryKind: 'expense' | 'income' | null; fromBill: number }>(
+    `SELECT (SELECT kind FROM categories WHERE id = ?) AS categoryKind,
+            EXISTS (SELECT 1 FROM bill_payments WHERE transaction_id = ?) AS fromBill`,
+    [main.category_id, main.id],
+  );
+  const kind = main.amount < 0 ? 'expense' : 'income';
+  return {
+    id,
+    kind,
+    categoryKind: extra?.categoryKind ?? kind,
+    date: main.date,
+    accountId: main.account_id,
+    payee: main.payee,
+    tag: main.tag ?? null,
+    note: main.note,
+    parts: rows.map((r) => ({ categoryId: r.category_id, amount: Math.abs(r.amount) })),
+    msiMonths: main.msi_months ?? null,
+    fromBill: Boolean(extra?.fromBill),
+  };
+}
+
+/**
+ * Deja un movimiento exactamente como dicen `rows`: actualiza las que ya existen, agrega las que faltan y borra
+ * las de `currentIds` que sobran. Se actualiza en lugar de borrar y volver a insertar porque recibos, facturas,
+ * impuestos y compras a meses apuntan al id del movimiento.
+ */
+async function writeMovement(db: Db, rows: TransactionRow[], currentIds: string[]): Promise<void> {
+  await db.transaction(async () => {
+    for (const id of currentIds) {
+      if (!rows.some((r) => r.id === id)) await deleteTransaction(db, id);
+    }
+    for (const r of rows) {
+      await db.run(
+        `INSERT INTO transactions (id, account_id, date, amount, currency, category_id, payee, note, tag, transfer_id, split_id, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT (id) DO UPDATE SET account_id = excluded.account_id, date = excluded.date, amount = excluded.amount,
+           category_id = excluded.category_id, payee = excluded.payee, note = excluded.note, tag = excluded.tag, split_id = excluded.split_id`,
+        [r.id, r.account_id, r.date, r.amount, r.currency, r.category_id, r.payee, r.note, r.tag ?? null, r.transfer_id, r.split_id ?? null, r.created_at],
+      );
+      if (r.msi_months) {
+        await db.run(
+          `INSERT INTO msi_purchases (id, transaction_id, months, created_at) VALUES (?, ?, ?, ?)
+           ON CONFLICT (transaction_id) DO UPDATE SET months = excluded.months`,
+          [newId(), r.id, r.msi_months, r.created_at],
+        );
+      } else {
+        await db.run('DELETE FROM msi_purchases WHERE transaction_id = ?', [r.id]);
+      }
+      // El pago del recibo y la devolución del SAT guardan su propia copia del importe y la fecha.
+      await db.run('UPDATE bill_payments SET amount = ?, paid_date = ? WHERE transaction_id = ?', [Math.abs(r.amount), r.date, r.id]);
+      await db.run('UPDATE tax_years SET refund_amount = ?, refund_date = ? WHERE refund_transaction_id = ?', [Math.abs(r.amount), r.date, r.id]);
+    }
+  });
+}
+
+/**
+ * Corrige un gasto o ingreso ya registrado, todo o nada. Con varias partes queda dividido y con una sola deja de
+ * estarlo; las partes de la misma categoría se juntan. Devuelve lo necesario para `undoMovementUpdate`.
+ */
+export async function updateMovement(db: Db, id: string, change: MovementChange): Promise<MovementUndo> {
+  const before = await movementRows(db, id);
+  const main = before[0];
+  if (!main) throw new Error('Ese movimiento ya no existe');
+  if (main.transfer_id) throw new Error('El dinero que pasaste entre cuentas no se edita aquí');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(change.date)) throw new Error('Fecha inválida');
+  const merged = new Map<string, Cents>();
+  for (const p of change.parts) {
+    if (!Number.isSafeInteger(p.amount) || p.amount <= 0) throw new Error('El importe debe ser mayor a cero');
+    merged.set(p.categoryId, (merged.get(p.categoryId) ?? 0) + p.amount);
+  }
+  if (merged.size === 0) throw new Error('Falta la categoría');
+  const split = merged.size > 1;
+  if (split) {
+    if (main.amount > 0) throw new Error('Solo se dividen los gastos');
+    const [bill] = await db.query('SELECT 1 FROM bill_payments WHERE transaction_id = ?', [main.id]);
+    if (bill) throw new Error('El pago de un recibo no se divide');
+  }
+  // Lo que no se tocó se queda idéntico: las descripciones que vienen del banco pueden ser más largas que `cleanLabel`.
+  const label = (next: string | null | undefined, old: string | null) => ((next ?? '') === (old ?? '') ? old : cleanLabel(next));
+  const sign = main.amount < 0 ? -1 : 1;
+  const splitId = split ? (main.split_id ?? newId()) : null;
+  const rows = [...merged].map(([categoryId, amount], i): TransactionRow => ({
+    ...main,
+    // Las partes nuevas reciben id nuevo; la principal siempre conserva el suyo.
+    id: before[i]?.id ?? newId(),
+    account_id: change.accountId,
+    date: change.date,
+    amount: sign * amount,
+    category_id: categoryId,
+    payee: label(change.payee, main.payee),
+    tag: label(change.tag, main.tag ?? null),
+    note: i === 0 ? (change.note === undefined ? main.note : change.note?.trim() || null) : (before[i]?.note ?? null),
+    split_id: splitId,
+    msi_months: split ? null : (change.msiMonths ?? null),
+  }));
+  await writeMovement(db, rows, before.map((r) => r.id));
+  return { before, ids: rows.map((r) => r.id) };
+}
+
+/** Deshace `updateMovement`: el movimiento vuelve a quedar como estaba, con sus mismas partes e ids. */
+export async function undoMovementUpdate(db: Db, undo: MovementUndo): Promise<void> {
+  await writeMovement(db, undo.before, undo.ids);
 }

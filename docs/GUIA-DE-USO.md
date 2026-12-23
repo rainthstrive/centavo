@@ -12,7 +12,8 @@ necesites (si ya tienes datos de alguna, ya está encendida). Apagarla no borra 
 1. **Lo importante es anotar.** Centavo solo sabe lo que le dices. Un gasto anotado el mismo día toma
    10 segundos; uno de hace dos semanas ya no te acuerdas cuánto fue.
 2. **Nada se rompe.** Todo se puede deshacer o cambiar después. Si te equivocas, toca **Deshacer** en el aviso
-   que aparece unos segundos abajo (mientras lo tocas no se va), o borra el movimiento desde **Mis movimientos**.
+   que aparece unos segundos abajo (mientras lo tocas no se va), o entra a **Mis gastos** → **Ver todos
+   mis movimientos**, toca el gasto y elige **Editar** (cantidad, día, categoría, cuenta, lugar) o **Borrar**.
 3. **Haz respaldo.** Si pierdes o cambias de teléfono, tus datos solo regresan con un respaldo. La app te lo
    recuerda en «Para hoy» si pasa una semana sin hacerlo.
 

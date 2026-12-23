@@ -1,15 +1,17 @@
 /**
  * Pantalla "Mis movimientos" (`#/movimientos`): todo lo que gastaste, te llegó o pasaste entre cuentas en un mes,
- * agrupado por día, con filtros, búsqueda y, al tocar una línea, sus detalles y el botón para borrarla (con Deshacer).
+ * agrupado por día, con filtros, búsqueda y, al tocar una línea, sus detalles y los botones para editarla o borrarla
+ * (con Deshacer).
  *
  * Se puede abrir ya filtrada desde la dirección: `?mes=2026-11`, `?ver=gastos|ingresos|cuentas` y `?cat=<id>`.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { syncBillReminders } from '../../bills/sync';
 import { t } from '../../i18n';
 import { formatMoney } from '../../money/money';
 import { listCategories, type Category } from '../../repos/categories';
-import { listMovements, removeTransaction, restoreTransaction, type Movement } from '../../repos/transactions';
+import { listMovements, removeTransaction, restoreTransaction, undoMovementUpdate, type Movement } from '../../repos/transactions';
 import { Choice } from '../Choice';
 import { useDb } from '../DbContext';
 import { fullDate } from '../goalText';
@@ -25,6 +27,7 @@ import {
   oneLinePerTransfer,
   type MovementFilter,
 } from '../movementText';
+import type { MovementsReturnState } from '../movementReturn';
 import { useToast } from '../Toast';
 import { currentMonth, today } from '../useMonth';
 
@@ -55,6 +58,10 @@ export function MovementsScreen() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const toast = useToast();
+  const navigate = useNavigate();
+  const location = useLocation();
+  /** Movimiento que se acaba de editar: se abre y se trae a la vista en cuanto carga la lista. */
+  const focusId = useRef((location.state as MovementsReturnState | null)?.focusId ?? null);
 
   /** Carga los movimientos del mes elegido. */
   async function load() {
@@ -71,9 +78,36 @@ export function MovementsScreen() {
 
   useEffect(() => {
     load();
-    setOpenId(null);
+    setOpenId(focusId.current);
     setConfirmId(null);
   }, [db, month]);
+
+  // Al regresar de editar: muestra el aviso con Deshacer y limpia el estado, para que no salga otra vez al volver aquí.
+  useEffect(() => {
+    const back = location.state as MovementsReturnState | null;
+    if (!back?.focusId) return;
+    if (back.saved) {
+      const { message, undo } = back.saved;
+      toast({
+        message,
+        onUndo: async () => {
+          await undoMovementUpdate(db, undo);
+          toast({ message: `${t('edit.undone')}.` });
+          await loadRef.current();
+          void syncBillReminders(db, today());
+        },
+      });
+    }
+    navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+  }, [db, location, navigate, toast]);
+
+  useEffect(() => {
+    if (!moves || !focusId.current) return;
+    const row = document.getElementById(`mov-${focusId.current}`);
+    focusId.current = null;
+    row?.scrollIntoView({ block: 'center' });
+    row?.querySelector('button')?.focus({ preventScroll: true });
+  }, [moves]);
 
   /** Cambia un valor de la dirección (mes, filtro o categoría) sin agregar pasos al botón de regresar. */
   function setParam(key: 'mes' | 'ver' | 'cat', value: string | null) {
@@ -212,6 +246,7 @@ export function MovementsScreen() {
                   setOpenId(openId === m.id ? null : m.id);
                   setConfirmId(null);
                 }}
+                search={location.search}
                 onAskDelete={() => setConfirmId(m.id)}
                 onCancelDelete={() => setConfirmId(null)}
                 onDelete={() => remove(m.id)}
@@ -224,11 +259,12 @@ export function MovementsScreen() {
   );
 }
 
-/** Una línea de la lista. Al tocarla se abre con los detalles y el botón para borrar. */
+/** Una línea de la lista. Al tocarla se abre con los detalles y los botones para editar y borrar. */
 function MovementRow({
   m,
   open,
   confirming,
+  search,
   onToggle,
   onAskDelete,
   onCancelDelete,
@@ -237,6 +273,8 @@ function MovementRow({
   m: Movement;
   open: boolean;
   confirming: boolean;
+  /** Filtros de la lista (`?ver=gastos`), para regresar a ella igual después de editar. */
+  search: string;
   onToggle: () => void;
   onAskDelete: () => void;
   onCancelDelete: () => void;
@@ -246,7 +284,7 @@ function MovementRow({
   const icon = kind === 'transfer' ? '🔁' : (m.icon ?? (kind === 'income' ? '💰' : '🛒'));
   const detailsId = `detalle-${m.id}`;
   return (
-    <li className={`rounded-2xl bg-white ring-1 ${open ? 'ring-2 ring-emerald-800' : 'ring-stone-200'}`}>
+    <li id={`mov-${m.id}`} className={`rounded-2xl bg-white ring-1 ${open ? 'ring-2 ring-emerald-800' : 'ring-stone-200'}`}>
       <button
         type="button"
         onClick={onToggle}
@@ -305,6 +343,15 @@ function MovementRow({
             )}
           </dl>
           {m.splitParts && <p className="text-stone-700">✂️ Parte de un gasto dividido en {m.splitParts}.</p>}
+          {!m.transferId && !confirming && (
+            <Link
+              to={`/movimientos/${m.id}`}
+              state={{ search }}
+              className="flex min-h-14 items-center justify-center rounded-xl bg-emerald-800 px-4 text-lg font-bold text-white"
+            >
+              ✏️&nbsp;{t('movements.edit')}
+            </Link>
+          )}
           {m.fromBill ? (
             <p>
               Es el pago de un recibo. Para quitarlo, entra a{' '}
