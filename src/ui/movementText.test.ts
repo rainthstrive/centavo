@@ -21,6 +21,7 @@ function mv(over: Partial<Movement>): Movement {
     categoryId: 'food',
     categoryName: 'Comida',
     icon: '🍔',
+    accountId: 'cash',
     accountName: 'Efectivo',
     note: null,
     payee: null,
@@ -28,6 +29,7 @@ function mv(over: Partial<Movement>): Movement {
     fromBill: false,
     transferId: null,
     transferAccount: null,
+    transferAccountId: null,
     splitParts: null,
     ...over,
   };
@@ -61,6 +63,14 @@ describe('movimientos', () => {
     expect(filterMovements(all, 'all', null, 'cafe')).toEqual([cafe]);
     expect(filterMovements(all, 'all', null, 'GUERO comida')).toEqual([tacos]);
     expect(filterMovements(all, 'all', null, 'ana')).toEqual([cafe]);
+  });
+
+  it('filtra por cuenta, contando las dos puntas de una transferencia', () => {
+    const cash = mv({ payee: 'Oxxo' });
+    const card = mv({ payee: 'Liverpool', accountId: 'bbva', accountName: 'BBVA' });
+    const move = mv({ amount: -500_00, transferId: 'x', accountId: 'cash', transferAccountId: 'bbva', transferAccount: 'BBVA' });
+    expect(filterMovements([cash, card, move], 'all', null, '', 'bbva')).toEqual([card, move]);
+    expect(filterMovements([cash, card, move], 'expense', null, '', 'cash')).toEqual([cash]);
   });
 
   it('títulos de los días', () => {

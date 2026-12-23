@@ -100,6 +100,8 @@ Marca cada punto; si no sabes qué hace una función, [la guía de uso](GUIA-DE-
 
 - [ ] Mis gastos → Ver todos mis movimientos: lo de hoy sale bajo "Hoy"; al tocar un gasto se ven sus detalles y se puede borrar y deshacer. Una transferencia sale en una sola línea.
 - [ ] En Mis movimientos, toca un gasto → Editar: cambia la cantidad y el día, guarda, y al regresar se ve corregido con el aviso y Deshacer. El selector de fecha del teléfono se abre bien.
+- [ ] Mis movimientos: al bajar, el nombre del día se queda arriba; al final del mes, «◀ Ver noviembre» lleva al mes anterior.
+- [ ] Mis movimientos → Buscar → elige una cuenta y cierra: debajo del total sale «💳 BBVA ✕» y la ✕ lo quita.
 - [ ] Mis gastos → toca una categoría: se abre, y "Ver estos gastos" abre Mis movimientos ya filtrado.
 - [ ] El gesto de regresar (deslizar desde la orilla) vuelve a la pantalla anterior y no cierra la app.
 - [ ] Letras y botones se leen bien con el tamaño de letra del sistema en "Grande", también con Más → Tamaño de letra en

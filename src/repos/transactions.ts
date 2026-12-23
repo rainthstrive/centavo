@@ -187,6 +187,7 @@ export interface Movement {
   categoryId: string | null;
   categoryName: string | null;
   icon: string | null;
+  accountId: string;
   accountName: string;
   note: string | null;
   payee: string | null;
@@ -197,6 +198,8 @@ export interface Movement {
   transferId: string | null;
   /** En una transferencia, la otra cuenta (a dónde fue o de dónde vino el dinero). */
   transferAccount: string | null;
+  /** En una transferencia, el id de esa otra cuenta. */
+  transferAccountId: string | null;
   /** Si es parte de un gasto dividido, en cuántas partes se dividió (si no, null). */
   splitParts: number | null;
 }
@@ -204,11 +207,12 @@ export interface Movement {
 /** Movimientos del mes ('YYYY-MM'), o de todos los meses con null, del más reciente al más viejo. */
 export function listMovements(db: Db, month: string | null): Promise<Movement[]> {
   return db.query<Movement>(
-    `SELECT t.id, t.date, t.amount, t.category_id AS categoryId, c.name AS categoryName, c.icon, a.name AS accountName, t.note, t.payee, t.tag,
+    `SELECT t.id, t.date, t.amount, t.category_id AS categoryId, c.name AS categoryName, c.icon, t.account_id AS accountId, a.name AS accountName, t.note, t.payee, t.tag,
             t.transfer_id AS transferId,
             EXISTS (SELECT 1 FROM bill_payments p WHERE p.transaction_id = t.id) AS fromBill,
             (SELECT oa.name FROM transactions o JOIN accounts oa ON oa.id = o.account_id
               WHERE o.transfer_id = t.transfer_id AND o.id <> t.id) AS transferAccount,
+            (SELECT o.account_id FROM transactions o WHERE o.transfer_id = t.transfer_id AND o.id <> t.id) AS transferAccountId,
             (SELECT COUNT(*) FROM transactions s WHERE s.split_id = t.split_id) AS splitParts
        FROM transactions t
        JOIN accounts a ON a.id = t.account_id

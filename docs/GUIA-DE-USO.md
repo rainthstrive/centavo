@@ -53,6 +53,8 @@ necesites (si ya tienes datos de alguna, ya está encendida). Apagarla no borra 
    tus categorías más altas y dónde gastaste más. Toca una categoría: **Ver estos gastos** te lleva a la lista de
    esos gastos, día por día.
    ¿Buscas un gasto viejo? En **Ver todos mis movimientos**, toca **Buscar** y escribe la tienda: busca en todos los meses.
+   Ahí mismo puedes elegir una **cuenta** (por ejemplo, solo lo de tu tarjeta). Lo que tengas puesto sale debajo del
+   total; toca la ✕ para quitarlo.
 3. Si te falta una categoría (Mascotas, Gimnasio), toca **Agregar otra** en Gasté. En **Más** → **Mis categorías** les
    cambias el nombre o escondes las que no usas.
 4. Si una categoría te sorprende (comida fuera, por ejemplo), ponle un límite: **Mis gastos** → **Poner límites de gasto**.

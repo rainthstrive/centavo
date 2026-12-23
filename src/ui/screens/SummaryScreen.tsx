@@ -134,6 +134,17 @@ export function SummaryScreen() {
       </section>
 
 
+      {/* Arriba, para no tener que bajar todo el resumen para ver la lista completa. */}
+      {moves.length > 0 && (
+        <BigLink
+          to={movementsLink(month)}
+          icon="🗒️"
+          label={t('movements.seeAll')}
+          detail={`${moves.length} en ${monthLabel(month).toLowerCase()}`}
+          detailTone="info"
+        />
+      )}
+
       <section className="flex flex-col gap-4">
         <h2 className="text-2xl font-bold">{t('stats.byCategory')}</h2>
         {lines && visible.length === 0 && <p className="text-xl">{t('summary.empty')}</p>}
