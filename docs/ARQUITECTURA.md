@@ -73,6 +73,7 @@ nunca se edita una migración publicada.
 | 12 | columna `accounts.opened_on` (desde cuándo se tiene una inversión, para su rendimiento al año) |
 | 13 | `goal_investments` (qué inversión es para qué meta; una inversión, una sola meta) |
 | 14 | `invoices` (facturas CFDI importadas, por folio fiscal, con su gasto y su deducción) |
+| 15 | columnas `categories.archived` (escondida) y `categories.base_name` (nombre de fábrica de una renombrada) |
 
 Reglas de dominio que conviene saber, por tema.
 
@@ -104,6 +105,16 @@ Reglas de dominio que conviene saber, por tema.
 - **Comercios y etiquetas:** el comercio va en `transactions.payee` y una etiqueta libre en `tag` (una por
   movimiento). Al escribir un comercio se sugiere su última categoría (`lastCategoryFor`), salvo que la persona ya
   haya elegido una. Las categorías no se reordenan para que no cambien de lugar.
+- **Categorías propias** (`src/repos/categories.ts`): se agregan, renombran y esconden, pero nunca se borran, porque los
+  movimientos apuntan a ellas. Una escondida no se ofrece al anotar ni se sugiere; sigue en Mis gastos los meses en que
+  tiene gasto o límite, y en el filtro de Mis movimientos. El código que busca una de fábrica («Luz (CFE)», «Otros
+  gastos») usa `categoryIdByBaseName` o `baseName`, nunca `name`, para que renombrarla no rompa recibos, facturas ni CSV.
+- **Al anotar:** `lastAccount.expense` y `lastAccount.income` en `settings` guardan la última cuenta usada. Lo escrito en
+  Gasté se conserva en memoria (`src/ui/movementDraft.ts`) mientras se crea una categoría desde ahí.
+- **Animaciones y sonidos** (`src/ui/effects.ts`, ajustes `animations` y `sounds`): las animaciones son CSS en
+  `index.css` y se apagan con `data-motion="off"` o con el «menos movimiento» del teléfono; en JavaScript se consulta
+  `lessMotion()`. Los sonidos se generan con Web Audio, sin archivos; un aviso los pide con `success` en `useToast()`, y
+  Deshacer trae el suyo. Nunca son la única señal.
 - **CSV:** `src/csv/csv.ts` lee y escribe sin dependencias (detecta `,` `;` o tabulador, BOM para Excel, y
   antepone `'` a textos que empiezan con `= + - @` para evitar fórmulas). Importar primero arma un plan sin tocar la
   base; un movimiento con la misma cuenta, fecha e importe que uno existente se cuenta como repetido. Las
@@ -284,6 +295,8 @@ Reglas de dominio que conviene saber, por tema.
   6. ✅ Cantidades grandes que se acomodan con cualquier tamaño de letra (`BigAmount`, `money-row` y `list-card`
      en `src/index.css`); tamaño de letra Chico, Normal o Grande (versión 0.15)
   7. ✅ Editar un gasto o ingreso ya registrado, desde Mis movimientos (versión 0.16)
+  8. ✅ Elegir el día al anotar, última cuenta usada, más espacio con el teclado abierto, categorías propias, animaciones
+     y sonidos (versión 0.17)
 - **Fase 3, ecosistema** (sin empezar; el alcance y el orden se deciden antes de arrancar):
   - Sincronización entre equipos sin servidor
   - Multimoneda

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { t } from '../../i18n';
 import { formatMoney } from '../../money/money';
 import { listBills } from '../../repos/bills';
@@ -20,6 +20,8 @@ import { forecastMonth, MIN_MONTHS, rememberForecast } from '../../repos/forecas
 import { monthEndText } from '../forecastText';
 import { todayAlerts, type TodayAlert } from '../todayText';
 import { BigAmount } from '../BigAmount';
+import { useCountUp } from '../countUp';
+import { useReturn } from '../useReturn';
 
 /**
  * Pantalla de Inicio (`#/`). Al abrir:
@@ -38,6 +40,10 @@ export function HomeScreen() {
   const [forecast, setForecast] = useState<{ text: string; tone: 'good' | 'warn' } | null>(null);
   const [alerts, setAlerts] = useState<TodayAlert[]>([]);
   const toast = useToast();
+  /** La cifra grande corre desde lo que tenías la última vez que viste Inicio. */
+  const shownNow = useCountUp('home', haveNow);
+  /** Evita que abrir la app y volver a ella al mismo tiempo anoten los fijos dos veces. */
+  const refreshing = useRef(false);
   const [ready, setReady] = useState(false);
   const navigate = useNavigate();
 
@@ -77,8 +83,10 @@ export function HomeScreen() {
     });
   }, [db, navigate]);
 
-  useEffect(() => {
-    if (!ready) return;
+  /** Anota los fijos que ya tocaron y vuelve a calcular todo. */
+  function refresh() {
+    if (!ready || refreshing.current) return;
+    refreshing.current = true;
     // Primero anota los pagos e ingresos fijos que ya tocaron, y luego calcula lo demás.
     runRecurringNow(db, today())
       .then((runs) => {
@@ -88,8 +96,17 @@ export function HomeScreen() {
         }
       })
       .catch((err) => console.error(err))
-      .finally(() => void load());
-  }, [db, ready]);
+      // Aunque falle lo de arriba, Inicio se calcula igual.
+      .then(load)
+      .catch((err) => console.error(err))
+      .finally(() => {
+        refreshing.current = false;
+      });
+  }
+
+  useEffect(refresh, [db, ready]);
+  // Si la app se quedó abierta de un día para otro, al volver ya es otro día (o otro mes).
+  useReturn(refresh);
 
   if (!ready) return null;
   const nothingThisMonth = month !== null && month.income === 0 && month.expense === 0;
@@ -99,7 +116,11 @@ export function HomeScreen() {
 
       <section aria-live="polite" className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
         <p className="text-xl text-stone-700">{t('home.haveNow')}</p>
-        <BigAmount maxRem={3} className="tracking-tight" text={haveNow === null ? '…' : formatMoney(haveNow)} />
+        {/* El lector de pantalla lee solo la cantidad final, no cada paso. */}
+        <span className="sr-only">{haveNow === null ? '' : formatMoney(haveNow)}</span>
+        <div aria-hidden="true">
+          <BigAmount maxRem={3} className="tracking-tight tabular-nums" text={shownNow === null ? '…' : formatMoney(shownNow)} />
+        </div>
         <p className="mt-1 text-lg text-stone-700">{t('home.haveNowHint')}</p>
       </section>
 

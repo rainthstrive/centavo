@@ -24,10 +24,11 @@ export async function recentPayees(db: Db, kind: Kind, limit = 6): Promise<strin
   return rows.map((r) => r.payee);
 }
 
-/** La categoría que se usó la última vez en ese comercio, para sugerirla. */
+/** La categoría que se usó la última vez en ese comercio, para sugerirla (si no está escondida). */
 export async function lastCategoryFor(db: Db, payee: string, kind: Kind): Promise<string | null> {
   const [row] = await db.query<{ category_id: string }>(
     `SELECT t.category_id FROM transactions t
+       JOIN categories c ON c.id = t.category_id AND c.archived = 0
       WHERE t.payee = ? COLLATE NOCASE AND t.category_id IS NOT NULL AND ${sign(kind)}
       ORDER BY t.date DESC, t.created_at DESC LIMIT 1`,
     [payee.trim()],

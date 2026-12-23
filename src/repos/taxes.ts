@@ -3,6 +3,7 @@ import { newId } from '../db/id';
 import type { Cents } from '../money/money';
 import type { DeductionInput, DeductionKind, SalaryInput } from '../tax/calc';
 import type { TuitionLevel } from '../tax/tables';
+import { categoryIdByBaseName } from './categories';
 import { addIncome } from './transactions';
 
 /**
@@ -86,9 +87,9 @@ export async function unmarkFiled(db: Db, year: number): Promise<void> {
 /** El SAT depositó la devolución: se registra como ingreso en la cuenta elegida. */
 export async function markRefundPaid(db: Db, year: number, p: { amount: Cents; date: string; accountId: string }): Promise<void> {
   await db.transaction(async () => {
-    const [cat] = await db.query<{ id: string }>("SELECT id FROM categories WHERE kind = 'income' AND name = 'Otros ingresos' LIMIT 1");
+    const other = await categoryIdByBaseName(db, 'income', 'Otros ingresos');
     const [anyIncome] = await db.query<{ id: string }>("SELECT id FROM categories WHERE kind = 'income' ORDER BY sort_order LIMIT 1");
-    const categoryId = cat?.id ?? anyIncome?.id;
+    const categoryId = other ?? anyIncome?.id;
     if (!categoryId) throw new Error('No hay categorías de ingreso');
     const txId = await addIncome(db, { accountId: p.accountId, categoryId, amount: p.amount, date: p.date, note: `Devolución de impuestos ${year}` });
     await db.run('UPDATE transactions SET payee = ? WHERE id = ?', [`Devolución SAT ${year}`, txId]);

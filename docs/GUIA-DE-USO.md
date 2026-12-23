@@ -10,7 +10,7 @@ la previsión de fin de mes y Excel son **herramientas** que enciendes en **Más
 necesites (si ya tienes datos de alguna, ya está encendida). Apagarla no borra nada.
 
 1. **Lo importante es anotar.** Centavo solo sabe lo que le dices. Un gasto anotado el mismo día toma
-   10 segundos; uno de hace dos semanas ya no te acuerdas cuánto fue.
+   10 segundos; uno de hace dos semanas ya no te acuerdas cuánto fue. Si se te pasó, en Gasté elige **Ayer** u **Otro día**.
 2. **Nada se rompe.** Todo se puede deshacer o cambiar después. Si te equivocas, toca **Deshacer** en el aviso
    que aparece unos segundos abajo (mientras lo tocas no se va), o entra a **Mis gastos** → **Ver todos
    mis movimientos**, toca el gasto y elige **Editar** (cantidad, día, categoría, cuenta, lugar) o **Borrar**.
@@ -52,9 +52,11 @@ necesites (si ya tienes datos de alguna, ya está encendida). Apagarla no borra 
 2. Al terminar el mes, abre **Mis gastos**: verás cuánto te llegó, cuánto gastaste, qué porcentaje ahorraste,
    tus categorías más altas y dónde gastaste más. En cada categoría, **Ver estos gastos** te lleva a la lista de
    esos gastos, día por día.
-3. Si una categoría te sorprende (comida fuera, por ejemplo), ponle un límite: **Mis gastos** → **Poner límites de gasto**.
+3. Si te falta una categoría (Mascotas, Gimnasio), toca **Agregar otra** en Gasté. En **Más** → **Mis categorías** les
+   cambias el nombre o escondes las que no usas.
+4. Si una categoría te sorprende (comida fuera, por ejemplo), ponle un límite: **Mis gastos** → **Poner límites de gasto**.
    Centavo te avisa al llegar al 80 % y al pasarte, justo cuando registras el gasto.
-4. Usa **etiquetas** (en **Más opciones** de Gasté) para separar lo que no es de todos los meses: «Vacaciones», «Boda de mi prima»,
+5. Usa **etiquetas** (en **Más opciones** de Gasté) para separar lo que no es de todos los meses: «Vacaciones», «Boda de mi prima»,
    «Remodelación». En Mis gastos verás cuánto costó cada una.
 
 ### «Quiero llegar a fin de mes sin sustos»

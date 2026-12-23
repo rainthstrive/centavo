@@ -33,11 +33,17 @@ Marca cada punto; si no sabes qué hace una función, [la guía de uso](GUIA-DE-
       se ven completos, sin cifras cortadas ni que la pantalla se mueva de lado.
 - [ ] Inicio muestra una sola cifra grande (lo que tienes hoy), los botones Gasté y Me llegó dinero, y el menú de abajo con 4 secciones: Inicio, Mis gastos, Mis recibos y Más. Al entrar a Mis cuentas, el menú marca Más.
 - [ ] Con un recibo que vence en unos días, Inicio muestra «Para hoy» con el recibo y un botón Pagar; sin pendientes, esa sección no aparece.
-- [ ] Empezando de cero, Más solo muestra Mis cuentas, Pagos e ingresos fijos, Respaldar mis datos y Más herramientas. Al encender Mis metas en Más herramientas, aparece en Más; al apagarla, desaparece y la meta sigue guardada.
+- [ ] Empezando de cero, Más solo muestra Mis cuentas, Pagos e ingresos fijos, Mis categorías, Respaldar mis datos, Más herramientas y los ajustes de letra, animaciones y sonidos. Al encender Mis metas en Más herramientas, aparece en Más; al apagarla, desaparece y la meta sigue guardada.
 - [ ] Con Mis impuestos apagada no se programan los avisos de abril y diciembre.
 - [ ] En Gasté, con dos cuentas, se ve «Pagaste con: …» y Cambiar; dónde fue, dividir y etiqueta aparecen al tocar «Más opciones».
 - [ ] Las cantidades sin centavos se ven sin «.00» ($150); con centavos se ven completas ($85.50).
 - [ ] Registra un gasto: sale un aviso breve abajo («Gasto guardado», con Deshacer) que no tapa el botón de guardar y se va solo en unos segundos.
+- [ ] En Gasté, con el teclado abierto, el menú de abajo desaparece y se alcanza a ver al menos una fila de categorías; al cerrar el teclado, regresa.
+- [ ] Anota un gasto con «Ayer»: el aviso dice «ayer» y en Mis movimientos sale bajo "Ayer". El siguiente vuelve a empezar en Hoy.
+- [ ] Paga con otra cuenta: el siguiente gasto ya empieza en esa cuenta.
+- [ ] En Gasté escribe una cantidad y toca «Agregar otra»: al guardar la categoría regresas con la cantidad puesta y la nueva elegida.
+- [ ] Suena un tono suave al guardar y otro al Deshacer, sin cortar la música que estés oyendo. En Más → Sonidos se apagan.
+- [ ] Deja la app abierta de un día para otro: al volver, Inicio y «Para hoy» ya son del día nuevo.
 - [ ] Registra un gasto, cierra la app por completo (quítala de recientes) y vuelve a abrir: el gasto sigue ahí.
 - [ ] En Ajustes de Android → Apps → Centavo → Permisos: **no** aparece Internet ni "Red".
 

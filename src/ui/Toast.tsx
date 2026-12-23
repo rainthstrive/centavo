@@ -6,6 +6,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useLocation } from 'react-router';
 import { t } from '../i18n';
+import { playSound, type Sound } from './effects';
 
 /** Lo que se muestra en un aviso. */
 export type ToastOptions = {
@@ -13,6 +14,8 @@ export type ToastOptions = {
   message: string;
   /** Si se pasa, aparece el botón Deshacer; al tocarlo se cierra el aviso y se ejecuta esto. */
   onUndo?: () => void | Promise<void>;
+  /** Para algo que se logró hacer (guardar, pagar, apartar): agrega una palomita y toca este sonido. */
+  success?: Exclude<Sound, 'undo'>;
 };
 
 /** Un aviso con la pantalla en la que se pidió, para no mostrarlo en otra. */
@@ -41,6 +44,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const show = useCallback((options: ToastOptions, from: string) => {
     nextId.current += 1;
     setToast({ ...options, id: nextId.current, pathname: from });
+    if (options.success) void playSound(options.success);
   }, []);
 
   const visible = toast && toast.pathname === pathname ? toast : null;
@@ -104,7 +108,15 @@ function ToastView({ toast, onClose }: { toast: ShownToast | null; onClose: () =
             onBlur={(e) => leave(e.relatedTarget)}
             className="toast-in pointer-events-auto flex flex-wrap items-center gap-3 rounded-2xl bg-stone-900 px-5 py-3 text-lg text-white shadow-xl"
           >
-            <span className="min-w-[12rem] flex-1">{toast.message}</span>
+            <span className="flex min-w-[12rem] flex-1 items-center gap-3">
+              {toast.success && (
+                <svg aria-hidden="true" viewBox="0 0 28 28" className="h-7 w-7 shrink-0">
+                  <circle cx="14" cy="14" r="14" className="fill-emerald-600" />
+                  <path d="M7.5 14.5l4.5 4.5 8.5-9.5" className="check-draw" fill="none" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              )}
+              <span className="min-w-0 flex-1">{toast.message}</span>
+            </span>
             <span className="flex shrink-0 gap-2">
               {toast.onUndo && (
                 <button
@@ -112,6 +124,7 @@ function ToastView({ toast, onClose }: { toast: ShownToast | null; onClose: () =
                   onClick={() => {
                     const undo = toast.onUndo!;
                     onClose();
+                    void playSound('undo');
                     void undo();
                   }}
                   className="min-h-12 rounded-xl border-2 border-white px-4 font-bold"

@@ -60,8 +60,8 @@ export function budgetLevel(spent: Cents, limit: Cents | null): BudgetLevel {
  * Orden: primero las que se pasaron, luego las que se acercan, luego por gasto.
  */
 export async function budgetOverview(db: Db, month: string): Promise<BudgetLine[]> {
-  const rows = await db.query<{ categoryId: string; name: string; icon: string | null; spent: number; lim: number | null }>(
-    `SELECT c.id AS categoryId, c.name, c.icon,
+  const rows = await db.query<{ categoryId: string; name: string; icon: string | null; archived: number; spent: number; lim: number | null }>(
+    `SELECT c.id AS categoryId, c.name, c.icon, c.archived,
             COALESCE((SELECT -SUM(t.amount) FROM transactions t
                        WHERE t.category_id = c.id AND substr(t.date, 1, 7) = ?), 0) AS spent,
             (SELECT b.amount FROM budgets b
@@ -74,6 +74,8 @@ export async function budgetOverview(db: Db, month: string): Promise<BudgetLine[
   );
   const rank: Record<BudgetLevel, number> = { over: 0, warning: 1, ok: 2, none: 3 };
   return rows
+    // Una escondida solo aparece si en este mes tiene gasto o límite: así los totales siguen cuadrando.
+    .filter((r) => !r.archived || r.spent !== 0 || !!r.lim)
     .map((r) => {
       const limit = r.lim ? r.lim : null;
       return {

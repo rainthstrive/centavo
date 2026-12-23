@@ -81,7 +81,7 @@ export function InvoiceScreen() {
       setAsExpense(true);
       setAsDeduction(!!d && !(d.kind === 'medical' && paidCash(inv)));
       const wanted = (d && categoryFor[d.kind]) ?? 'Otros gastos';
-      setCategoryId(categories.find((c) => c.name === wanted)?.id ?? categories[0]?.id ?? '');
+      setCategoryId(categories.find((c) => c.baseName === wanted)?.id ?? categories[0]?.id ?? '');
       setLevel(null);
     } catch (err) {
       setError(err instanceof InvoiceError ? errorText[err.reason] : 'No pudimos leer el archivo. ¿Es el .xml de la factura?');

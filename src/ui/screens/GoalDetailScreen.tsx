@@ -75,6 +75,7 @@ export function GoalDetailScreen() {
           g?.plan.reached && sign > 0 ? ' 🎉 ¡Lo lograste!' : ''
         }`,
         onUndo: () => undo(moveId),
+        success: g?.plan.reached && sign > 0 ? 'goal' : 'done',
       });
     } catch (err) {
       setAmountError(err instanceof Error ? err.message : String(err));

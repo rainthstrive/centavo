@@ -1,7 +1,9 @@
-import { useEffect, useRef, type ReactNode } from 'react';
-import { Link, Outlet, useLocation } from 'react-router';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { Link, Outlet, useLocation, useNavigationType } from 'react-router';
 import { t, type MessageKey } from '../i18n';
 import { ToastProvider } from './Toast';
+import { clearDraft } from './movementDraft';
+import { useKeyboardOpen } from './useKeyboardOpen';
 
 /**
  * Las cuatro secciones del menú de abajo. `match` son las rutas que cuentan como «estar» en esa sección,
@@ -16,7 +18,7 @@ const items: { to: string; icon: IconName; label: MessageKey; match: string[] }[
     to: '/mas',
     icon: 'more',
     label: 'nav.more',
-    match: ['/mas', '/cuentas', '/tarjeta', '/inversion', '/mover', '/metas', '/fijos', '/respaldo', '/csv', '/impuestos', '/patrimonio', '/prevision'],
+    match: ['/mas', '/categorias', '/cuentas', '/tarjeta', '/inversion', '/mover', '/metas', '/fijos', '/respaldo', '/csv', '/impuestos', '/patrimonio', '/prevision'],
   },
 ];
 
@@ -72,6 +74,16 @@ export function Layout() {
   const path = useLocation().pathname;
   const focused = path === '/bienvenida';
   const navRef = useRef<HTMLElement>(null);
+  // Con el teclado abierto el menú se quita: ese espacio es para ver lo que se está llenando.
+  const typing = useKeyboardOpen();
+
+  // Cada pantalla nueva empieza desde arriba. Al regresar (POP) el navegador vuelve solo a donde estabas.
+  const navigation = useNavigationType();
+  useLayoutEffect(() => {
+    if (navigation !== 'POP') window.scrollTo(0, 0);
+    // Lo escrito en Gasté solo se guarda mientras se crea una categoría; si se fue a otro lado, se olvida.
+    if (!['/gasto', '/ingreso', '/categorias/nueva'].includes(path)) clearDraft();
+  }, [path]);
 
   // Publica la altura real del menú (cambia con el tamaño de letra y la zona segura) en `--nav-h`,
   // para que las barras fijas de cada pantalla, como «Guardar gasto», queden justo encima.
@@ -93,13 +105,16 @@ export function Layout() {
     <ToastProvider>
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col">
       <main className="flex-1 px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-32">
-        <Outlet />
+        {/* La llave hace que cada pantalla entre con su animación (`screen-in` en index.css). */}
+        <div key={path} className="screen-in">
+          <Outlet />
+        </div>
       </main>
       {!focused && (
       <nav
         ref={navRef}
         aria-label="Principal"
-        className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-stone-300 bg-white pb-[env(safe-area-inset-bottom)]"
+        className={`fixed inset-x-0 bottom-0 z-20 border-t-2 border-stone-300 bg-white pb-[env(safe-area-inset-bottom)] ${typing ? 'hidden' : ''}`}
       >
         <ul className="mx-auto grid max-w-xl grid-cols-4">
           {items.map((item) => {
@@ -109,7 +124,7 @@ export function Layout() {
                 <Link
                   to={item.to}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 py-2 text-center text-base leading-tight ${
+                  className={`flex h-full min-h-16 flex-col items-center justify-center gap-1 px-1 py-2 text-center text-base leading-tight ${
                     active ? 'bg-emerald-50 font-bold text-emerald-900' : 'text-stone-700'
                   }`}
                 >

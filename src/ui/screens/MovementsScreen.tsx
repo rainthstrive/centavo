@@ -69,7 +69,7 @@ export function MovementsScreen() {
   }
 
   useEffect(() => {
-    Promise.all([listCategories(db, 'expense'), listCategories(db, 'income')]).then(([e, i]) => setCategories([...e, ...i]));
+    Promise.all([listCategories(db, 'expense', { includeArchived: true }), listCategories(db, 'income', { includeArchived: true })]).then(([e, i]) => setCategories([...e, ...i]));
   }, [db]);
 
   // Deshacer puede llegar después de cambiar de mes: recarga con el mes que se ve en ese momento.
@@ -90,6 +90,7 @@ export function MovementsScreen() {
       const { message, undo } = back.saved;
       toast({
         message,
+        success: 'done',
         onUndo: async () => {
           await undoMovementUpdate(db, undo);
           toast({ message: `${t('edit.undone')}.` });

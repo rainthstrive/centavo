@@ -60,8 +60,11 @@ export function RecurringEditScreen() {
   }, [db, id]);
 
   useEffect(() => {
-    listCategories(db, kind).then(setCategories);
-  }, [db, kind]);
+    // Si el fijo ya usa una categoría escondida, se ofrece también, para no perderla de vista al cambiar otra cosa.
+    listCategories(db, kind, { includeArchived: true }).then((list) =>
+      setCategories(list.filter((c) => !c.archived || c.id === existing?.categoryId)),
+    );
+  }, [db, kind, existing]);
 
   /** Al cambiar entre pago e ingreso se borra la categoría; un ingreso suele ser quincenal. */
   function pickKind(k: Kind) {

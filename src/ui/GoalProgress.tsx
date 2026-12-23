@@ -21,7 +21,7 @@ export function GoalProgress({ goal }: { goal: GoalOverview }) {
         aria-label={`Avance de ${goal.name}`}
         className="h-5 rounded-full bg-stone-200"
       >
-        <div className="h-5 rounded-full bg-emerald-700" style={{ width: `${pct}%` }} />
+        <div className="bar-grow h-5 rounded-full bg-emerald-700" style={{ width: `${pct}%` }} />
       </div>
       {!goal.plan.reached && <p className="text-lg text-stone-700">Te faltan {formatMoney(goal.plan.remaining)}</p>}
     </div>
