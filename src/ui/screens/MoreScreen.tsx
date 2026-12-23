@@ -12,13 +12,14 @@ import { today } from '../useMonth';
 import { Choice } from '../Choice';
 import { getEffects, playSound, setEffect, type Effect, type Effects } from '../effects';
 import { Switch } from '../Switch';
+import { getTheme, setTheme, themes, type Theme } from '../theme';
 import { getTextSize, setTextSize, textSizes, type TextSize } from '../textSize';
 
 /**
  * Pantalla Más (`#/mas`): todo lo que no es de todos los días. Así Inicio se queda con lo diario
  * (cuánto tienes, Gasté, Me llegó dinero y lo pendiente) y no crece con cada función nueva.
  * Arriba lo que cualquiera usa de vez en cuando; luego las herramientas encendidas, y al final el botón
- * para encender o apagar herramientas, el tamaño de letra y los interruptores de animaciones y sonidos. Quien empieza
+ * para encender o apagar herramientas, el tamaño de letra, el modo claro u oscuro y los interruptores de animaciones y sonidos. Quien empieza
  * de cero solo ve cuatro renglones, ese botón y los ajustes.
  */
 export function MoreScreen() {
@@ -27,6 +28,7 @@ export function MoreScreen() {
   const [details, setDetails] = useState<Partial<Record<ToolId, string>>>({});
   const [backupDetail, setBackupDetail] = useState<string | undefined>();
   const [effects, setEffects] = useState<Effects | null>(null);
+  const [theme, pickTheme] = useState<Theme | null>(null);
   const [size, setSize] = useState<TextSize | null>(null);
 
   useEffect(() => {
@@ -37,6 +39,7 @@ export function MoreScreen() {
     taxHomeDetail(db, today()).then((text) => text && setDetails((d) => ({ ...d, taxes: text })));
     getTextSize(db).then(setSize);
     getEffects(db).then(setEffects);
+    getTheme(db).then(pickTheme);
     backupDue(db).then(({ due, days }) => {
       if (due) setBackupDetail(days === null ? 'Todavía no haces un respaldo' : `Tu último respaldo fue hace ${days} días`);
     });
@@ -80,6 +83,25 @@ export function MoreScreen() {
                 onClick={() => {
                   setSize(o.value);
                   void setTextSize(db, o.value);
+                }}
+              >
+                {o.label}
+              </Choice>
+            ))}
+          </div>
+        </fieldset>
+      )}
+      {theme && (
+        <fieldset className="flex flex-col gap-3">
+          <legend className="mb-2 text-2xl font-bold">Claro u oscuro</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {themes.map((o) => (
+              <Choice
+                key={o.value}
+                selected={theme === o.value}
+                onClick={() => {
+                  pickTheme(o.value);
+                  void setTheme(db, o.value);
                 }}
               >
                 {o.label}

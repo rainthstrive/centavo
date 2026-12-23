@@ -41,7 +41,7 @@ export function RecurringScreen() {
           <li key={r.id}>
             <Link
               to={`/fijos/${r.id}`}
-              className={`list-card min-h-16 rounded-2xl border-2 px-4 py-3 ${r.active ? 'border-stone-300 bg-white' : 'border-dashed border-stone-400 bg-stone-100'}`}
+              className={`list-card min-h-16 rounded-2xl border-2 px-4 py-3 ${r.active ? 'border-stone-300 bg-surface' : 'border-dashed border-stone-400 bg-stone-100'}`}
             >
               <span aria-hidden="true" className="text-3xl">{r.icon ?? (r.kind === 'income' ? '💰' : '🧾')}</span>
               <span className="flex flex-col">

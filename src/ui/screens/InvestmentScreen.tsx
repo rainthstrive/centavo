@@ -87,7 +87,7 @@ export function InvestmentScreen() {
         </Link>
       )}
 
-      <section className="flex flex-col gap-1 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
+      <section className="flex flex-col gap-1 rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-stone-200">
         <p className="text-lg text-stone-700">{isAfore ? "Saldo de hoy" : "Vale hoy"}</p>
         <BigAmount text={formatMoney(inv.value)} />
         {isAfore ? (
@@ -110,7 +110,7 @@ export function InvestmentScreen() {
         <p className="mt-2 text-base text-stone-700">{liquidityText[inv.kind]}</p>
       </section>
 
-      <section aria-label="Anotar cuánto vale hoy" className="flex flex-col gap-4 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+      <section aria-label="Anotar cuánto vale hoy" className="flex flex-col gap-4 rounded-2xl bg-surface p-4 ring-1 ring-stone-200">
         <MoneyInput
           label={isAfore ? "¿Cuánto tienes hoy en tu Afore?" : "¿Cuánto vale hoy?"}
           value={valueText}
@@ -136,7 +136,7 @@ export function InvestmentScreen() {
         {values.length === 0 && <p className="text-lg">Aún no anotas ningún valor.</p>}
         <ul className="flex flex-col gap-2">
           {values.map((v) => (
-            <li key={v.id} className="money-row rounded-2xl bg-white p-4 text-lg ring-1 ring-stone-200">
+            <li key={v.id} className="money-row rounded-2xl bg-surface p-4 text-lg ring-1 ring-stone-200">
               <span>{fullDate(v.date)}</span>
               <span className="font-bold">{formatMoney(v.value)}</span>
             </li>

@@ -49,7 +49,7 @@ export function BillsScreen() {
           const due = describeDue(b.status, b.days, b.nextDue);
           return (
             <li key={b.id}>
-              <Link to={`/recibos/${b.id}`} className="flex flex-col gap-3 rounded-2xl border-2 border-stone-300 bg-white p-4">
+              <Link to={`/recibos/${b.id}`} className="flex flex-col gap-3 rounded-2xl border-2 border-stone-300 bg-surface p-4">
                 <span className="flex items-center gap-3 text-2xl font-bold">
                   <span aria-hidden="true">{billIcon(b.kind)}</span>
                   {b.name}

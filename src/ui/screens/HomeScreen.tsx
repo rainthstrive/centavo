@@ -114,7 +114,7 @@ export function HomeScreen() {
     <div className="flex flex-col gap-6">
       <h1 className="text-3xl font-bold">{t('home.title')}</h1>
 
-      <section aria-live="polite" className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
+      <section aria-live="polite" className="rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-stone-200">
         <p className="text-xl text-stone-700">{t('home.haveNow')}</p>
         {/* El lector de pantalla lee solo la cantidad final, no cada paso. */}
         <span className="sr-only">{haveNow === null ? '' : formatMoney(haveNow)}</span>
@@ -134,7 +134,7 @@ export function HomeScreen() {
         </Link>
         <Link
           to="/ingreso"
-          className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-stone-400 bg-white px-2 py-3 text-center text-xl font-bold text-stone-900"
+          className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-stone-400 bg-surface px-2 py-3 text-center text-xl font-bold text-stone-900"
         >
           <span aria-hidden="true" className="text-3xl leading-none">+</span>
           {t('home.addIncome')}
@@ -149,7 +149,7 @@ export function HomeScreen() {
               <Link
                 to={a.to}
                 className={`flex min-h-16 items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3 ${
-                  a.dismissible ? 'border-stone-300 bg-white' : 'border-amber-600 bg-amber-50'
+                  a.dismissible ? 'border-stone-300 bg-surface' : 'border-amber-600 bg-amber-50'
                 }`}
               >
                 <span className="flex flex-col">
@@ -178,7 +178,7 @@ export function HomeScreen() {
 
       <section aria-labelledby="este-mes" className="flex flex-col gap-3">
         <h2 id="este-mes" className="text-2xl font-bold">{t('home.thisMonth')}</h2>
-        <div className="rounded-2xl bg-white px-5 py-2 shadow-sm ring-1 ring-stone-200">
+        <div className="rounded-2xl bg-surface px-5 py-2 shadow-sm ring-1 ring-stone-200">
           {nothingThisMonth ? (
             <p className="py-3 text-lg text-stone-700">{t('home.nothingThisMonth')}</p>
           ) : (

@@ -68,6 +68,7 @@ describe('movimientos', () => {
     expect(dayLabel('2026-12-11', '2026-12-12')).toBe('Ayer');
     expect(dayLabel('2026-11-30', '2026-12-01')).toBe('Ayer');
     expect(dayLabel('2026-12-10', '2026-12-12')).toBe('Jueves 10 de diciembre');
+    expect(dayLabel('2025-12-10', '2026-12-12')).toBe('Miércoles 10 de diciembre de 2025');
   });
 
   it('agrupa por día y suma solo lo gastado', () => {

@@ -105,10 +105,10 @@ export function BillDetailScreen() {
       </p>
       {bill.contractNumber && <p className="text-lg text-stone-700">Servicio o contrato: {bill.contractNumber}</p>}
 
-      <form onSubmit={pay} noValidate aria-labelledby={`${amountId}-title`} className="flex flex-col gap-4 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+      <form onSubmit={pay} noValidate aria-labelledby={`${amountId}-title`} className="flex flex-col gap-4 rounded-2xl bg-surface p-4 ring-1 ring-stone-200">
         <h2 id={`${amountId}-title`} className="text-2xl font-bold">Pagar el recibo del {longDate(bill.nextDue)}</h2>
         <label htmlFor={amountId} className="text-xl font-semibold">{t('bill.amount')}</label>
-        <div className="@container flex items-center gap-2 rounded-2xl border-2 border-stone-400 bg-white px-4 focus-within:border-emerald-800">
+        <div className="@container flex items-center gap-2 rounded-2xl border-2 border-stone-400 bg-surface px-4 focus-within:border-emerald-800">
           <span aria-hidden="true" className="shrink-0 text-3xl text-stone-600">$</span>
           <input
             id={amountId}
@@ -125,7 +125,7 @@ export function BillDetailScreen() {
             style={{ fontSize: fitFontSize(amountText || '0', 2.25, 1.25, '2.5rem') }}
           />
         </div>
-        <p id={`${amountId}-hint`} className={amountError ? 'font-semibold text-red-800' : 'text-stone-600'}>
+        <p id={`${amountId}-hint`} className={amountError ? 'font-semibold text-red-900' : 'text-stone-600'}>
           {amountError ? t('expense.amountError') : t('bill.amountHint')}
         </p>
         {accounts.length > 1 && !bill.accountId && (
@@ -134,7 +134,7 @@ export function BillDetailScreen() {
             <select
               value={accountId ?? ''}
               onChange={(e) => setAccountId(e.target.value)}
-              className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-xl font-normal"
+              className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-xl font-normal"
             >
               {accounts.map((a) => (
                 <option key={a.id} value={a.id}>{a.name}</option>
@@ -152,7 +152,7 @@ export function BillDetailScreen() {
         {payments.length === 0 && <p className="text-lg">{t('bill.noHistory')}</p>}
         <ul className="flex flex-col gap-3">
           {payments.map((p) => (
-            <li key={p.id} className="rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+            <li key={p.id} className="rounded-2xl bg-surface p-4 ring-1 ring-stone-200">
               <div className="money-row text-lg">
                 <span>Recibo del {longDate(p.dueDate)} {p.dueDate.slice(0, 4)}</span>
                 <span className="font-bold">{formatMoney(p.amount)}</span>
@@ -170,7 +170,7 @@ export function BillDetailScreen() {
           <button
             type="button"
             onClick={() => setConfirmRemove(true)}
-            className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-5 text-xl font-semibold"
+            className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-5 text-xl font-semibold"
           >
             {t('bill.remove')}
           </button>
@@ -183,7 +183,7 @@ export function BillDetailScreen() {
             <button
               type="button"
               onClick={() => setConfirmRemove(false)}
-              className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-5 text-xl font-semibold"
+              className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-5 text-xl font-semibold"
             >
               {t('bill.removeNo')}
             </button>

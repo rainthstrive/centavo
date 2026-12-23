@@ -22,7 +22,7 @@ export function Switch({
       aria-checked={on}
       onClick={onClick}
       className={`flex min-h-16 w-full items-center gap-4 rounded-2xl border-2 px-5 py-4 text-left ${
-        on ? 'border-emerald-800 bg-emerald-50' : 'border-stone-300 bg-white'
+        on ? 'border-emerald-800 bg-emerald-50' : 'border-stone-300 bg-surface'
       }`}
     >
       <span className="flex min-w-0 flex-1 flex-col">

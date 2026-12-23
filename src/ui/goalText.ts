@@ -31,5 +31,5 @@ export function goalAdvice(g: GoalOverview): { text: string; tone: 'good' | 'war
 export const toneClass = {
   good: 'bg-emerald-50 text-emerald-950 ring-emerald-700',
   warn: 'bg-amber-50 text-amber-950 ring-amber-700',
-  info: 'bg-white text-stone-800 ring-stone-300',
+  info: 'bg-surface text-stone-800 ring-stone-300',
 } as const;

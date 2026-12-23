@@ -364,9 +364,9 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
         }}
         aria-invalid={errors.date || undefined}
         aria-describedby={errors.date ? `${ids}-date-error` : undefined}
-        className="min-h-16 w-full min-w-0 rounded-2xl border-2 border-stone-400 bg-white px-4 text-xl"
+        className="min-h-16 w-full min-w-0 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-xl"
       />
-      {errors.date && <p id={`${ids}-date-error`} className="font-semibold text-red-800">{t('edit.dateError')}</p>}
+      {errors.date && <p id={`${ids}-date-error`} className="font-semibold text-red-900">{t('edit.dateError')}</p>}
     </div>
   );
 
@@ -396,7 +396,7 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
             Elegimos «{categories.find((c) => c.id === categoryId)?.name}», como la última vez en {payee.trim()}. Puedes cambiarla.
           </p>
         )}
-        {errors.category && <p className="font-semibold text-red-800">{t(k.categoryError)}</p>}
+        {errors.category && <p className="font-semibold text-red-900">{t(k.categoryError)}</p>}
         <div className="grid grid-cols-3 gap-2">
           {categories.map((c) => {
             const selected = c.id === categoryId;
@@ -411,7 +411,7 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
                   setErrors((er) => ({ ...er, category: false }));
                 }}
                 className={`flex min-h-20 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border-2 px-1 py-2 text-center text-base leading-tight ${
-                  selected ? 'border-emerald-800 bg-emerald-50 font-bold' : 'border-stone-300 bg-white'
+                  selected ? 'border-emerald-800 bg-emerald-50 font-bold' : 'border-stone-300 bg-surface'
                 }`}
               >
                 <span aria-hidden="true" className={`text-3xl ${selected ? 'pop' : ''}`}>{c.icon}</span>
@@ -424,7 +424,7 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
             <button
               type="button"
               onClick={newCategory}
-              className="flex min-h-20 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-stone-400 bg-white px-1 py-2 text-center text-base leading-tight"
+              className="flex min-h-20 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-stone-400 bg-surface px-1 py-2 text-center text-base leading-tight"
             >
               <span aria-hidden="true" className="text-3xl">➕</span>
               {t('categories.other')}
@@ -500,7 +500,7 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
           type="button"
           aria-expanded={false}
           onClick={() => setShowMore(true)}
-          className="min-h-16 rounded-2xl border-2 border-dashed border-stone-400 bg-white px-5 text-xl font-semibold"
+          className="min-h-16 rounded-2xl border-2 border-dashed border-stone-400 bg-surface px-5 text-xl font-semibold"
         >
           {kind === 'expense' ? (editing?.fromBill ? 'Más opciones: dónde fue, etiqueta' : 'Más opciones: dónde fue, dividir, etiqueta') : 'Más opciones: de dónde vino, etiqueta'}
         </button>
@@ -516,7 +516,7 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
             onChange={(e) => setPayee(e.target.value)}
             autoComplete="off"
             aria-describedby={`${ids}-payee-hint`}
-            className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-xl"
+            className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-xl"
           />
           <p id={`${ids}-payee-hint`} className="text-stone-600">
             {kind === 'expense' ? 'Por ejemplo: OXXO, farmacia, el mercado' : 'Por ejemplo: tu trabajo, una venta'}
@@ -530,7 +530,7 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
                   aria-pressed={payee.trim().toLowerCase() === p.toLowerCase()}
                   onClick={() => setPayee(p)}
                   className={`min-h-12 rounded-full border-2 px-4 text-lg ${
-                    payee.trim().toLowerCase() === p.toLowerCase() ? 'border-emerald-800 bg-emerald-50 font-bold' : 'border-stone-300 bg-white'
+                    payee.trim().toLowerCase() === p.toLowerCase() ? 'border-emerald-800 bg-emerald-50 font-bold' : 'border-stone-300 bg-surface'
                   }`}
                 >
                   {p}
@@ -545,12 +545,12 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
             <button
               type="button"
               onClick={() => setSplitRows([{ categoryId: '', amountText: '' }])}
-              className="min-h-16 rounded-2xl border-2 border-dashed border-stone-400 bg-white px-5 text-xl font-semibold"
+              className="min-h-16 rounded-2xl border-2 border-dashed border-stone-400 bg-surface px-5 text-xl font-semibold"
             >
               ✂️ Parte fue de otra cosa (dividir el gasto)
             </button>
           ) : (
-            <fieldset className="flex min-w-0 flex-col gap-4 rounded-2xl bg-white p-4 ring-1 ring-stone-300">
+            <fieldset className="flex min-w-0 flex-col gap-4 rounded-2xl bg-surface p-4 ring-1 ring-stone-300">
               <legend className="px-1 text-xl font-semibold">¿Qué parte fue de otra cosa?</legend>
               <p className="text-lg text-stone-700">
                 Por ejemplo, en el ticket del súper también compraste medicina. Lo demás queda en la categoría que elegiste arriba.
@@ -564,7 +564,7 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
                       <select
                         value={r.categoryId}
                         onChange={(e) => setSplitRows((rows) => rows.map((x, j) => (j === i ? { ...x, categoryId: e.target.value } : x)))}
-                        className="min-h-16 w-full min-w-0 rounded-2xl border-2 border-stone-400 bg-white px-4 text-xl font-normal"
+                        className="min-h-16 w-full min-w-0 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-xl font-normal"
                       >
                         <option value="">Elige…</option>
                         {categories.map((c) => (
@@ -592,12 +592,12 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
               <button
                 type="button"
                 onClick={() => setSplitRows((rows) => [...rows, { categoryId: '', amountText: '' }])}
-                className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-5 text-xl font-semibold"
+                className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-5 text-xl font-semibold"
               >
                 ➕ Agregar otra parte
               </button>
               {split.error ? (
-                <p role="alert" className="text-lg font-semibold text-red-800">{split.error}</p>
+                <p role="alert" className="text-lg font-semibold text-red-900">{split.error}</p>
               ) : (
                 total !== null && (
                   <p className="text-lg">
@@ -609,7 +609,7 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
           ))}
 
         {!showTag ? (
-          <button type="button" onClick={() => setShowTag(true)} className="min-h-16 rounded-2xl border-2 border-dashed border-stone-400 bg-white px-5 text-xl font-semibold">
+          <button type="button" onClick={() => setShowTag(true)} className="min-h-16 rounded-2xl border-2 border-dashed border-stone-400 bg-surface px-5 text-xl font-semibold">
             🏷️ Agregar una etiqueta (si quieres)
           </button>
         ) : (
@@ -621,7 +621,7 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
               onChange={(e) => setTag(e.target.value)}
               autoComplete="off"
               aria-describedby={`${ids}-tag-hint`}
-              className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-xl"
+              className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-xl"
             />
             <p id={`${ids}-tag-hint`} className="text-stone-600">Para juntar gastos de algo especial, como «Vacaciones» o «Boda de Ana»</p>
             {tags.length > 0 && (
@@ -633,7 +633,7 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
                     aria-pressed={tag.trim().toLowerCase() === x.toLowerCase()}
                     onClick={() => setTag(x)}
                     className={`min-h-12 rounded-full border-2 px-4 text-lg ${
-                      tag.trim().toLowerCase() === x.toLowerCase() ? 'border-emerald-800 bg-emerald-50 font-bold' : 'border-stone-300 bg-white'
+                      tag.trim().toLowerCase() === x.toLowerCase() ? 'border-emerald-800 bg-emerald-50 font-bold' : 'border-stone-300 bg-surface'
                     }`}
                   >
                     {x}
@@ -655,7 +655,7 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
             value={note}
             onChange={(e) => setNote(e.target.value)}
             autoComplete="off"
-            className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-xl"
+            className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-xl"
           />
         </div>
       )}
@@ -664,7 +664,7 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
         <button
           type="button"
           onClick={() => backToList(editing.id, editing.date.slice(0, 7))}
-          className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-5 text-xl font-semibold"
+          className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-5 text-xl font-semibold"
         >
           {t('edit.cancel')}
         </button>

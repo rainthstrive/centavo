@@ -62,7 +62,7 @@ export function ForecastScreen() {
       </section>
 
       <section
-        className={`flex flex-col gap-3 rounded-2xl p-5 ring-2 ${plan.tone === 'warn' ? 'bg-amber-50 ring-amber-600' : 'bg-white ring-stone-300'}`}
+        className={`flex flex-col gap-3 rounded-2xl p-5 ring-2 ${plan.tone === 'warn' ? 'bg-amber-50 ring-amber-600' : 'bg-surface ring-stone-300'}`}
       >
         <h2 className="text-2xl font-bold">Tu dinero día por día</h2>
         <p className={`text-lg ${plan.tone === 'warn' ? 'font-semibold text-amber-900' : ''}`}>
@@ -75,13 +75,13 @@ export function ForecastScreen() {
             return (
               <li
                 key={d.date}
-                className={`flex flex-col rounded-xl p-3 ring-1 ${isShort ? 'bg-red-50 ring-red-700' : 'bg-white ring-stone-200'}`}
+                className={`flex flex-col rounded-xl p-3 ring-1 ${isShort ? 'bg-red-50 ring-red-700' : 'bg-surface ring-stone-200'}`}
               >
                 <span className="font-semibold">{longDate(d.date)}</span>
                 {d.items.map((i) => (
                   <span key={i.name} className="money-row">
                     <span>{i.name}</span>
-                    <span className={i.amount > 0 ? 'text-emerald-800' : ''}>
+                    <span className={i.amount > 0 ? 'text-emerald-900' : ''}>
                       {i.amount > 0 ? '+' : '−'}
                       {formatMoney(Math.abs(i.amount))}
                     </span>
@@ -98,7 +98,7 @@ export function ForecastScreen() {
         {f.dailyOut > 0 && <p className="text-base text-stone-700">Ya incluye unos {about(f.dailyOut / f.plan.days.length)} al día de gasto de todos los días.</p>}
       </section>
 
-      <section className="flex flex-col gap-2 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
+      <section className="flex flex-col gap-2 rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-stone-200">
         <h2 className="text-2xl font-bold">La cuenta</h2>
         <dl className="flex flex-col gap-1 text-lg">
           {rows.filter(([, value], n) => n < 2 || value !== 0).map(([label, value]) => (
@@ -129,9 +129,9 @@ export function ForecastScreen() {
           <p className="text-lg text-stone-700">No mueven tu efectivo hasta que pagas la tarjeta.</p>
           <ul className="flex flex-col gap-2 text-lg">
             {onCard.map((i, n) => (
-              <li key={`${i.date}-${i.name}-${n}`} className="money-row rounded-xl bg-white p-3 ring-1 ring-stone-200">
+              <li key={`${i.date}-${i.name}-${n}`} className="money-row rounded-xl bg-surface p-3 ring-1 ring-stone-200">
                 <span>{itemLine(i).label}</span>
-                <span className={`font-semibold ${i.kind === 'income' ? 'text-emerald-800' : ''}`}>{itemLine(i).amount}</span>
+                <span className={`font-semibold ${i.kind === 'income' ? 'text-emerald-900' : ''}`}>{itemLine(i).amount}</span>
               </li>
             ))}
           </ul>
@@ -143,7 +143,7 @@ export function ForecastScreen() {
           <h2 className="text-2xl font-bold">Por categoría</h2>
           <ul className="flex flex-col gap-2 text-lg">
             {cats.map((c) => (
-              <li key={c.categoryId} className="flex flex-col rounded-xl bg-white p-3 ring-1 ring-stone-200">
+              <li key={c.categoryId} className="flex flex-col rounded-xl bg-surface p-3 ring-1 ring-stone-200">
                 <span className="font-semibold">
                   <span aria-hidden="true">{c.icon} </span>
                   {c.name}
@@ -158,7 +158,7 @@ export function ForecastScreen() {
         </section>
       )}
       {goals.length > 0 && (
-        <section className="flex flex-col gap-2 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
+        <section className="flex flex-col gap-2 rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-stone-200">
           <h2 className="text-2xl font-bold">🎯 Tus metas</h2>
           <p className="text-lg">{monthNetText(f.monthNet)}</p>
           {paces.map((p) => (
@@ -169,7 +169,7 @@ export function ForecastScreen() {
         </section>
       )}
 
-      <section className="flex flex-col gap-2 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
+      <section className="flex flex-col gap-2 rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-stone-200">
         <h2 className="text-2xl font-bold">¿Qué tanto acierta?</h2>
         {checks.length ? (
           checks.map((c) => (

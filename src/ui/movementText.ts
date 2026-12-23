@@ -74,7 +74,9 @@ export function dayLabel(date: string, today: string): string {
   if (date === dayBefore(today)) return 'Ayer';
   // Al mediodía para que el cambio de horario no mueva el día.
   const weekday = weekdays[new Date(`${date}T12:00:00`).getDay()];
-  return `${weekday} ${longDate(date)}`;
+  // De otro año se dice cuál: al buscar en todos los meses se juntan varios diciembres.
+  const year = date.slice(0, 4) === today.slice(0, 4) ? '' : ` de ${date.slice(0, 4)}`;
+  return `${weekday} ${longDate(date)}${year}`;
 }
 
 /** Agrupa movimientos (ya ordenados del más reciente al más viejo) por día, conservando ese orden. */

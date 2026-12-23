@@ -56,7 +56,7 @@ export function AddBillScreen() {
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 text-xl font-semibold">{t('bill.kind')}</legend>
-        {errors.kind && <p className="font-semibold text-red-800">Elige qué recibo es</p>}
+        {errors.kind && <p className="font-semibold text-red-900">Elige qué recibo es</p>}
         <div className="grid grid-cols-2 gap-3">
           {billPresets.map((p) => (
             <Choice key={p.kind} selected={kind === p.kind} onClick={() => pick(p.kind)}>
@@ -74,7 +74,7 @@ export function AddBillScreen() {
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-xl font-normal"
+              className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-xl font-normal"
             />
           </label>
 
@@ -90,9 +90,9 @@ export function AddBillScreen() {
               }}
               aria-describedby={`${ids}-day-hint`}
               aria-invalid={errors.dueDay || undefined}
-              className="min-h-16 w-32 rounded-2xl border-2 border-stone-400 bg-white px-4 text-3xl font-bold"
+              className="min-h-16 w-32 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-3xl font-bold"
             />
-            <p id={`${ids}-day-hint`} className={errors.dueDay ? 'font-semibold text-red-800' : 'text-stone-600'}>
+            <p id={`${ids}-day-hint`} className={errors.dueDay ? 'font-semibold text-red-900' : 'text-stone-600'}>
               {errors.dueDay ? t('bill.dueDayError') : t('bill.dueDayHint')}
             </p>
           </div>
@@ -122,7 +122,7 @@ export function AddBillScreen() {
               value={contract}
               onChange={(e) => setContract(e.target.value)}
               autoComplete="off"
-              className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-xl font-normal"
+              className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-xl font-normal"
             />
           </label>
         </>

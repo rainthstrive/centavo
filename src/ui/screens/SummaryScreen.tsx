@@ -37,6 +37,8 @@ export function SummaryScreen() {
   const [byTag, setByTag] = useState<LabelTotal[]>([]);
   const [byPayee, setByPayee] = useState<LabelTotal[]>([]);
   const [haveNow, setHaveNow] = useState<number | null>(null);
+  /** Categoría abierta, con su límite y sus botones a la vista. */
+  const [openId, setOpenId] = useState<string | null>(null);
   /** Sube cada vez que hay que volver a leer los datos (por ejemplo, después de Deshacer). */
   const [reloads, setReloads] = useState(0);
   const toast = useToast();
@@ -101,7 +103,7 @@ export function SummaryScreen() {
 
       <MonthNav month={month} lastMonth={thisMonth} onChange={goTo} />
 
-      <section className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
+      <section className="flex flex-col gap-3 rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-stone-200">
         <dl className="flex flex-col gap-1 text-xl">
           <div className="money-row">
             <dt>{t('stats.in')}</dt>
@@ -135,34 +137,20 @@ export function SummaryScreen() {
       <section className="flex flex-col gap-4">
         <h2 className="text-2xl font-bold">{t('stats.byCategory')}</h2>
         {lines && visible.length === 0 && <p className="text-xl">{t('summary.empty')}</p>}
-        <ul className="flex flex-col gap-4">
-          {visible.map((l) => {
-            const b = describeBudget(l);
-            const fill = l.limit !== null ? Math.min(1, l.spent / l.limit) : l.spent / maxSpent;
-            return (
-              <li key={l.categoryId} className="flex flex-col gap-2 rounded-2xl border-2 border-stone-300 bg-white p-4">
-                <span className="money-row text-xl">
-                  <span className="font-semibold"><span aria-hidden="true">{l.icon} </span>{l.name}</span>
-                  <span className="font-bold">{formatMoney(l.spent)}</span>
-                </span>
-                <span aria-hidden="true" className="relative block h-4 rounded-full bg-stone-200">
-                  <span className={`bar-grow absolute inset-y-0 left-0 rounded-full ${b?.bar ?? 'bg-emerald-700'}`} style={{ width: `${fill * 100}%` }} />
-                </span>
-                {b && <span className={`text-lg ${b.textClass}`}>{b.text}</span>}
-                <span className="flex flex-wrap gap-x-6 gap-y-1">
-                  {l.spent > 0 && (
-                    <Link to={movementsLink(month, `cat=${l.categoryId}`)} className="flex min-h-12 items-center text-lg font-bold text-emerald-900 underline">
-                      {t('movements.seeCategory')}
-                    </Link>
-                  )}
-                  <Link to={`/presupuesto/${l.categoryId}`} className="flex min-h-12 items-center text-lg font-bold text-emerald-900 underline">
-                    {l.limit === null ? t('budget.set') : t('budget.change')}
-                  </Link>
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+        {visible.length > 0 && (
+          <ul className="flex flex-col divide-y-2 divide-stone-200 rounded-2xl bg-surface ring-1 ring-stone-200">
+            {visible.map((l) => (
+              <CategoryRow
+                key={l.categoryId}
+                line={l}
+                maxSpent={maxSpent}
+                month={month}
+                open={openId === l.categoryId}
+                onToggle={() => setOpenId(openId === l.categoryId ? null : l.categoryId)}
+              />
+            ))}
+          </ul>
+        )}
         <BigLink to="/presupuesto" icon="🎚️" label={t('summary.setLimits')} />
       </section>
 
@@ -181,7 +169,7 @@ export function SummaryScreen() {
                 aria-current={m.month === month ? 'true' : undefined}
                 aria-label={`${monthLabel(m.month)}: te llegó ${formatMoney(m.income)}, gastaste ${formatMoney(m.expense)}`}
                 className={`grid w-full grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-3 rounded-2xl border-2 px-3 py-2 text-left ${
-                  m.month === month ? 'border-emerald-800 bg-emerald-50' : 'border-stone-200 bg-white'
+                  m.month === month ? 'border-emerald-800 bg-emerald-50' : 'border-stone-200 bg-surface'
                 }`}
               >
                 <span className="row-span-2 whitespace-nowrap text-lg font-semibold">{shortMonthLabel(m.month)}</span>
@@ -199,7 +187,7 @@ export function SummaryScreen() {
         {/* Solo los últimos; la lista completa, con filtros y borrar, está en "Mis movimientos". */}
         <ul className="flex flex-col gap-2">
           {moves.slice(0, RECENT).map((m) => (
-            <li key={m.id} className="flex flex-wrap items-baseline gap-x-3 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+            <li key={m.id} className="flex flex-wrap items-baseline gap-x-3 rounded-2xl bg-surface p-4 ring-1 ring-stone-200">
               <span className="min-w-0 flex-[1_1_7em] text-lg font-semibold [overflow-wrap:anywhere]">
                 <span aria-hidden="true">{movementKind(m) === 'transfer' ? '🔁' : m.icon} </span>
                 {movementTitle(m)}
@@ -224,6 +212,45 @@ export function SummaryScreen() {
         )}
       </section>
     </div>
+  );
+}
+
+/**
+ * Una categoría en un renglón: cuánto llevas y su barra. Si te acercas al límite o te pasaste, se dice sin tener que
+ * abrirla. Al tocarla se ven el límite completo y los botones para ver sus gastos o cambiarlo.
+ */
+function CategoryRow({ line: l, maxSpent, month, open, onToggle }: { line: BudgetLine; maxSpent: number; month: string; open: boolean; onToggle: () => void }) {
+  const b = describeBudget(l);
+  const fill = l.limit !== null ? Math.min(1, l.spent / l.limit) : l.spent / maxSpent;
+  const alert = l.level === 'over' ? '⚠️ Te pasaste de tu límite' : l.level === 'warning' ? '⏰ Cerca de tu límite' : null;
+  const detailsId = `categoria-${l.categoryId}`;
+  const button = 'flex min-h-14 flex-1 items-center justify-center rounded-xl border-2 border-stone-400 bg-surface px-3 text-center text-lg font-semibold';
+  return (
+    <li>
+      <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={detailsId} className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left">
+        <span aria-hidden="true" className="w-8 shrink-0 text-2xl">{l.icon}</span>
+        <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <span className="money-row text-lg">
+            <span className="font-semibold">{l.name}</span>
+            <span className="font-bold tabular-nums">{formatMoney(l.spent)}</span>
+          </span>
+          <span aria-hidden="true" className="relative block h-2 rounded-full bg-stone-200">
+            <span className={`bar-grow absolute inset-y-0 left-0 rounded-full ${b?.bar ?? 'bg-emerald-700'}`} style={{ width: `${fill * 100}%` }} />
+          </span>
+          {alert && !open && <span className={`text-base ${b?.textClass ?? ''}`}>{alert}</span>}
+        </span>
+        <span aria-hidden="true" className={`shrink-0 text-lg text-stone-600 transition-transform ${open ? 'rotate-180' : ''}`}>▼</span>
+      </button>
+      {open && (
+        <div id={detailsId} className="flex flex-col gap-3 px-4 pb-4">
+          {b && <p className={`text-lg ${b.textClass}`}>{b.text}</p>}
+          <div className="flex flex-wrap gap-2">
+            {l.spent > 0 && <Link to={movementsLink(month, `cat=${l.categoryId}`)} className={button}>{t('movements.seeCategory')}</Link>}
+            <Link to={`/presupuesto/${l.categoryId}`} className={button}>{l.limit === null ? t('budget.set') : t('budget.change')}</Link>
+          </div>
+        </div>
+      )}
+    </li>
   );
 }
 
@@ -268,7 +295,7 @@ function LabelList({ title, items }: { title: string; items: LabelTotal[] }) {
       <h2 className="text-2xl font-bold">{title}</h2>
       <ul className="flex flex-col gap-2">
         {items.map((i) => (
-          <li key={i.label} className="money-row rounded-2xl bg-white p-4 text-xl ring-1 ring-stone-200">
+          <li key={i.label} className="money-row rounded-2xl bg-surface p-4 text-xl ring-1 ring-stone-200">
             <span className="min-w-0 [overflow-wrap:anywhere]">
               {i.label} <span className="text-lg text-stone-600">({i.count} {i.count === 1 ? 'vez' : 'veces'})</span>
             </span>

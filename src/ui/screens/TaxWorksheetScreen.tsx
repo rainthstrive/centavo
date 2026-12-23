@@ -46,7 +46,7 @@ export function TaxWorksheetScreen() {
 
   if (!tables) return <p className="text-xl">Todavía no tenemos las tablas del SAT para {year}.</p>;
   if (!w) return null;
-  const box = 'flex flex-col gap-2 rounded-2xl bg-white p-4 text-lg ring-1 ring-stone-200';
+  const box = 'flex flex-col gap-2 rounded-2xl bg-surface p-4 text-lg ring-1 ring-stone-200';
 
   return (
     <div className="flex flex-col gap-6">

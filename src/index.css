@@ -1,5 +1,52 @@
 @import 'tailwindcss';
 
+/*
+ * Colores propios. `surface` es el fondo de tarjetas, campos y botones claros (no uses `bg-white`: en modo oscuro se
+ * quedaría blanco); `toast` es el fondo de los avisos breves, siempre con letra blanca.
+ */
+@theme {
+  --color-surface: #ffffff;
+  --color-toast: #1c1917;
+}
+
+/*
+ * Modo oscuro (lo pone theme.ts). En lugar de escribir dos colores en cada pantalla, cada tono cambia aquí por su
+ * equivalente oscuro según para qué se usa en la app:
+ * - 50 y 100 son fondos; 200 a 400, bordes y barras vacías; 600 en adelante en gris, texto.
+ * - 700 son bordes y barras de color; 800, fondo de botón con letra blanca; 900 y 950, texto.
+ * Por eso el texto de color usa siempre 900 o 950, nunca 800.
+ */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-surface: #292524;
+  --color-toast: #44403c;
+  --color-stone-50: #171412;
+  --color-stone-100: #312c2a;
+  --color-stone-200: #44403c;
+  --color-stone-300: #57534e;
+  --color-stone-400: #8a827c;
+  --color-stone-600: #b5aea9;
+  --color-stone-700: #d6d3d1;
+  --color-stone-800: #e7e5e4;
+  --color-stone-900: #fafaf9;
+  --color-emerald-50: #0c3a2b;
+  --color-emerald-700: #10b981;
+  --color-emerald-800: #047857;
+  --color-emerald-900: #6ee7b7;
+  --color-emerald-950: #a7f3d0;
+  --color-amber-50: #3b2708;
+  --color-amber-700: #f59e0b;
+  --color-amber-800: #d97706;
+  --color-amber-900: #fcd34d;
+  --color-amber-950: #fde68a;
+  --color-red-50: #450f0f;
+  --color-red-700: #ef4444;
+  --color-red-800: #b91c1c;
+  --color-red-900: #fca5a5;
+  --color-sky-50: #0b2f45;
+  --color-sky-700: #38bdf8;
+}
+
 /* Letra grande por defecto (18 px) y respeto del tamaño de letra del sistema. */
 html {
   font-size: 112.5%;
@@ -19,7 +66,7 @@ body {
  */
 @layer base {
   :focus-visible {
-    outline: 3px solid #0f5132;
+    outline: 3px solid var(--color-emerald-900);
     outline-offset: 3px;
   }
 }

@@ -85,12 +85,12 @@ export function OnboardingScreen() {
           to="/recibos/nuevo"
           replace
           onClick={() => void setOnboardingStep(db, 'done')}
-          className="flex min-h-16 items-center justify-center rounded-2xl border-2 border-stone-400 bg-white px-5 text-center text-xl font-semibold"
+          className="flex min-h-16 items-center justify-center rounded-2xl border-2 border-stone-400 bg-surface px-5 text-center text-xl font-semibold"
         >
           Agregar mi primer recibo
         </Link>
       )}
-      <button type="button" onClick={finish} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-5 text-xl font-semibold">
+      <button type="button" onClick={finish} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-5 text-xl font-semibold">
         Ir al inicio
       </button>
     </div>
@@ -103,14 +103,14 @@ function Welcome({ onStart, onSkip }: { onStart: () => void; onSkip: () => void 
     <div className="flex flex-col gap-6">
       <h1 className="text-3xl font-bold">Te damos la bienvenida a Centavo</h1>
       <p className="text-xl">Te ayuda a saber en qué se va tu dinero y a no olvidar tus pagos.</p>
-      <p className="rounded-2xl bg-white p-5 text-xl ring-1 ring-stone-200">
+      <p className="rounded-2xl bg-surface p-5 text-xl ring-1 ring-stone-200">
         🔒 Tus datos se quedan solo en este teléfono. Centavo no usa Internet ni te pide cuenta.
       </p>
       <p className="text-xl">Te hago 2 preguntas rápidas. Toma un minuto.</p>
       <button type="button" onClick={onStart} className="min-h-16 rounded-2xl bg-emerald-800 px-5 text-2xl font-bold text-white">
         Empezar
       </button>
-      <button type="button" onClick={onSkip} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-5 text-xl font-semibold">
+      <button type="button" onClick={onSkip} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-5 text-xl font-semibold">
         Ahora no, ir al inicio
       </button>
     </div>
@@ -146,7 +146,7 @@ function StepFrame({
       <button type="submit" className="min-h-16 rounded-2xl bg-emerald-800 px-5 text-2xl font-bold text-white">
         Siguiente
       </button>
-      <button type="button" onClick={onSkip} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-5 text-xl font-semibold">
+      <button type="button" onClick={onSkip} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-5 text-xl font-semibold">
         {skipLabel}
       </button>
     </form>
@@ -189,13 +189,13 @@ function PurposeStep({ onDone, onSkip }: { onDone: (chosen: Purpose[]) => void; 
               aria-checked={on}
               onClick={() => toggle(o.value)}
               className={`flex min-h-16 items-center gap-4 rounded-2xl border-2 px-4 py-3 text-left text-xl ${
-                on ? 'border-emerald-800 bg-emerald-50 font-bold' : 'border-stone-300 bg-white'
+                on ? 'border-emerald-800 bg-emerald-50 font-bold' : 'border-stone-300 bg-surface'
               }`}
             >
               <span
                 aria-hidden="true"
                 className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 text-lg text-white ${
-                  on ? 'border-emerald-800 bg-emerald-800' : 'border-stone-400 bg-white'
+                  on ? 'border-emerald-800 bg-emerald-800' : 'border-stone-400 bg-surface'
                 }`}
               >
                 {on ? '✓' : ''}
@@ -259,7 +259,7 @@ function TextField({ label, value, onChange }: { label: string; value: string; o
         value={value}
         onChange={(e) => onChange(e.target.value)}
         autoComplete="off"
-        className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-xl"
+        className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-xl"
       />
     </div>
   );
@@ -300,7 +300,7 @@ function GoalStep({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }
     <StepFrame n={3} total={3} title="Tu primera meta" intro="Ponerle nombre y fecha a lo que quieres ayuda a ahorrar. Centavo te dice cuánto apartar cada quincena." onSubmit={save} onSkip={onSkip}>
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 text-xl font-semibold">¿Para qué quieres ahorrar?</legend>
-        {errors.choice && <p className="font-semibold text-red-800">Elige una opción, o toca Saltar este paso</p>}
+        {errors.choice && <p className="font-semibold text-red-900">Elige una opción, o toca Saltar este paso</p>}
         <div className="grid grid-cols-1 gap-3">
           <Choice selected={choice === 'home'} onClick={() => { setChoice('home'); setErrors({}); }}>
             <span aria-hidden="true" className="text-2xl">🏡</span> Comprar mi casa

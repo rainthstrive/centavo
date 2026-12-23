@@ -122,7 +122,7 @@ export function CsvScreen() {
         <input ref={fileInput} id={`${ids}-file`} type="file" accept=".csv,text/csv,text/plain" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
         <label
           htmlFor={`${ids}-file`}
-          className="flex min-h-16 cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-stone-400 bg-white px-5 text-xl font-semibold"
+          className="flex min-h-16 cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-stone-400 bg-surface px-5 text-xl font-semibold"
         >
           📂 Elegir archivo CSV
         </label>
@@ -131,7 +131,7 @@ export function CsvScreen() {
           {error && <p className="font-semibold text-red-900">{error}</p>}
 
           {plan && (
-            <div role="group" aria-label="Lo que encontramos" className="flex flex-col gap-3 rounded-2xl bg-white p-4 ring-2 ring-emerald-800">
+            <div role="group" aria-label="Lo que encontramos" className="flex flex-col gap-3 rounded-2xl bg-surface p-4 ring-2 ring-emerald-800">
               {plan.rows.length > 0 ? (
                 <p className="text-xl">
                   Encontramos <strong>{plural(plan.rows.length, 'movimiento nuevo', 'movimientos nuevos')}</strong>:{' '}
@@ -172,7 +172,7 @@ export function CsvScreen() {
                   </button>
                 </>
               )}
-              <button type="button" onClick={() => setPlan(null)} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-5 text-xl font-semibold">
+              <button type="button" onClick={() => setPlan(null)} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-5 text-xl font-semibold">
                 {plan.rows.length > 0 ? 'No, cancelar' : 'Cerrar'}
               </button>
             </div>

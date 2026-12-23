@@ -62,7 +62,7 @@ export function BudgetEditScreen() {
         <label htmlFor={inputId} className="text-xl font-semibold">
           {t('budget.question')} {line.name.toLowerCase()}?
         </label>
-        <div className="@container flex items-center gap-2 rounded-2xl border-2 border-stone-400 bg-white px-4 focus-within:border-emerald-800">
+        <div className="@container flex items-center gap-2 rounded-2xl border-2 border-stone-400 bg-surface px-4 focus-within:border-emerald-800">
           <span aria-hidden="true" className="shrink-0 text-3xl text-stone-600">$</span>
           <input
             id={inputId}
@@ -79,7 +79,7 @@ export function BudgetEditScreen() {
             style={{ fontSize: fitFontSize(text || '0', 2.25, 1.25, '2.5rem') }}
           />
         </div>
-        <p id={`${inputId}-hint`} className={error ? 'font-semibold text-red-800' : 'text-stone-600'}>
+        <p id={`${inputId}-hint`} className={error ? 'font-semibold text-red-900' : 'text-stone-600'}>
           {error ? t('expense.amountError') : t('budget.hint')}
         </p>
       </div>
@@ -90,7 +90,7 @@ export function BudgetEditScreen() {
         <button
           type="button"
           onClick={remove}
-          className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-5 text-xl font-semibold"
+          className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-5 text-xl font-semibold"
         >
           {t('budget.remove')}
         </button>

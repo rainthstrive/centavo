@@ -3,7 +3,10 @@
  * agrupado por día, con filtros, búsqueda y, al tocar una línea, sus detalles y los botones para editarla o borrarla
  * (con Deshacer).
  *
- * Se puede abrir ya filtrada desde la dirección: `?mes=2026-11`, `?ver=gastos|ingresos|cuentas` y `?cat=<id>`.
+ * Al escribir en la búsqueda se busca en todos los meses, salvo que se elija solo el que se está viendo.
+ *
+ * Se puede abrir ya filtrada desde la dirección: `?mes=2026-11`, `?ver=gastos|ingresos|cuentas`, `?cat=<id>`,
+ * `?q=<búsqueda>` y `?en=mes|todos` (dónde buscar, si se eligió).
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
@@ -14,6 +17,7 @@ import { listCategories, type Category } from '../../repos/categories';
 import { listMovements, removeTransaction, restoreTransaction, undoMovementUpdate, type Movement } from '../../repos/transactions';
 import { Choice } from '../Choice';
 import { useDb } from '../DbContext';
+import { monthLabel } from '../budgetText';
 import { fullDate } from '../goalText';
 import { MonthNav } from '../MonthNav';
 import {
@@ -33,12 +37,14 @@ import { currentMonth, today } from '../useMonth';
 
 /** Cómo se escribe cada filtro en la dirección (`?ver=`), en palabras de la persona. */
 const filterParam: Record<MovementFilter, string | null> = { all: null, expense: 'gastos', income: 'ingresos', transfer: 'cuentas' };
-const filters: { value: MovementFilter; icon: string; label: string }[] = [
-  { value: 'all', icon: '📋', label: 'Todo' },
-  { value: 'expense', icon: '🛒', label: 'Gastos' },
-  { value: 'income', icon: '💰', label: 'Ingresos' },
-  { value: 'transfer', icon: '🔁', label: 'Entre mis cuentas' },
+const filters: { value: MovementFilter; label: string }[] = [
+  { value: 'all', label: 'Todo' },
+  { value: 'expense', label: 'Gastos' },
+  { value: 'income', label: 'Ingresos' },
+  { value: 'transfer', label: 'Entre cuentas' },
 ];
+/** Cuántos movimientos se dibujan de golpe; los demás salen con un botón, para que la lista no se trabe. */
+const PAGE = 100;
 
 /** Lista de movimientos del mes, por día, con filtros y borrar con Deshacer. Se abre desde Mis gastos. */
 export function MovementsScreen() {
@@ -52,9 +58,14 @@ export function MovementsScreen() {
 
   const [moves, setMoves] = useState<Movement[] | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [search, setSearch] = useState('');
+  // Lo escrito vive aquí y no en la dirección: escribirlo ahí con cada tecla movería el cursor.
+  const [search, setSearch] = useState(params.get('q') ?? '');
+  /** Dónde buscar, si la persona lo eligió. Si no, todos los meses en cuanto escribe algo. */
+  const chosenScope = params.get('en');
+  const allMonths = chosenScope ? chosenScope === 'todos' : search.trim() !== '';
+  const [limit, setLimit] = useState(PAGE);
   // Buscar y elegir categoría quedan plegados para que la lista se vea sin bajar; se abren solos si ya hay filtro.
-  const [moreFilters, setMoreFilters] = useState(!!categoryId);
+  const [moreFilters, setMoreFilters] = useState(!!categoryId || search !== '' || !!chosenScope);
   const [openId, setOpenId] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const toast = useToast();
@@ -63,9 +74,18 @@ export function MovementsScreen() {
   /** Movimiento que se acaba de editar: se abre y se trae a la vista en cuanto carga la lista. */
   const focusId = useRef((location.state as MovementsReturnState | null)?.focusId ?? null);
 
-  /** Carga los movimientos del mes elegido. */
+  /** Número de la última carga pedida: si llega tarde una anterior (otro mes), se ignora. */
+  const lastLoad = useRef(0);
+
+  /** Carga los movimientos del mes elegido, o todos si se busca en todos los meses. */
   async function load() {
-    setMoves(oneLinePerTransfer(await listMovements(db, month)));
+    const turn = ++lastLoad.current;
+    const list = oneLinePerTransfer(await listMovements(db, allMonths ? null : month));
+    if (turn !== lastLoad.current) return;
+    // El que se acaba de editar debe quedar dibujado, aunque esté muy abajo.
+    const at = filterMovements(list, filter, categoryId, search).findIndex((m) => m.id === focusId.current);
+    if (at >= 0) setLimit((n) => Math.max(n, at + 1));
+    setMoves(list);
   }
 
   useEffect(() => {
@@ -80,7 +100,19 @@ export function MovementsScreen() {
     load();
     setOpenId(focusId.current);
     setConfirmId(null);
-  }, [db, month]);
+  }, [db, month, allMonths]);
+
+  // Al cambiar lo que se busca, la lista vuelve a empezar por los más recientes.
+  useEffect(() => {
+    if (!focusId.current) setLimit(PAGE);
+  }, [month, allMonths, filter, categoryId, search]);
+
+  // Un momento después de dejar de escribir, la búsqueda pasa a la dirección: así se conserva al ir y volver de editar.
+  useEffect(() => {
+    if ((params.get('q') ?? '') === search.trim()) return;
+    const timer = setTimeout(() => setParam('q', search.trim() || null), 300);
+    return () => clearTimeout(timer);
+  }, [params, search]);
 
   // Al regresar de editar: muestra el aviso con Deshacer y limpia el estado, para que no salga otra vez al volver aquí.
   useEffect(() => {
@@ -110,8 +142,8 @@ export function MovementsScreen() {
     row?.querySelector('button')?.focus({ preventScroll: true });
   }, [moves]);
 
-  /** Cambia un valor de la dirección (mes, filtro o categoría) sin agregar pasos al botón de regresar. */
-  function setParam(key: 'mes' | 'ver' | 'cat', value: string | null) {
+  /** Cambia un valor de la dirección (mes, filtro, categoría o búsqueda) sin agregar pasos al botón de regresar. */
+  function setParam(key: 'mes' | 'ver' | 'cat' | 'q' | 'en', value: string | null) {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
     else next.delete(key);
@@ -143,41 +175,87 @@ export function MovementsScreen() {
   }
 
   const shown = useMemo(() => filterMovements(moves ?? [], filter, categoryId, search), [moves, filter, categoryId, search]);
-  const days = useMemo(() => groupByDay(shown, today()), [shown]);
+  const days = useMemo(() => groupByDay(shown.slice(0, limit), today()), [shown, limit]);
   const category = categories.find((c) => c.id === categoryId);
-  const narrowed = filter !== 'all' || !!categoryId || search.trim() !== '';
+  const narrowed = filter !== 'all' || !!categoryId || search.trim() !== '' || !!chosenScope;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <h1 className="text-3xl font-bold">{t('movements.title')}</h1>
-      <MonthNav month={month} lastMonth={thisMonth} onChange={goTo} />
+      {allMonths ? (
+        <p className="flex min-h-14 items-center justify-center text-center text-xl font-bold">{t('movements.allMonths')}</p>
+      ) : (
+        <MonthNav month={month} lastMonth={thisMonth} onChange={goTo} />
+      )}
 
       <section aria-label="Filtrar" className="flex flex-col gap-3">
-        <div className="grid grid-cols-2 gap-2">
+        {/* En un renglón; con letra grande, los que no caben bajan al siguiente. */}
+        <div className="flex flex-wrap gap-1.5">
           {filters.map((f) => (
-            <Choice key={f.value} selected={filter === f.value} onClick={() => setParam('ver', filterParam[f.value])}>
-              <span aria-hidden="true">{f.icon}</span>
+            <button
+              key={f.value}
+              type="button"
+              aria-pressed={filter === f.value}
+              onClick={() => setParam('ver', filterParam[f.value])}
+              className={`min-h-14 min-w-min flex-[1_1_0%] rounded-2xl border-2 px-1.5 py-1 text-base leading-tight ${
+                filter === f.value ? 'border-emerald-800 bg-emerald-50 font-bold' : 'border-stone-300 bg-surface'
+              }`}
+            >
               {f.label}
-            </Choice>
+            </button>
           ))}
         </div>
-        <button
-          type="button"
-          aria-expanded={moreFilters}
-          aria-controls="mas-filtros"
-          onClick={() => setMoreFilters(!moreFilters)}
-          className="min-h-14 self-start rounded-xl border-2 border-stone-400 bg-white px-4 text-lg font-semibold"
-        >
-          🔎 {moreFilters ? t('movements.hideSearch') : t('movements.showSearch')}
-        </button>
+      </section>
+
+      <section className="flex flex-col gap-2 text-lg">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <div aria-live="polite" className="min-w-0 flex-[1_1_9em]">
+            {moves === null ? (
+              <p>…</p>
+            ) : shown.length === 0 ? (
+              <p>{narrowed ? t('movements.noMatch') : t('stats.noMovements')}</p>
+            ) : (
+              <p className="font-semibold">
+                {category ? `${category.icon ?? ''} ${category.name}: `.trimStart() : ''}
+                {listTotalText(shown, filter)}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            aria-expanded={moreFilters}
+            aria-controls="mas-filtros"
+            onClick={() => setMoreFilters(!moreFilters)}
+            className="ml-auto min-h-14 shrink-0 rounded-2xl border-2 border-stone-400 bg-surface px-4 font-semibold"
+          >
+            🔎 {moreFilters ? t('movements.hideSearch') : t('movements.showSearch')}
+          </button>
+        </div>
         {moreFilters && (
           <div id="mas-filtros" className="flex flex-col gap-3">
+            <label className="flex flex-col gap-1 text-lg font-semibold">
+              {t('movements.search')}
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={t('movements.searchHint')}
+                className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-lg font-normal"
+              />
+            </label>
+            <fieldset>
+              <legend className="mb-1 text-lg font-semibold">{t('movements.where')}</legend>
+              <div className="grid grid-cols-2 gap-2">
+                <Choice selected={allMonths} onClick={() => setParam('en', 'todos')}>{t('movements.allMonths')}</Choice>
+                <Choice selected={!allMonths} onClick={() => setParam('en', 'mes')}>Solo {monthLabel(month).slice(0, -5).toLowerCase()}</Choice>
+              </div>
+            </fieldset>
             <label className="flex flex-col gap-1 text-lg font-semibold">
               {t('movements.category')}
               <select
                 value={categoryId ?? ''}
                 onChange={(e) => setParam('cat', e.target.value || null)}
-                className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-lg font-normal"
+                className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-lg font-normal"
               >
                 <option value="">{t('movements.allCategories')}</option>
                 {categories.map((c) => (
@@ -187,30 +265,7 @@ export function MovementsScreen() {
                 ))}
               </select>
             </label>
-            <label className="flex flex-col gap-1 text-lg font-semibold">
-              {t('movements.search')}
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder={t('movements.searchHint')}
-                className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-lg font-normal"
-              />
-            </label>
           </div>
-        )}
-      </section>
-
-      <section aria-live="polite" className="flex flex-col gap-2 rounded-2xl bg-white p-4 text-lg ring-1 ring-stone-200">
-        {moves === null ? (
-          <p>…</p>
-        ) : shown.length === 0 ? (
-          <p>{narrowed ? t('movements.noMatch') : t('stats.noMovements')}</p>
-        ) : (
-          <p className="font-semibold">
-            {category ? `${category.icon ?? ''} ${category.name}: `.trimStart() : ''}
-            {listTotalText(shown, filter)}
-          </p>
         )}
         {narrowed && (
           <button
@@ -220,7 +275,7 @@ export function MovementsScreen() {
               setMoreFilters(false);
               setParams(month === thisMonth ? {} : { mes: month }, { replace: true });
             }}
-            className="min-h-12 self-start rounded-xl border-2 border-stone-400 bg-white px-4 font-semibold"
+            className="min-h-12 self-start rounded-xl border-2 border-stone-400 bg-surface px-4 font-semibold"
           >
             ✖️ {t('movements.clear')}
           </button>
@@ -256,6 +311,11 @@ export function MovementsScreen() {
           </ul>
         </section>
       ))}
+      {shown.length > limit && (
+        <button type="button" onClick={() => setLimit(limit + PAGE)} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-5 text-xl font-semibold">
+          {t('movements.showOlder')}
+        </button>
+      )}
     </div>
   );
 }
@@ -285,7 +345,7 @@ function MovementRow({
   const icon = kind === 'transfer' ? '🔁' : (m.icon ?? (kind === 'income' ? '💰' : '🛒'));
   const detailsId = `detalle-${m.id}`;
   return (
-    <li id={`mov-${m.id}`} className={`rounded-2xl bg-white ring-1 ${open ? 'ring-2 ring-emerald-800' : 'ring-stone-200'}`}>
+    <li id={`mov-${m.id}`} className={`rounded-2xl bg-surface ring-1 ${open ? 'ring-2 ring-emerald-800' : 'ring-stone-200'}`}>
       <button
         type="button"
         onClick={onToggle}
@@ -369,13 +429,13 @@ function MovementRow({
                 <button type="button" onClick={onDelete} className="min-h-14 rounded-xl bg-red-800 px-3 text-lg font-bold text-white">
                   {t('stats.deleteYes')}
                 </button>
-                <button type="button" onClick={onCancelDelete} className="min-h-14 rounded-xl border-2 border-stone-400 bg-white px-3 text-lg font-semibold">
+                <button type="button" onClick={onCancelDelete} className="min-h-14 rounded-xl border-2 border-stone-400 bg-surface px-3 text-lg font-semibold">
                   {t('stats.deleteNo')}
                 </button>
               </div>
             </div>
           ) : (
-            <button type="button" onClick={onAskDelete} className="min-h-12 self-start rounded-xl border-2 border-stone-400 bg-white px-4 font-semibold">
+            <button type="button" onClick={onAskDelete} className="min-h-12 self-start rounded-xl border-2 border-stone-400 bg-surface px-4 font-semibold">
               🗑️ {t('stats.delete')}
             </button>
           )}

@@ -32,7 +32,7 @@ export function CardScreen() {
     <div className="flex flex-col gap-6">
       <h1 className="text-3xl font-bold">💳 {card.account.name}</h1>
 
-      <section className="flex flex-col gap-1 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
+      <section className="flex flex-col gap-1 rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-stone-200">
         <p className="text-lg text-stone-700">Debes hoy</p>
         <BigAmount text={formatMoney(card.debt)} />
         {card.available !== null && (
@@ -82,7 +82,7 @@ export function CardScreen() {
       <BigLink to={`/mover?a=${card.account.id}`} icon="💸" label="Pagar mi tarjeta" primary />
 
       {s && (
-        <dl className="flex flex-col gap-2 rounded-2xl bg-white p-4 text-lg ring-1 ring-stone-200">
+        <dl className="flex flex-col gap-2 rounded-2xl bg-surface p-4 text-lg ring-1 ring-stone-200">
           <div className="money-row">
             <dt>Último corte</dt>
             <dd className="font-semibold">{longDate(s.cut)}</dd>
@@ -120,7 +120,7 @@ export function CardScreen() {
         ) : (
           <ul className="flex flex-col gap-3">
             {card.msi.map((m) => (
-              <li key={m.transactionId} className="flex flex-col gap-2 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+              <li key={m.transactionId} className="flex flex-col gap-2 rounded-2xl bg-surface p-4 ring-1 ring-stone-200">
                 <span className="money-row text-lg">
                   <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{m.description}</span>
                   <span className="font-bold">{formatMoney(m.amount)}</span>
