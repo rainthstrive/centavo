@@ -257,6 +257,12 @@ export const migrations: string[] = [
     created_at      TEXT NOT NULL
   );
   `,
+  // 15: categorías propias. `archived` la esconde al anotar sin tocar lo ya anotado; `base_name` es el nombre con el
+  // que venía de fábrica (solo si se renombró), para que recibos, facturas y CSV la sigan encontrando.
+  `
+  ALTER TABLE categories ADD COLUMN archived INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE categories ADD COLUMN base_name TEXT;
+  `,
 ];
 
 /** Aplica las migraciones pendientes usando PRAGMA user_version como contador. */

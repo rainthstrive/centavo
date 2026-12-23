@@ -146,7 +146,7 @@ export function SummaryScreen() {
                   <span className="font-bold">{formatMoney(l.spent)}</span>
                 </span>
                 <span aria-hidden="true" className="relative block h-4 rounded-full bg-stone-200">
-                  <span className={`absolute inset-y-0 left-0 rounded-full ${b?.bar ?? 'bg-emerald-700'}`} style={{ width: `${fill * 100}%` }} />
+                  <span className={`bar-grow absolute inset-y-0 left-0 rounded-full ${b?.bar ?? 'bg-emerald-700'}`} style={{ width: `${fill * 100}%` }} />
                 </span>
                 {b && <span className={`text-lg ${b.textClass}`}>{b.text}</span>}
                 <span className="flex flex-wrap gap-x-6 gap-y-1">
@@ -241,7 +241,7 @@ function TrendBar({ value, max, className }: { value: number; max: number; class
   return (
     <span aria-hidden="true" className="flex items-center gap-2">
       <span className="relative block h-3 min-w-8 flex-1 rounded-full bg-stone-100">
-        <span className={`absolute inset-y-0 left-0 rounded-full ${className}`} style={{ width: `${(value / max) * 100}%` }} />
+        <span className={`bar-grow absolute inset-y-0 left-0 rounded-full ${className}`} style={{ width: `${(value / max) * 100}%` }} />
       </span>
       <span className="min-w-0 text-right text-base tabular-nums [overflow-wrap:anywhere]">{formatMoney(value)}</span>
     </span>

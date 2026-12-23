@@ -67,6 +67,7 @@ export function BillDetailScreen() {
     toast({
       message: `${t('bill.paid')}: ${formatMoney(amount)}. ${t('bill.next')}: ${next ? longDate(next.nextDue) : ''}`,
       onUndo: () => undo(paymentId),
+      success: 'done',
     });
     await syncBillReminders(db, today());
   }
@@ -157,7 +158,7 @@ export function BillDetailScreen() {
                 <span className="font-bold">{formatMoney(p.amount)}</span>
               </div>
               <div aria-hidden="true" className="mt-2 h-3 rounded-full bg-stone-200">
-                <div className="h-3 rounded-full bg-emerald-700" style={{ width: `${(p.amount / max) * 100}%` }} />
+                <div className="bar-grow h-3 rounded-full bg-emerald-700" style={{ width: `${(p.amount / max) * 100}%` }} />
               </div>
             </li>
           ))}

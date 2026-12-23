@@ -31,6 +31,75 @@ body {
   }
 }
 
+/* Lo mismo cuando la persona apaga las animaciones en Más (effects.ts). */
+[data-motion='off'] * {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* Los botones se hunden un poco al tocarlos: se siente que respondieron, aunque lo siguiente tarde. */
+@layer base {
+  button,
+  a {
+    transition:
+      transform 120ms ease-out,
+      background-color 120ms ease-out,
+      border-color 120ms ease-out;
+  }
+
+  button:active,
+  a:active {
+    transform: scale(0.97);
+  }
+}
+
+/* Cada pantalla entra con un movimiento corto. Sin `transform` al final, para no afectar a lo que va fijo. */
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+.screen-in {
+  animation: screen-in 180ms ease-out;
+}
+
+/* Barras de avance y de gasto: crecen desde la izquierda al aparecer. */
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.bar-grow {
+  transform-origin: left;
+  animation: bar-grow 500ms ease-out;
+}
+
+/* El dibujo de la categoría que se acaba de elegir da un saltito. */
+@keyframes pop {
+  40% {
+    transform: scale(1.25);
+  }
+}
+
+.pop {
+  animation: pop 220ms ease-out;
+}
+
+/* La palomita de «guardado» se dibuja dentro del aviso. El trazo mide 24. */
+@keyframes check-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+
+.check-draw {
+  stroke-dasharray: 24;
+  animation: check-draw 350ms 120ms ease-out backwards;
+}
+
 /* Entrada suave de los avisos breves (Toast.tsx); con «menos movimiento» se apaga arriba. */
 @keyframes toast-in {
   from {

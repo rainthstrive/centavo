@@ -32,6 +32,8 @@ import { WealthScreen } from './screens/WealthScreen';
 import { InvoiceScreen } from './screens/InvoiceScreen';
 import { TaxWorksheetScreen } from './screens/TaxWorksheetScreen';
 import { MoreScreen } from './screens/MoreScreen';
+import { CategoriesScreen } from './screens/CategoriesScreen';
+import { CategoryEditScreen } from './screens/CategoryEditScreen';
 import { ToolsScreen } from './screens/ToolsScreen';
 
 /**
@@ -58,6 +60,9 @@ export function App() {
             <Route path="impuestos/hoja" element={<TaxWorksheetScreen />} />
             <Route path="mas" element={<MoreScreen />} />
             <Route path="mas/herramientas" element={<ToolsScreen />} />
+            <Route path="categorias" element={<CategoriesScreen />} />
+            <Route path="categorias/nueva" element={<CategoryEditScreen />} />
+            <Route path="categorias/:id" element={<CategoryEditScreen />} />
             <Route path="respaldo" element={<BackupScreen />} />
             <Route path="tarjeta/:id" element={<CardScreen />} />
             <Route path="mover" element={<TransferScreen />} />

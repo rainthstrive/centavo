@@ -44,7 +44,7 @@ export function TransferScreen() {
     if (!amount || !from || !to || bad.to) return;
     const id = await addTransfer(db, { fromAccountId: from, toAccountId: to, amount, date: today() });
     const name = (id: string) => accounts?.find((a) => a.id === id)?.name ?? '';
-    toast({ message: `Listo: pasaste ${formatMoney(amount)} de ${name(from)} a ${name(to)}.`, onUndo: () => undo(id) });
+    toast({ message: `Listo: pasaste ${formatMoney(amount)} de ${name(from)} a ${name(to)}.`, onUndo: () => undo(id), success: 'done' });
     setAmountText('');
     void syncBillReminders(db, today());
     await load();

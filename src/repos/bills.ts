@@ -2,6 +2,7 @@ import { dueStatus, firstDueDate, nextDueDate, type DueStatus } from '../bills/d
 import { newId } from '../db/id';
 import type { Db } from '../db/types';
 import type { Cents } from '../money/money';
+import { categoryIdByBaseName } from './categories';
 
 /**
  * Recibos de servicios (luz, agua, gas, internet, teléfono) y sus pagos.
@@ -43,9 +44,7 @@ export async function addBill(db: Db, b: NewBill, today: string, now = new Date(
   if (!b.name.trim()) throw new Error('El recibo necesita un nombre');
   if (!Number.isInteger(b.dueDay) || b.dueDay < 1 || b.dueDay > 31) throw new Error('Día de pago inválido');
   const preset = billPresets.find((p) => p.kind === b.kind);
-  const [category] = await db.query<{ id: string }>('SELECT id FROM categories WHERE name = ? LIMIT 1', [
-    preset?.category ?? 'Otros gastos',
-  ]);
+  const categoryId = await categoryIdByBaseName(db, 'expense', preset?.category ?? 'Otros gastos');
   const id = newId();
   await db.run(
     `INSERT INTO bills (id, name, kind, category_id, account_id, contract_number, frequency_months,
@@ -55,7 +54,7 @@ export async function addBill(db: Db, b: NewBill, today: string, now = new Date(
       id,
       b.name.trim(),
       b.kind,
-      category?.id ?? null,
+      categoryId,
       b.accountId ?? null,
       b.contractNumber?.trim() || null,
       b.frequencyMonths,

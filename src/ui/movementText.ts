@@ -62,7 +62,7 @@ export interface MovementDay {
 const weekdays = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
 /** El día anterior a `iso` ('YYYY-MM-DD'), en el mismo formato. */
-function dayBefore(iso: string): string {
+export function dayBefore(iso: string): string {
   const d = new Date(`${iso}T12:00:00`);
   d.setDate(d.getDate() - 1);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

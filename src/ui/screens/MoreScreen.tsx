@@ -10,20 +10,23 @@ import { toolInfo } from '../toolText';
 import { useTools } from '../ToolsContext';
 import { today } from '../useMonth';
 import { Choice } from '../Choice';
+import { getEffects, playSound, setEffect, type Effect, type Effects } from '../effects';
+import { Switch } from '../Switch';
 import { getTextSize, setTextSize, textSizes, type TextSize } from '../textSize';
 
 /**
  * Pantalla Más (`#/mas`): todo lo que no es de todos los días. Así Inicio se queda con lo diario
  * (cuánto tienes, Gasté, Me llegó dinero y lo pendiente) y no crece con cada función nueva.
  * Arriba lo que cualquiera usa de vez en cuando; luego las herramientas encendidas, y al final el botón
- * para encender o apagar herramientas y el tamaño de letra. Quien empieza de cero solo ve tres renglones, ese botón
- * y el tamaño de letra.
+ * para encender o apagar herramientas, el tamaño de letra y los interruptores de animaciones y sonidos. Quien empieza
+ * de cero solo ve cuatro renglones, ese botón y los ajustes.
  */
 export function MoreScreen() {
   const db = useDb();
   const tools = useTools();
   const [details, setDetails] = useState<Partial<Record<ToolId, string>>>({});
   const [backupDetail, setBackupDetail] = useState<string | undefined>();
+  const [effects, setEffects] = useState<Effects | null>(null);
   const [size, setSize] = useState<TextSize | null>(null);
 
   useEffect(() => {
@@ -33,10 +36,19 @@ export function MoreScreen() {
     });
     taxHomeDetail(db, today()).then((text) => text && setDetails((d) => ({ ...d, taxes: text })));
     getTextSize(db).then(setSize);
+    getEffects(db).then(setEffects);
     backupDue(db).then(({ due, days }) => {
       if (due) setBackupDetail(days === null ? 'Todavía no haces un respaldo' : `Tu último respaldo fue hace ${days} días`);
     });
   }, [db]);
+
+  /** Enciende o apaga las animaciones o los sonidos. Al encender los sonidos toca uno, para que sepa cómo suenan. */
+  async function flip(effect: Effect) {
+    const on = !effects![effect];
+    setEffects({ ...effects!, [effect]: on });
+    await setEffect(db, effect, on);
+    if (effect === 'sounds' && on) void playSound('done');
+  }
 
   const enabled = TOOL_IDS.filter((id) => tools[id]);
   return (
@@ -45,6 +57,7 @@ export function MoreScreen() {
       <div className="flex flex-col gap-4">
         <BigLink to="/cuentas" icon="🏦" label={t('home.accounts')} detail="Efectivo, banco y tarjetas" detailTone="info" />
         <BigLink to="/fijos" icon="🔄" label={t('recurring.title')} detail="Sueldo, pensión, renta: Centavo los anota solo" detailTone="info" />
+        <BigLink to="/categorias" icon="🏷️" label={t('categories.title')} detail="Agrega las tuyas o esconde las que no usas" detailTone="info" />
         <BigLink to="/respaldo" icon="🛟" label={t('home.backup')} detail={backupDetail ?? 'Para no perder tus datos si cambias de teléfono'} detailTone={backupDetail ? 'warn' : 'info'} />
       </div>
       {enabled.length > 0 && (
@@ -74,6 +87,13 @@ export function MoreScreen() {
             ))}
           </div>
         </fieldset>
+      )}
+      {effects && (
+        <section aria-labelledby="movimiento-y-sonido" className="flex flex-col gap-3">
+          <h2 id="movimiento-y-sonido" className="text-2xl font-bold">Animaciones y sonidos</h2>
+          <Switch on={effects.animations} label="Animaciones" detail="Movimientos cortos al tocar y al cambiar de pantalla" states={['Encendidas', 'Apagadas']} onClick={() => void flip('animations')} />
+          <Switch on={effects.sounds} label="Sonidos" detail="Un tono suave al guardar, pagar o deshacer" states={['Encendidos', 'Apagados']} onClick={() => void flip('sounds')} />
+        </section>
       )}
     </div>
   );

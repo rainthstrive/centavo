@@ -23,7 +23,11 @@ import { budgetAlert } from '../budgetText';
 import { useDb } from '../DbContext';
 import { MoneyInput } from '../MoneyInput';
 import { useFixedBarHeight, useToast } from '../Toast';
+import { lessMotion } from '../effects';
+import { clearDraft, keepDraft, peekDraft, type When } from '../movementDraft';
+import { dayBefore, dayLabel } from '../movementText';
 import { today } from '../useMonth';
+import { getSetting, setSetting } from '../../repos/settings';
 import { syncBillReminders } from '../../bills/sync';
 import { lastCategoryFor, recentPayees, recentTags } from '../../repos/labels';
 
@@ -52,9 +56,12 @@ const text: Record<Kind, Record<'title' | 'amount' | 'category' | 'categoryError
   },
 };
 
-/** Desplazamiento suave, salvo que la persona pidió menos movimiento en su teléfono. */
+/** Desplazamiento suave, salvo que la persona no quiera animaciones. */
 const smoothScroll = (): ScrollBehavior =>
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  lessMotion() ? 'auto' : 'smooth';
+
+/** Ajuste con la última cuenta usada; una para gastos y otra para ingresos. */
+const lastAccountKey = (kind: Kind) => `lastAccount.${kind}`;
 
 /** Pantalla "Gasté" (`#/gasto`). */
 export const ExpenseScreen = () => <MovementScreen kind="expense" />;
@@ -101,30 +108,37 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
   /** Los filtros que tenía Mis movimientos al tocar «Editar», para regresar a la misma lista. */
   const listSearch: string = linkState?.search ?? '';
   const k = text[kind];
+  /** Lo que había escrito antes de ir a crear una categoría, si viene de ahí. */
+  const [draft] = useState(() => (editing ? null : peekDraft(kind)));
   const [categories, setCategories] = useState<Category[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
-  const [amountText, setAmountText] = useState(() => (editing ? amountInput(editing.parts.reduce((sum, p) => sum + p.amount, 0)) : ''));
-  const [categoryId, setCategoryId] = useState<string | null>(editing?.parts[0]?.categoryId ?? null);
-  const [accountId, setAccountId] = useState<string | null>(editing?.accountId ?? null);
-  /** Al registrar siempre es hoy; solo se puede cambiar al editar. */
-  const [date, setDate] = useState(editing?.date ?? '');
+  const [amountText, setAmountText] = useState(() => (editing ? amountInput(editing.parts.reduce((sum, p) => sum + p.amount, 0)) : (draft?.amountText ?? '')));
+  const [categoryId, setCategoryId] = useState<string | null>(editing?.parts[0]?.categoryId ?? draft?.categoryId ?? null);
+  const [accountId, setAccountId] = useState<string | null>(editing?.accountId ?? draft?.accountId ?? null);
+  /** Al registrar casi siempre es hoy; «Ayer» está a un toque y «Otro día» abre la fecha. Al editar se ve la fecha. */
+  const [when, setWhen] = useState<When>(editing ? 'other' : (draft?.when ?? 'today'));
+  const [date, setDate] = useState(editing?.date ?? draft?.date ?? '');
   const [note, setNote] = useState(editing?.note ?? '');
   const [errors, setErrors] = useState<{ amount?: boolean; category?: boolean; date?: boolean }>({});
-  const [msiMonths, setMsiMonths] = useState<number | null>(editing?.msiMonths ?? null);
+  const [msiMonths, setMsiMonths] = useState<number | null>(editing?.msiMonths ?? draft?.msiMonths ?? null);
   /** Partes de otras categorías cuando se divide el gasto (vacío = no se divide). */
   const [splitRows, setSplitRows] = useState<SplitRow[]>(() =>
-    (editing?.parts.slice(1) ?? []).map((p) => ({ categoryId: p.categoryId ?? '', amountText: amountInput(p.amount) })),
+    editing
+      ? editing.parts.slice(1).map((p) => ({ categoryId: p.categoryId ?? '', amountText: amountInput(p.amount) }))
+      : (draft?.splitRows ?? []),
   );
   const [splitTried, setSplitTried] = useState(false);
-  const [payee, setPayee] = useState(editing?.payee ?? '');
+  const [payee, setPayee] = useState(editing?.payee ?? draft?.payee ?? '');
   const [payees, setPayees] = useState<string[]>([]);
   const [suggested, setSuggested] = useState<string | null>(null);
-  const [showTag, setShowTag] = useState(!!editing?.tag);
+  const [showTag, setShowTag] = useState(!!(editing?.tag || draft?.tag));
   /** Lugar, dividir y etiqueta van cerrados: casi nunca se usan y alargaban la pantalla. */
-  const [showMore, setShowMore] = useState(!!editing && (!!editing.payee || !!editing.tag || editing.parts.length > 1));
+  const [showMore, setShowMore] = useState(
+    editing ? !!editing.payee || !!editing.tag || editing.parts.length > 1 : (draft?.showMore ?? false),
+  );
   /** La cuenta se muestra en una línea («Pagaste con: Efectivo») y se abre la lista solo para cambiarla. */
   const [pickAccount, setPickAccount] = useState(false);
-  const [tag, setTag] = useState(editing?.tag ?? '');
+  const [tag, setTag] = useState(editing?.tag ?? draft?.tag ?? '');
   const [tags, setTags] = useState<string[]>([]);
   const ids = useId();
   const amountRef = useRef<HTMLInputElement>(null);
@@ -144,7 +158,7 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
 
   // Si ya compraste ahí antes, elegimos la misma categoría, salvo que ya hayas elegido otra tú.
   // Al editar cuenta como elegida: corregir el lugar no debe cambiar la categoría sin avisar.
-  const [picked, setPicked] = useState(!!editing);
+  const [picked, setPicked] = useState(!!editing || !!draft?.categoryId);
   useEffect(() => {
     const name = payee.trim();
     if (!name || picked) return;
@@ -161,13 +175,21 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
   }, [db, kind, payee, picked]);
 
   useEffect(() => {
+    // El borrador ya se copió a la pantalla; se olvida para que no aparezca otra vez la próxima vez.
+    clearDraft();
     loadLabels();
-    listCategories(db, editing?.categoryKind ?? kind).then(setCategories);
+    // Al editar, una categoría escondida que ya usa este gasto se ofrece también, para no perderla de vista.
+    const used = new Set(editing?.parts.map((p) => p.categoryId));
+    listCategories(db, editing?.categoryKind ?? kind, { includeArchived: true }).then((list) =>
+      setCategories(list.filter((c) => !c.archived || used.has(c.id))),
+    );
     listAccounts(db).then(async (list) => {
       // Un gasto viejo puede ser de una cuenta que ya se quitó: se ofrece también, para no moverlo de cuenta sin querer.
       const own = editing && !list.some((a) => a.id === editing.accountId) ? await getAccount(db, editing.accountId) : undefined;
       setAccounts(own ? [...list, own] : list);
-      setAccountId((current) => current ?? list[0]?.id ?? null);
+      // Empieza en la cuenta de la última vez, si todavía está en la lista.
+      const last = editing ? null : await getSetting(db, lastAccountKey(kind));
+      setAccountId((current) => current ?? list.find((a) => a.id === last)?.id ?? list[0]?.id ?? null);
     });
   }, [db, kind, editing]);
 
@@ -176,6 +198,14 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
 
   /** El último día que se puede elegir: hoy, o el que ya tenía si venía con fecha futura (por ejemplo, del banco). */
   const maxDate = editing && editing.date > today() ? editing.date : today();
+  /** El día elegido, 'YYYY-MM-DD'; vacío si falta escribirlo. */
+  const chosenDate = when === 'today' ? today() : when === 'yesterday' ? dayBefore(today()) : date;
+
+  /** Va a crear una categoría guardando lo escrito, para seguir donde iba al regresar. */
+  function newCategory() {
+    keepDraft({ kind, amountText, categoryId, accountId, when, date, payee, tag, msiMonths, splitRows, showMore });
+    navigate(`/categorias/nueva?regresar=1${kind === 'income' ? '&tipo=ingresos' : ''}`);
+  }
 
   /** Vuelve a Mis movimientos con los mismos filtros, abierto en el movimiento que se estaba editando. */
   function backToList(id: string, month: string, saved?: Parameters<typeof movementsReturn>[0]['saved']) {
@@ -229,7 +259,7 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
   async function save(e: FormEvent) {
     e.preventDefault();
     const amount = parseAmount(amountText);
-    const badDate = !!editing && (!date || date > maxDate);
+    const badDate = !chosenDate || chosenDate > maxDate;
     setErrors({ amount: !amount, category: !categoryId, date: badDate });
     // El botón de guardar siempre está a la vista; si falta algo, llevamos a la persona justo ahí.
     if (!amount) {
@@ -237,6 +267,8 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
       return;
     }
     if (!categoryId) {
+      // Cierra el teclado, que si no taparía justo lo que falta elegir.
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
       categoryRef.current?.scrollIntoView({ behavior: smoothScroll(), block: 'start' });
       return;
     }
@@ -246,8 +278,12 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
     }
     if (!accountId) return;
     if (editing) return saveEdit(editing, amount, categoryId, accountId);
-    const day = today();
+    const day = chosenDate;
     const month = day.slice(0, 7);
+    // El límite es del mes en curso: avisar por un gasto de otro mes solo confundiría.
+    const checkLimit = kind === 'expense' && month === today().slice(0, 7);
+    /** «ayer» o la fecha, solo si no fue hoy, para confirmar en qué día quedó. */
+    const onDay = day === today() ? '' : `, ${dayLabel(day, today()).toLowerCase()}`;
     if (splitRows.length > 0) {
       // Gasto dividido: a la categoría elegida arriba le queda lo que no se repartió en las partes.
       setSplitTried(true);
@@ -256,27 +292,33 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
       const splitId = await addSplitExpense(db, { accountId, date: day, payee, tag, parts: split.parts });
       const name = (id: string) => categories.find((c) => c.id === id)?.name ?? '';
       const alerts = [];
-      for (const p of split.parts) {
+      for (const p of checkLimit ? split.parts : []) {
         const a = budgetAlert(await budgetFor(db, p.categoryId, month));
         if (a) alerts.push(a);
       }
       toast({
-        message: `${t(k.saved)}: ${formatMoney(amount)}, dividido en ${split.parts.map((p) => `${name(p.categoryId)} ${formatMoney(p.amount)}`).join(', ')}.${alerts.length ? ` ${alerts.join(' ')}` : ''}`,
+        message: `${t(k.saved)}: ${formatMoney(amount)}${onDay}, dividido en ${split.parts.map((p) => `${name(p.categoryId)} ${formatMoney(p.amount)}`).join(', ')}.${alerts.length ? ` ${alerts.join(' ')}` : ''}`,
         onUndo: () => undo({ split: true, id: splitId }),
+        success: 'expense',
       });
     } else {
       const movement = { accountId, categoryId, amount, date: day, payee, tag };
       const id = kind === 'expense' ? await addExpense(db, movement) : await addIncome(db, movement);
       const months = kind === 'expense' && isCredit ? msiMonths : null;
       if (months) await setMsi(db, id, months);
-      const alert = kind === 'expense' ? budgetAlert(await budgetFor(db, categoryId, month)) : null;
+      const alert = checkLimit ? budgetAlert(await budgetFor(db, categoryId, month)) : null;
       toast({
-        message: `${t(k.saved)}: ${formatMoney(amount)}${months ? ` a ${months} meses sin intereses` : ''}.${alert ? ` ${alert}` : ''}`,
+        message: `${t(k.saved)}: ${formatMoney(amount)}${months ? ` a ${months} meses sin intereses` : ''}${onDay}.${alert ? ` ${alert}` : ''}`,
         onUndo: () => undo({ split: false, id }),
+        success: kind,
       });
     }
+    void setSetting(db, lastAccountKey(kind), accountId);
     setSplitRows([]);
     setSplitTried(false);
+    // El siguiente vuelve a ser de hoy: dejar «Ayer» puesto haría anotar mal los que siguen.
+    setWhen('today');
+    setDate('');
     setAmountText('');
     setCategoryId(null);
     setSuggested(null);
@@ -307,6 +349,27 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
   const split = checkSplit(total, categoryId, splitRows);
   const mainName = categories.find((c) => c.id === categoryId)?.name;
 
+  const dateField = (
+    <div className="flex flex-col gap-2">
+      <label htmlFor={`${ids}-date`} className="text-xl font-semibold">{t(editing ? 'edit.date' : 'when.pick')}</label>
+      <input
+        id={`${ids}-date`}
+        ref={dateRef}
+        type="date"
+        max={maxDate}
+        value={date}
+        onChange={(e) => {
+          setDate(e.target.value);
+          setErrors((er) => ({ ...er, date: false }));
+        }}
+        aria-invalid={errors.date || undefined}
+        aria-describedby={errors.date ? `${ids}-date-error` : undefined}
+        className="min-h-16 w-full min-w-0 rounded-2xl border-2 border-stone-400 bg-white px-4 text-xl"
+      />
+      {errors.date && <p id={`${ids}-date-error`} className="font-semibold text-red-800">{t('edit.dateError')}</p>}
+    </div>
+  );
+
   return (
     <form onSubmit={save} noValidate className="flex flex-col gap-6">
       <h1 className="text-3xl font-bold">{editing ? t(kind === 'expense' ? 'edit.expenseTitle' : 'edit.incomeTitle') : t(k.title)}</h1>
@@ -315,7 +378,7 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
         label={t(k.amount)}
         value={amountText}
         inputRef={amountRef}
-        autoFocus={!editing}
+        autoFocus={!editing && !draft}
         onChange={(v) => {
           setAmountText(v);
           setErrors((er) => ({ ...er, amount: false }));
@@ -324,26 +387,7 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
         error={errors.amount && t('expense.amountError')}
       />
 
-      {editing && (
-        <div className="flex flex-col gap-2">
-          <label htmlFor={`${ids}-date`} className="text-xl font-semibold">{t('edit.date')}</label>
-          <input
-            id={`${ids}-date`}
-            ref={dateRef}
-            type="date"
-            max={maxDate}
-            value={date}
-            onChange={(e) => {
-              setDate(e.target.value);
-              setErrors((er) => ({ ...er, date: false }));
-            }}
-            aria-invalid={errors.date || undefined}
-            aria-describedby={errors.date ? `${ids}-date-error` : undefined}
-            className="min-h-16 w-full min-w-0 rounded-2xl border-2 border-stone-400 bg-white px-4 text-xl"
-          />
-          {errors.date && <p id={`${ids}-date-error`} className="font-semibold text-red-800">{t('edit.dateError')}</p>}
-        </div>
-      )}
+      {editing && dateField}
 
       <fieldset ref={categoryRef} className="flex scroll-mt-6 flex-col gap-3">
         <legend className="mb-2 text-xl font-semibold">{t(k.category)}</legend>
@@ -370,14 +414,46 @@ function MovementScreen({ kind, editing }: { kind: Kind; editing?: EditableMovem
                   selected ? 'border-emerald-800 bg-emerald-50 font-bold' : 'border-stone-300 bg-white'
                 }`}
               >
-                <span aria-hidden="true" className="text-3xl">{c.icon}</span>
+                <span aria-hidden="true" className={`text-3xl ${selected ? 'pop' : ''}`}>{c.icon}</span>
                 <span className="min-w-0 max-w-full hyphens-auto [overflow-wrap:anywhere]">{c.name}</span>
                 {selected && <span className="sr-only"> (elegida)</span>}
               </button>
             );
           })}
+          {!editing && (
+            <button
+              type="button"
+              onClick={newCategory}
+              className="flex min-h-20 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-stone-400 bg-white px-1 py-2 text-center text-base leading-tight"
+            >
+              <span aria-hidden="true" className="text-3xl">➕</span>
+              {t('categories.other')}
+              <span className="sr-only"> categoría</span>
+            </button>
+          )}
         </div>
       </fieldset>
+
+      {!editing && (
+        <fieldset className="flex flex-col gap-3">
+          <legend className="mb-2 text-xl font-semibold">{t('edit.date')}</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {(['today', 'yesterday', 'other'] as const).map((w) => (
+              <Choice
+                key={w}
+                selected={when === w}
+                onClick={() => {
+                  setWhen(w);
+                  setErrors((er) => ({ ...er, date: false }));
+                }}
+              >
+                {t(`when.${w}`)}
+              </Choice>
+            ))}
+          </div>
+          {when === 'other' && dateField}
+        </fieldset>
+      )}
 
       {accounts.length > 1 &&
         (pickAccount ? (

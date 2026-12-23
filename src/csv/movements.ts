@@ -170,9 +170,12 @@ export async function planImport(db: Db, text: string, accountId: string): Promi
 
   const accounts = await listAccounts(db);
   const accountByName = new Map(accounts.map((a) => [norm(a.name), a.id]));
-  const categories = { expense: await listCategories(db, 'expense'), income: await listCategories(db, 'income') };
+  const categories = {
+    expense: await listCategories(db, 'expense', { includeArchived: true }),
+    income: await listCategories(db, 'income', { includeArchived: true }),
+  };
   const fallback = (kind: 'expense' | 'income'): Category =>
-    categories[kind].find((c) => c.name === (kind === 'expense' ? 'Otros gastos' : 'Otros ingresos')) ?? categories[kind].at(-1)!;
+    categories[kind].find((c) => c.baseName === (kind === 'expense' ? 'Otros gastos' : 'Otros ingresos')) ?? categories[kind].at(-1)!;
 
   // Lo que ya está, contado por clave, para no repetir movimientos al importar dos veces el mismo archivo.
   const existing = new Map<string, number>();
