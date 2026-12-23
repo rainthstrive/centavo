@@ -173,6 +173,8 @@ toca el campo y se ve. Si prefieres verlas siempre, apaga **Más** → **Ocultar
   otra cosa (dividir el gasto)**.
 - **Sacar del cajero** no es gasto: usa **Pasar dinero** del banco al efectivo. El gasto lo anotas cuando
   compras con ese efectivo.
+- **Para elegir una cuenta**, toca el renglón que dice cuál está puesta: salen primero las que más usas. Si no está,
+  toca **Ver todas mis cuentas**.
 - **Pausa un fijo** cuando no aplique (vacaciones del gimnasio) en lugar de borrarlo.
 - **No persigas el centavo exacto.** Si al final del mes tu efectivo no cuadra por $30, anota un gasto de «Otros» y
   sigue. Lo que importa es la tendencia.

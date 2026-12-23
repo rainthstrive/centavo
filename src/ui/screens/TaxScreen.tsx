@@ -21,6 +21,7 @@ import { syncBillReminders } from '../../bills/sync';
 import { estimateAnnual, pprRoom } from '../../tax/calc';
 import { taxYear, taxYears } from '../../tax/tables';
 import { BigLink } from '../BigButton';
+import { AccountPicker } from '../AccountPicker';
 import { useDb } from '../DbContext';
 import { fullDate } from '../goalText';
 import { MoneyInput } from '../MoneyInput';
@@ -348,12 +349,7 @@ function FilingSection({ record, estimate, onChange }: { record: TaxYearRecord; 
                     size="normal"
                   />
                   {accounts.length > 1 && (
-                    <label className="flex flex-col gap-2 text-xl font-semibold">
-                      ¿En qué cuenta?
-                      <select value={accountId} onChange={(e) => setAccountId(e.target.value)} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-xl font-normal">
-                        {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-                      </select>
-                    </label>
+                    <AccountPicker label="Llegó a" accounts={accounts} value={accountId} onPick={setAccountId} use="income" />
                   )}
                   <button type="submit" className="min-h-16 rounded-2xl bg-emerald-800 px-5 text-xl font-bold text-white">Guardar</button>
                   <button type="button" onClick={() => setOpen(null)} className={button}>Cancelar</button>

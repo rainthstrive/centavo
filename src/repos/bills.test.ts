@@ -3,8 +3,8 @@ import { openMemoryDb } from '../db/node';
 import { migrate } from '../db/migrations';
 import { seedIfEmpty } from '../db/seed';
 import type { Db } from '../db/types';
-import { listAccounts } from './accounts';
-import { addBill, archiveBill, listBills, listPayments, payBill, restoreBill, undoPayment } from './bills';
+import { addAccount, listAccounts } from './accounts';
+import { addBill, archiveBill, listBills, listPayments, payBill, restoreBill, suggestedBillAccount, undoPayment } from './bills';
 import { spendByCategory } from './transactions';
 
 let db: Db;
@@ -73,5 +73,17 @@ describe('recibos', () => {
     const id = await addBill(db, { kind: 'water', name: 'Agua', dueDay: 5, frequencyMonths: 1 }, today);
     await expect(payBill(db, { billId: id, amount: 0, accountId, paidDate: today })).rejects.toThrow();
     await expect(addBill(db, { kind: 'water', name: 'Agua', dueDay: 32, frequencyMonths: 1 }, today)).rejects.toThrow();
+  });
+});
+
+describe('suggestedBillAccount', () => {
+  it('propone la cuenta del recibo y luego la del último pago', async () => {
+    const bank = await addAccount(db, { name: 'Banco', type: 'debit', openingBalance: 0 });
+    const id = await addBill(db, { kind: 'water', name: 'Agua', dueDay: 15, frequencyMonths: 1, accountId }, today);
+    expect(await suggestedBillAccount(db, id)).toBe(accountId);
+    const payment = await payBill(db, { billId: id, amount: 200_00, accountId: bank, paidDate: today });
+    expect(await suggestedBillAccount(db, id)).toBe(bank);
+    await undoPayment(db, payment);
+    expect(await suggestedBillAccount(db, id)).toBe(accountId);
   });
 });
