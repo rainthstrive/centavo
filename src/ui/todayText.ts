@@ -44,6 +44,8 @@ export interface TodayInput {
   budgets: TodayBudget[];
   /** El primer pago que no alcanzaría este mes, según la predicción, o null. */
   shortfall: { date: string; names: string[] } | null;
+  /** Fijos con calendario propio a los que ya se les acabaron las fechas. */
+  outOfDates?: { id: string; name: string }[];
   /** Si toca respaldar y hace cuántos días fue el último (null = nunca). */
   backup: { due: boolean; days: number | null };
   /** Si toca sugerir agregar banco, tarjeta o sueldo (ver `shouldSuggestSetup`). */
@@ -94,6 +96,16 @@ export function todayAlerts(input: TodayInput): TodayAlert[] {
       detail: `Para ${joinNames(input.shortfall.names)}`,
       to: '/prevision',
       action: 'Ver',
+    });
+  }
+
+  for (const r of input.outOfDates ?? []) {
+    out.push({
+      key: `dates-${r.id}`,
+      title: `Faltan fechas de ${r.name}`,
+      detail: 'Ya pasó la última. Escribe las que siguen',
+      to: `/fijos/${r.id}`,
+      action: 'Agregar',
     });
   }
 

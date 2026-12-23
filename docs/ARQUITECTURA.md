@@ -74,6 +74,7 @@ nunca se edita una migración publicada.
 | 13 | `goal_investments` (qué inversión es para qué meta; una inversión, una sola meta) |
 | 14 | `invoices` (facturas CFDI importadas, por folio fiscal, con su gasto y su deducción) |
 | 15 | columnas `categories.archived` (escondida) y `categories.base_name` (nombre de fábrica de una renombrada) |
+| 16 | `recurring` rehecha: más formas de repetirse, columna `dates` y `next_date` que puede quedar vacía |
 
 Reglas de dominio que conviene saber, por tema.
 
@@ -93,7 +94,11 @@ Reglas de dominio que conviene saber, por tema.
 - **Pagos e ingresos fijos:** cada regla guarda `next_date`. Al abrir Inicio, `runDueRecurring` crea en una
   transacción por regla todos los movimientos con fecha hasta hoy (máximo 60) y avanza `next_date`. Deshacer borra
   los movimientos pero no regresa la fecha, así que no se vuelven a crear. Pausar y reanudar sigue desde hoy, sin
-  anotar lo de la pausa. Quitar la regla deja los movimientos que ya creó. La quincena es el 15 y el último día.
+  anotar lo de la pausa. Quitar la regla deja los movimientos que ya creó. La quincena (`biweekly`) es el
+  15 y el último día; `weekly` y `fortnightly` cuentan 7 o 14 días desde la fecha de `dates`; `calendar` solo toca en las
+  fechas de `dates`, porque un calendario de nómina mueve pagos por festivos y ninguna regla lo reproduce. Al pasar la
+  última, `next_date` queda en NULL, la predicción ya no cuenta ese ingreso y «Para hoy» pide las que siguen. Cambiar un
+  fijo el mismo día en que ya se anotó recalcula desde mañana, para no duplicarlo.
 - **Recibos:** pagar crea el movimiento y el pago en una sola transacción; deshacer quita ambos.
 - **Bienvenida:** el ajuste `onboarding` guarda el paso (`1` para qué, `2` efectivo, `3` meta o `done`) para retomar
   si se cierra la app; `onboarding.purposes` guarda lo elegido y enciende las herramientas («Ahorrar para algo»
@@ -313,6 +318,7 @@ Reglas de dominio que conviene saber, por tema.
      y sonidos (versión 0.17)
   9. ✅ Mis gastos y Mis movimientos más compactos, búsqueda en todos los meses y modo oscuro (versión 0.18)
   10. ✅ Cantidades y datos personales ocultos, con botón de ojo (versión 0.19)
+  12. ✅ Ingresos y pagos fijos cada semana, cada 14 días o con calendario propio (versión 0.22)
 - **Fase 3, ecosistema** (sin empezar; el alcance y el orden se deciden antes de arrancar):
   - Sincronización entre equipos sin servidor
   - Multimoneda

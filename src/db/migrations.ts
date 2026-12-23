@@ -263,6 +263,29 @@ export const migrations: string[] = [
   ALTER TABLE categories ADD COLUMN archived INTEGER NOT NULL DEFAULT 0;
   ALTER TABLE categories ADD COLUMN base_name TEXT;
   `,
+  // 16: fijos cada semana, cada 14 días o con un calendario de fechas. `dates` guarda fechas 'YYYY-MM-DD' separadas
+  // por comas: una de referencia (semana y 14 días) o todas las del calendario. `next_date` queda en NULL cuando el
+  // calendario se acaba. Se copia a una tabla nueva porque SQLite no deja cambiar un CHECK ni quitar un NOT NULL.
+  `
+  CREATE TABLE recurring_new (
+    id          TEXT PRIMARY KEY,
+    kind        TEXT NOT NULL CHECK (kind IN ('expense', 'income')),
+    name        TEXT NOT NULL,
+    amount      INTEGER NOT NULL CHECK (amount > 0),
+    account_id  TEXT NOT NULL REFERENCES accounts(id),
+    category_id TEXT NOT NULL REFERENCES categories(id),
+    frequency   TEXT NOT NULL CHECK (frequency IN ('monthly', 'biweekly', 'weekly', 'fortnightly', 'calendar')),
+    day         INTEGER NOT NULL DEFAULT 0 CHECK (day BETWEEN 0 AND 31),
+    dates       TEXT NOT NULL DEFAULT '',
+    next_date   TEXT,
+    active      INTEGER NOT NULL DEFAULT 1,
+    created_at  TEXT NOT NULL
+  );
+  INSERT INTO recurring_new (id, kind, name, amount, account_id, category_id, frequency, day, next_date, active, created_at)
+    SELECT id, kind, name, amount, account_id, category_id, frequency, day, next_date, active, created_at FROM recurring;
+  DROP TABLE recurring;
+  ALTER TABLE recurring_new RENAME TO recurring;
+  `,
 ];
 
 /** Aplica las migraciones pendientes usando PRAGMA user_version como contador. */

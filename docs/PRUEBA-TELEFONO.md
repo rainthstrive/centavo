@@ -76,6 +76,8 @@ Marca cada punto; si no sabes qué hace una función, [la guía de uso](GUIA-DE-
 
 - [ ] En Más → Mis cuentas, agrega una tarjeta con su deuda de hoy, día de corte y día de pago: "Mi tarjeta" dice cuánto pagar y para cuándo.
 - [ ] Con 2 meses de datos o más, en Inicio → Este mes sale "Si sigues así, a fin de mes…"; al tocar "¿Por qué?" se ve la cuenta y el día por día. Con menos, no sale (si la enciendes en Más → Más herramientas, se ve en Más → ¿Cómo voy a terminar el mes?).
+- [ ] Agrega un ingreso fijo con «En las fechas que yo diga»: escribe una fecha, toca «Llenar el año cada 14 días», cambia
+      una y guarda. En la lista, «Siguiente» dice la primera fecha que falta.
 - [ ] Agrega un pago fijo más grande de lo que tienes: Inicio dice en «Para hoy» "Ojo: el … no te alcanza" y, dos días
       antes, llega la notificación.
 

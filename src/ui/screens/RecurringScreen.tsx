@@ -32,7 +32,7 @@ export function RecurringScreen() {
     <div className="flex flex-col gap-6">
       <h1 className="text-3xl font-bold">Pagos e ingresos fijos</h1>
       <p className="text-xl">
-        Lo que entra o sale igual cada mes, como tu sueldo, la renta o una suscripción. Centavo lo anota solo el día que toca, y
+        Lo que entra o sale igual cada cierto tiempo, como tu sueldo, la renta o una suscripción. Centavo lo anota solo el día que toca, y
         siempre puedes deshacerlo.
       </p>
       {items && items.length === 0 && <p className="text-xl text-stone-700">Todavía no tienes ninguno.</p>}
@@ -49,9 +49,13 @@ export function RecurringScreen() {
                 <span className={`text-xl font-bold ${r.kind === 'income' ? 'text-emerald-900' : ''}`}>
                   {r.kind === 'income' ? 'Entra' : 'Sale'} {showMoney(r.amount)}
                 </span>
-                <span className="text-lg text-stone-700">{frequencyText(r.frequency, r.day)}</span>
+                <span className="text-lg text-stone-700">{frequencyText(r)}</span>
                 <span className="text-lg text-stone-700">
-                  {r.active ? `Siguiente: ${longDate(r.nextDate)}` : 'En pausa: no se anota'}
+                  {!r.active
+                    ? 'En pausa: no se anota'
+                    : r.nextDate
+                      ? `Siguiente: ${longDate(r.nextDate)}`
+                      : 'Ya no tiene fechas: agrega las que siguen'}
                 </span>
               </span>
               <span className="text-lg font-bold text-emerald-900 underline">Cambiar</span>
