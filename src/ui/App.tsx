@@ -3,7 +3,7 @@ import { DbProvider } from './DbContext';
 import { ToolsProvider } from './ToolsContext';
 import { Layout } from './Layout';
 import { HomeScreen } from './screens/HomeScreen';
-import { ExpenseScreen, IncomeScreen } from './screens/ExpenseScreen';
+import { EditMovementScreen, ExpenseScreen, IncomeScreen } from './screens/ExpenseScreen';
 import { TaxScreen } from './screens/TaxScreen';
 import { TaxSalaryScreen } from './screens/TaxSalaryScreen';
 import { TaxDeductionScreen } from './screens/TaxDeductionScreen';
@@ -80,6 +80,7 @@ export function App() {
             <Route path="prevision" element={<ForecastScreen />} />
             <Route path="resumen" element={<SummaryScreen />} />
             <Route path="movimientos" element={<MovementsScreen />} />
+            <Route path="movimientos/:id" element={<EditMovementScreen />} />
             <Route path="presupuesto" element={<BudgetListScreen />} />
             <Route path="presupuesto/:categoryId" element={<BudgetEditScreen />} />
           </Route>

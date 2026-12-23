@@ -1,6 +1,6 @@
 # Arquitectura de Centavo
 
-Decisiones tomadas desde el 11 de diciembre de 2026 y estado del código en la versión 0.15.0: fase 2 terminada y la
+Decisiones tomadas desde el 11 de diciembre de 2026 y estado del código en la versión 0.16.0: fase 2 terminada y la
 app simplificada (Inicio con una cifra, menú de cuatro, herramientas que se encienden en Más).
 
 ## Decisiones
@@ -113,6 +113,11 @@ Reglas de dominio que conviene saber, por tema.
   Borrar una parte desde Mis movimientos borra el gasto completo, y Deshacer lo regresa igual. Un gasto dividido no se
   puede marcar a meses sin intereses. En la pantalla, la categoría elegida arriba se queda con lo que no se repartió
   (`src/ui/split.ts`).
+- **Editar un gasto o ingreso** (`#/movimientos/:id`): es el formulario de Gasté ya lleno, más la fecha.
+  `updateMovement` actualiza las filas en lugar de borrarlas y crearlas, porque recibos, facturas, impuestos y meses
+  sin intereses apuntan a su id; también corrige la copia del importe y la fecha en `bill_payments` y `tax_years`.
+  Devuelve cómo estaba para Deshacer. Las transferencias no se editan: se borran y se vuelven a hacer. Editar un gasto
+  que vino de una factura no cambia su deducción.
 
 ### Metas, inversiones y patrimonio
 
@@ -278,6 +283,7 @@ Reglas de dominio que conviene saber, por tema.
      3 gastos, y tamaño de letra en Más
   6. ✅ Cantidades grandes que se acomodan con cualquier tamaño de letra (`BigAmount`, `money-row` y `list-card`
      en `src/index.css`); tamaño de letra Chico, Normal o Grande (versión 0.15)
+  7. ✅ Editar un gasto o ingreso ya registrado, desde Mis movimientos (versión 0.16)
 - **Fase 3, ecosistema** (sin empezar; el alcance y el orden se deciden antes de arrancar):
   - Sincronización entre equipos sin servidor
   - Multimoneda
