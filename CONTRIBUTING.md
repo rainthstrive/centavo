@@ -42,7 +42,7 @@ Gracias por ayudar. Estas reglas existen para que la app siga siendo segura, pri
 - Pruebas con facturas: usa las de `src/cfdi/testInvoice.ts` (RFC y UUID inventados); nunca una factura real.
 - Textos fijos: `src/i18n/es-MX.ts`. Frases con números: `src/ui/*Text.ts`, con su prueba.
 - Pantallas: `src/ui/screens/` (una por ruta, registradas en `src/ui/App.tsx`); componentes compartidos
-  (`BigLink`, `Choice`, `MoneyInput`) en `src/ui/`; los avisos breves («Gasto guardado», con Deshacer) con `useToast()` de `src/ui/Toast.tsx`.
+  (`BigLink`, `Choice`, `MoneyInput`, y `AccountPicker` para elegir una cuenta) en `src/ui/`; los avisos breves («Gasto guardado», con Deshacer) con `useToast()` de `src/ui/Toast.tsx`.
 
 Si es tu primera vez, empieza por [docs/GUIA-DEL-CODIGO.md](docs/GUIA-DEL-CODIGO.md).
 

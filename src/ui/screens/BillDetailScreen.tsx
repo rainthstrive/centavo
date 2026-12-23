@@ -13,11 +13,13 @@ import {
   getBill,
   listPayments,
   payBill,
+  suggestedBillAccount,
   undoPayment,
   type BillOverview,
   type BillPayment,
 } from '../../repos/bills';
 import { describeDue } from '../billStatus';
+import { AccountPicker } from '../AccountPicker';
 import { useDb } from '../DbContext';
 import { useToast } from '../Toast';
 import { today } from '../useMonth';
@@ -52,9 +54,9 @@ export function BillDetailScreen() {
 
   useEffect(() => {
     load(true);
-    listAccounts(db).then((list) => {
+    Promise.all([listAccounts(db), suggestedBillAccount(db, id)]).then(([list, suggested]) => {
       setAccounts(list);
-      setAccountId((cur) => cur ?? list[0]?.id ?? null);
+      setAccountId((cur) => cur ?? list.find((a) => a.id === suggested)?.id ?? list[0]?.id ?? null);
     });
   }, [db, id]);
 
@@ -64,7 +66,7 @@ export function BillDetailScreen() {
     const amount = parseAmount(amountText);
     setAmountError(!amount);
     if (!amount || !bill || !accountId) return;
-    const paymentId = await payBill(db, { billId: bill.id, amount, accountId: bill.accountId ?? accountId, paidDate: today() });
+    const paymentId = await payBill(db, { billId: bill.id, amount, accountId, paidDate: today() });
     const next = await load(true);
     toast({
       message: `${t('bill.paid')}: ${showMoney(amount)}. ${t('bill.next')}: ${next ? longDate(next.nextDue) : ''}`,
@@ -131,19 +133,8 @@ export function BillDetailScreen() {
         <p id={`${amountId}-hint`} className={amountError ? 'font-semibold text-red-900' : 'text-stone-600'}>
           {amountError ? t('expense.amountError') : t('bill.amountHint')}
         </p>
-        {accounts.length > 1 && !bill.accountId && (
-          <label className="flex flex-col gap-2 text-xl font-semibold">
-            {t('bill.account')}
-            <select
-              value={accountId ?? ''}
-              onChange={(e) => setAccountId(e.target.value)}
-              className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-xl font-normal"
-            >
-              {accounts.map((a) => (
-                <option key={a.id} value={a.id}>{a.name}</option>
-              ))}
-            </select>
-          </label>
+        {accounts.length > 1 && (
+          <AccountPicker label={t('bill.account')} accounts={accounts} value={accountId} onPick={setAccountId} use="expense" />
         )}
         <button type="submit" className="min-h-16 rounded-2xl bg-emerald-800 px-5 text-2xl font-bold text-white">
           {t('bill.pay')}

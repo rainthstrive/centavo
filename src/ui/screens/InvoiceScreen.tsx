@@ -9,6 +9,7 @@ import type { DeductionKind } from '../../tax/calc';
 import type { TuitionLevel } from '../../tax/tables';
 import { BigLink } from '../BigButton';
 import { Choice } from '../Choice';
+import { AccountPicker } from '../AccountPicker';
 import { useDb } from '../DbContext';
 import { fullDate } from '../goalText';
 import { kindInfo, tuitionLevels, useTaxYear } from '../taxText';
@@ -167,12 +168,9 @@ export function InvoiceScreen() {
                 </Choice>
                 {asExpense && (
                   <div className="flex flex-col gap-3">
-                    <label className="flex flex-col gap-2 text-lg font-semibold">
-                      ¿De qué cuenta salió?
-                      <select value={accountId} onChange={(e) => setAccountId(e.target.value)} className={select}>
-                        {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-                      </select>
-                    </label>
+                    {accounts.length > 1 && (
+                      <AccountPicker label="Pagaste con" accounts={accounts} value={accountId} onPick={setAccountId} use="expense" />
+                    )}
                     <label className="flex flex-col gap-2 text-lg font-semibold">
                       ¿En qué fue?
                       <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className={select}>
