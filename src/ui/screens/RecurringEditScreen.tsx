@@ -15,6 +15,7 @@ import {
 import { fillFortnights, isDate, type Frequency } from '../../recurring/dates';
 import { weekdayName } from '../recurringText';
 import { Choice } from '../Choice';
+import { AccountPicker } from '../AccountPicker';
 import { useDb } from '../DbContext';
 import { MoneyInput } from '../MoneyInput';
 import { today } from '../useMonth';
@@ -214,14 +215,13 @@ export function RecurringEditScreen() {
       </fieldset>
 
       {accounts.length > 1 && (
-        <label className="flex flex-col gap-2 text-xl font-semibold">
-          {kind === 'income' ? '¿A qué cuenta llega?' : '¿De qué cuenta sale?'}
-          <select value={accountId ?? ''} onChange={(e) => setAccountId(e.target.value)} className={input}>
-            {accounts.map((a) => (
-              <option key={a.id} value={a.id}>{a.name}</option>
-            ))}
-          </select>
-        </label>
+        <AccountPicker
+          label={kind === 'income' ? 'Llega a' : 'Sale de'}
+          accounts={accounts}
+          value={accountId}
+          onPick={setAccountId}
+          use={kind}
+        />
       )}
 
       <fieldset className="flex flex-col gap-3">

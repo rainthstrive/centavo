@@ -6,15 +6,16 @@
  * Al escribir en la búsqueda se busca en todos los meses, salvo que se elija solo el que se está viendo.
  *
  * Se puede abrir ya filtrada desde la dirección: `?mes=2026-11`, `?ver=gastos|ingresos|cuentas`, `?cat=<id>`,
- * `?q=<búsqueda>` y `?en=mes|todos` (dónde buscar, si se eligió).
+ * `?cuenta=<id>`, * `?q=<búsqueda>` y `?en=mes|todos` (dónde buscar, si se eligió).
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { syncBillReminders } from '../../bills/sync';
 import { t } from '../../i18n';
 import { showMoney } from '../privacy';
+import { listAccounts } from '../../repos/accounts';
 import { listCategories, type Category } from '../../repos/categories';
-import { listMovements, removeTransaction, restoreTransaction, undoMovementUpdate, type Movement } from '../../repos/transactions';
+import { listMovements, removeTransaction, restoreTransaction, shiftMonth, undoMovementUpdate, type Movement } from '../../repos/transactions';
 import { Choice } from '../Choice';
 import { useDb } from '../DbContext';
 import { monthLabel } from '../budgetText';
@@ -55,17 +56,21 @@ export function MovementsScreen() {
   const month = requested && /^\d{4}-\d{2}$/.test(requested) && requested <= thisMonth ? requested : thisMonth;
   const filter = (Object.keys(filterParam) as MovementFilter[]).find((k) => filterParam[k] === params.get('ver')) ?? 'all';
   const categoryId = params.get('cat');
+  const accountId = params.get('cuenta');
 
   const [moves, setMoves] = useState<Movement[] | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
+  /** Cuentas de hoy, para el filtro. Las que ya se cerraron se suman desde los movimientos cargados. */
+  const [accounts, setAccounts] = useState<{ id: string; name: string }[]>([]);
   // Lo escrito vive aquí y no en la dirección: escribirlo ahí con cada tecla movería el cursor.
   const [search, setSearch] = useState(params.get('q') ?? '');
   /** Dónde buscar, si la persona lo eligió. Si no, todos los meses en cuanto escribe algo. */
   const chosenScope = params.get('en');
   const allMonths = chosenScope ? chosenScope === 'todos' : search.trim() !== '';
   const [limit, setLimit] = useState(PAGE);
-  // Buscar y elegir categoría quedan plegados para que la lista se vea sin bajar; se abren solos si ya hay filtro.
-  const [moreFilters, setMoreFilters] = useState(!!categoryId || search !== '' || !!chosenScope);
+  // Buscar y los demás filtros quedan plegados para que la lista se vea sin bajar; lo que esté puesto se ve como
+  // botones para quitarlo, debajo del total.
+  const [moreFilters, setMoreFilters] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const toast = useToast();
@@ -83,13 +88,14 @@ export function MovementsScreen() {
     const list = oneLinePerTransfer(await listMovements(db, allMonths ? null : month));
     if (turn !== lastLoad.current) return;
     // El que se acaba de editar debe quedar dibujado, aunque esté muy abajo.
-    const at = filterMovements(list, filter, categoryId, search).findIndex((m) => m.id === focusId.current);
+    const at = filterMovements(list, filter, categoryId, search, accountId).findIndex((m) => m.id === focusId.current);
     if (at >= 0) setLimit((n) => Math.max(n, at + 1));
     setMoves(list);
   }
 
   useEffect(() => {
     Promise.all([listCategories(db, 'expense', { includeArchived: true }), listCategories(db, 'income', { includeArchived: true })]).then(([e, i]) => setCategories([...e, ...i]));
+    listAccounts(db).then((list) => setAccounts(list.map((a) => ({ id: a.id, name: a.name }))));
   }, [db]);
 
   // Deshacer puede llegar después de cambiar de mes: recarga con el mes que se ve en ese momento.
@@ -105,7 +111,7 @@ export function MovementsScreen() {
   // Al cambiar lo que se busca, la lista vuelve a empezar por los más recientes.
   useEffect(() => {
     if (!focusId.current) setLimit(PAGE);
-  }, [month, allMonths, filter, categoryId, search]);
+  }, [month, allMonths, filter, categoryId, accountId, search]);
 
   // Un momento después de dejar de escribir, la búsqueda pasa a la dirección: así se conserva al ir y volver de editar.
   useEffect(() => {
@@ -143,7 +149,7 @@ export function MovementsScreen() {
   }, [moves]);
 
   /** Cambia un valor de la dirección (mes, filtro, categoría o búsqueda) sin agregar pasos al botón de regresar. */
-  function setParam(key: 'mes' | 'ver' | 'cat' | 'q' | 'en', value: string | null) {
+  function setParam(key: 'mes' | 'ver' | 'cat' | 'cuenta' | 'q' | 'en', value: string | null) {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
     else next.delete(key);
@@ -174,10 +180,29 @@ export function MovementsScreen() {
     await load();
   }
 
-  const shown = useMemo(() => filterMovements(moves ?? [], filter, categoryId, search), [moves, filter, categoryId, search]);
+  const shown = useMemo(
+    () => filterMovements(moves ?? [], filter, categoryId, search, accountId),
+    [moves, filter, categoryId, search, accountId],
+  );
   const days = useMemo(() => groupByDay(shown.slice(0, limit), today()), [shown, limit]);
   const category = categories.find((c) => c.id === categoryId);
-  const narrowed = filter !== 'all' || !!categoryId || search.trim() !== '' || !!chosenScope;
+  const accountOptions = useMemo(() => {
+    const all = new Map(accounts.map((a) => [a.id, a.name]));
+    for (const m of moves ?? []) {
+      if (!all.has(m.accountId)) all.set(m.accountId, m.accountName);
+      if (m.transferAccountId && m.transferAccount && !all.has(m.transferAccountId)) all.set(m.transferAccountId, m.transferAccount);
+    }
+    return [...all].map(([id, name]) => ({ id, name }));
+  }, [accounts, moves]);
+  const account = accountOptions.find((a) => a.id === accountId);
+  const narrowed = filter !== 'all' || !!categoryId || !!accountId || search.trim() !== '' || !!chosenScope;
+  /** Lo que está filtrando ahora, cada uno con su botón para quitarlo. Se ve aunque la búsqueda esté plegada. */
+  const chips: { key: string; label: string; clear: () => void }[] = [];
+  if (search.trim()) chips.push({ key: 'q', label: `«${search.trim()}»`, clear: () => { setSearch(''); setParam('q', null); } });
+  if (category) chips.push({ key: 'cat', label: `${category.icon ?? ''} ${category.name}`.trim(), clear: () => setParam('cat', null) });
+  if (accountId) chips.push({ key: 'cuenta', label: `💳 ${account?.name ?? t('movements.account')}`, clear: () => setParam('cuenta', null) });
+  const previousMonth = shiftMonth(month, -1);
+  const reachedEnd = moves !== null && shown.length <= limit;
 
   return (
     <div className="flex flex-col gap-4">
@@ -265,7 +290,39 @@ export function MovementsScreen() {
                 ))}
               </select>
             </label>
+            {accountOptions.length > 1 && (
+              <label className="flex flex-col gap-1 text-lg font-semibold">
+                {t('movements.account')}
+                <select
+                  value={accountId ?? ''}
+                  onChange={(e) => setParam('cuenta', e.target.value || null)}
+                  className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-lg font-normal"
+                >
+                  <option value="">{t('movements.allAccounts')}</option>
+                  {accountOptions.map((a) => (
+                    <option key={a.id} value={a.id}>{a.name}</option>
+                  ))}
+                </select>
+              </label>
+            )}
           </div>
+        )}
+        {chips.length > 0 && (
+          <ul aria-label={t('movements.activeFilters')} className="flex flex-wrap gap-2">
+            {chips.map((c) => (
+              <li key={c.key}>
+                <button
+                  type="button"
+                  onClick={c.clear}
+                  aria-label={`${t('movements.removeFilter')}: ${c.label}`}
+                  className="flex min-h-12 items-center gap-2 rounded-full border-2 border-emerald-800 bg-emerald-50 px-4 font-semibold"
+                >
+                  <span className="[overflow-wrap:anywhere]">{c.label}</span>
+                  <span aria-hidden="true">✕</span>
+                </button>
+              </li>
+            ))}
+          </ul>
         )}
         {narrowed && (
           <button
@@ -285,13 +342,15 @@ export function MovementsScreen() {
         )}
       </section>
 
+      {days.length > 0 && <p className="-mb-2 text-base text-stone-700">{t('movements.tapHint')}</p>}
       {days.map((day) => (
-        <section key={day.date} aria-labelledby={`dia-${day.date}`} className="flex flex-col gap-2">
-          <h2 id={`dia-${day.date}`} className="money-row border-b-2 border-stone-300 pb-1">
+        <section key={day.date} aria-labelledby={`dia-${day.date}`} className="flex flex-col">
+          {/* El día se queda arriba mientras bajas por sus movimientos, para saber siempre en qué fecha vas. */}
+          <h2 id={`dia-${day.date}`} className="money-row sticky top-0 z-10 bg-stone-50 py-2">
             <span className="text-xl font-bold">{day.label}</span>
             {day.spent > 0 && <span className="text-lg text-stone-700">Gastaste {showMoney(day.spent)}</span>}
           </h2>
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col divide-y-2 divide-stone-200 rounded-2xl bg-surface ring-1 ring-stone-200">
             {day.moves.map((m) => (
               <MovementRow
                 key={m.id}
@@ -314,6 +373,17 @@ export function MovementsScreen() {
       {shown.length > limit && (
         <button type="button" onClick={() => setLimit(limit + PAGE)} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-5 text-xl font-semibold">
           {t('movements.showOlder')}
+        </button>
+      )}
+      {/* Al terminar el mes, seguir con el anterior sin tener que volver hasta arriba. */}
+      {reachedEnd && !allMonths && (
+        <button
+          type="button"
+          onClick={() => goTo(previousMonth)}
+          className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-5 text-xl font-semibold"
+        >
+          <span aria-hidden="true">◀ </span>
+          {t('movements.goPrevious')} {monthLabel(previousMonth).slice(0, -5).toLowerCase()}
         </button>
       )}
     </div>
@@ -345,13 +415,13 @@ function MovementRow({
   const icon = kind === 'transfer' ? '🔁' : (m.icon ?? (kind === 'income' ? '💰' : '🛒'));
   const detailsId = `detalle-${m.id}`;
   return (
-    <li id={`mov-${m.id}`} className={`rounded-2xl bg-surface ring-1 ${open ? 'ring-2 ring-emerald-800' : 'ring-stone-200'}`}>
+    <li id={`mov-${m.id}`} className={open ? 'rounded-2xl ring-2 ring-emerald-800' : ''}>
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={open}
         aria-controls={detailsId}
-        className="flex w-full items-start gap-3 p-4 text-left"
+        className="flex min-h-16 w-full items-start gap-3 px-4 py-3 text-left"
       >
         <span aria-hidden="true" className="w-10 shrink-0 text-3xl">{icon}</span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
@@ -359,15 +429,14 @@ function MovementRow({
             <span className="text-lg font-semibold [overflow-wrap:anywhere]">{movementTitle(m)}</span>
             <span className={`text-lg font-bold tabular-nums ${kind === 'income' ? 'text-emerald-900' : ''}`}>{movementAmount(m)}</span>
           </span>
+          {/* Sin «Ver más» en cada renglón (la pista va una vez arriba de la lista): así cabe en una línea más. */}
           <span className="money-row">
             <span className="text-base text-stone-700 [overflow-wrap:anywhere]">
               {movementSubtitle(m)}
               {m.tag ? ` · 🏷️ ${m.tag}` : ''}
               {m.note && !open ? ' · 📝' : ''}
             </span>
-            <span className="text-base font-semibold text-emerald-900 underline">
-              {open ? t('movements.less') : t('movements.more')}
-            </span>
+            {open && <span className="text-base font-semibold text-emerald-900 underline">{t('movements.less')}</span>}
           </span>
         </span>
       </button>

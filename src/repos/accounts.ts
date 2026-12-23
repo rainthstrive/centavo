@@ -74,6 +74,30 @@ export async function getAccount(db: Db, id: string): Promise<Account | undefine
   return row && toAccount(row);
 }
 
+/** Para qué se elige una cuenta: pagar, recibir, o de dónde sale y a dónde llega al pasar dinero. */
+export type AccountUse = 'expense' | 'income' | 'transferFrom' | 'transferTo';
+
+/** Qué movimientos cuentan para cada uso. Son textos fijos: aquí nunca entra algo escrito por la persona. */
+const useWhere: Record<AccountUse, string> = {
+  expense: 'transfer_id IS NULL AND amount < 0',
+  income: 'transfer_id IS NULL AND amount > 0',
+  transferFrom: 'transfer_id IS NOT NULL AND amount < 0',
+  transferTo: 'transfer_id IS NOT NULL AND amount > 0',
+};
+
+/**
+ * Cuántas veces se usó cada cuenta para `use` en los 90 días antes de `today` ('YYYY-MM-DD'), para ofrecer primero las
+ * más usadas. Las que no se usaron no vienen en el resultado.
+ */
+export async function accountUsage(db: Db, use: AccountUse, today: string): Promise<Map<string, number>> {
+  const rows = await db.query<{ id: string; n: number }>(
+    `SELECT account_id AS id, COUNT(*) AS n FROM transactions
+      WHERE date >= date(?, '-90 days') AND ${useWhere[use]} GROUP BY account_id`,
+    [today],
+  );
+  return new Map(rows.map((r) => [r.id, r.n]));
+}
+
 /** Lo que la persona escribe al crear o editar una cuenta. */
 export interface AccountInput {
   name: string;

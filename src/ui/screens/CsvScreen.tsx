@@ -4,7 +4,7 @@ import { MAX_CSV_BYTES } from '../../csv/csv';
 import { applyImport, CsvImportError, exportMovementsCsv, movementsFileName, planImport, undoImport, type ImportPlan } from '../../csv/movements';
 import { showMoney } from '../privacy';
 import { listAccounts, type Account } from '../../repos/accounts';
-import { Choice } from '../Choice';
+import { AccountPicker } from '../AccountPicker';
 import { useDb } from '../DbContext';
 import { fullDate } from '../goalText';
 import { useToast } from '../Toast';
@@ -108,16 +108,17 @@ export function CsvScreen() {
           <strong>importe</strong> (o de cargo y abono). Antes de agregar nada te mostramos qué encontramos.
         </p>
         {accounts.length > 1 && (
-          <fieldset className="flex flex-col gap-3">
-            <legend className="mb-2 text-xl font-semibold">¿De qué cuenta es el archivo?</legend>
-            <div className="grid grid-cols-2 gap-3">
-              {accounts.map((a) => (
-                <Choice key={a.id} selected={a.id === accountId} onClick={() => setAccountId(a.id)}>
-                  <span className="min-w-0 [overflow-wrap:anywhere]">{a.name}</span>
-                </Choice>
-              ))}
-            </div>
-          </fieldset>
+          <AccountPicker
+            label="Cuenta del archivo"
+            accounts={accounts}
+            value={accountId}
+            onPick={(id) => {
+              setAccountId(id);
+              // Lo ya leído era para la otra cuenta: se vuelve a elegir el archivo para no agregarlo donde no va.
+              if (id !== accountId) setPlan(null);
+            }}
+            use="expense"
+          />
         )}
         <input ref={fileInput} id={`${ids}-file`} type="file" accept=".csv,text/csv,text/plain" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
         <label

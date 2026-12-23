@@ -34,14 +34,22 @@ function plain(text: string): string {
 }
 
 /**
- * Aplica el filtro de tipo, la categoría elegida (`categoryId`, o null para todas) y la búsqueda (busca en el
- * lugar, la nota, la categoría, la cuenta y la etiqueta, sin importar acentos ni mayúsculas).
+ * Aplica el filtro de tipo, la categoría elegida (`categoryId`, o null para todas), la cuenta (`accountId`, o null
+ * para todas; una transferencia cuenta en sus dos cuentas) y la búsqueda (busca en el lugar, la nota, la categoría,
+ * la cuenta y la etiqueta, sin importar acentos ni mayúsculas).
  */
-export function filterMovements(moves: Movement[], filter: MovementFilter, categoryId: string | null, search: string): Movement[] {
+export function filterMovements(
+  moves: Movement[],
+  filter: MovementFilter,
+  categoryId: string | null,
+  search: string,
+  accountId: string | null = null,
+): Movement[] {
   const words = plain(search).split(/\s+/).filter(Boolean);
   return moves.filter((m) => {
     if (filter !== 'all' && movementKind(m) !== filter) return false;
     if (categoryId && m.categoryId !== categoryId) return false;
+    if (accountId && m.accountId !== accountId && m.transferAccountId !== accountId) return false;
     if (!words.length) return true;
     const haystack = plain([m.payee, m.note, m.categoryName, m.accountName, m.tag, m.transferAccount].filter(Boolean).join(' '));
     return words.every((w) => haystack.includes(w));

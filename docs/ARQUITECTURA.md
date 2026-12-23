@@ -116,6 +116,11 @@ Reglas de dominio que conviene saber, por tema.
   gastos») usa `categoryIdByBaseName` o `baseName`, nunca `name`, para que renombrarla no rompa recibos, facturas ni CSV.
 - **Al anotar:** `lastAccount.expense` y `lastAccount.income` en `settings` guardan la última cuenta usada. Lo escrito en
   Gasté se conserva en memoria (`src/ui/movementDraft.ts`) mientras se crea una categoría desde ahí.
+- **Elegir una cuenta** (`src/ui/AccountPicker.tsx`): el mismo selector en toda la app. Cerrado es un renglón con la cuenta
+  elegida; abierto ofrece las 4 más usadas (todas, si son 6 o menos) y «Ver todas», agrupadas por tipo. El orden sale de
+  `accountUsage`: los movimientos de los últimos 90 días, por separado para pagar, recibir y cada lado de «Pasar dinero».
+  El orden y las reglas de los dos lados están en `src/ui/accountChoice.ts`. El saldo sale solo donde está el ojo. Al pagar
+  un recibo se propone la cuenta del último pago (`suggestedBillAccount`).
 - **Animaciones y sonidos** (`src/ui/effects.ts`, ajustes `animations` y `sounds`): las animaciones son CSS en
   `index.css` y se apagan con `data-motion="off"` o con el «menos movimiento» del teléfono; en JavaScript se consulta
   `lessMotion()`. Los sonidos se generan con Web Audio, sin archivos; un aviso los pide con `success` en `useToast()`, y
@@ -133,7 +138,8 @@ Reglas de dominio que conviene saber, por tema.
   evita capturas de pantalla.
 - **Buscar movimientos:** al escribir, Mis movimientos lee todos los meses (`listMovements(db, null)`) y filtra en
   memoria, sin importar acentos; se dibujan de 100 en 100. La búsqueda viaja en la dirección (`q`, `en`) para conservarla
-  al ir y volver de editar.
+  al ir y volver de editar, igual que la categoría (`cat`) y la cuenta (`cuenta`; una transferencia cuenta en sus dos
+  cuentas, por eso `listMovements` trae `accountId` y `transferAccountId`).
 - **CSV:** `src/csv/csv.ts` lee y escribe sin dependencias (detecta `,` `;` o tabulador, BOM para Excel, y
   antepone `'` a textos que empiezan con `= + - @` para evitar fórmulas). Importar primero arma un plan sin tocar la
   base; un movimiento con la misma cuenta, fecha e importe que uno existente se cuenta como repetido. Las
@@ -318,7 +324,10 @@ Reglas de dominio que conviene saber, por tema.
      y sonidos (versión 0.17)
   9. ✅ Mis gastos y Mis movimientos más compactos, búsqueda en todos los meses y modo oscuro (versión 0.18)
   10. ✅ Cantidades y datos personales ocultos, con botón de ojo (versión 0.19)
-  12. ✅ Ingresos y pagos fijos cada semana, cada 14 días o con calendario propio (versión 0.22)
+  11. ✅ Elegir cuentas con dos toques: las más usadas primero y las demás por tipo (versión 0.20)
+  12. ✅ Mis movimientos más fácil de recorrer: renglones más cortos, el día fijo arriba, filtro por cuenta, filtros
+      puestos a la vista y botón al mes anterior (versión 0.21)
+  13. ✅ Ingresos y pagos fijos cada semana, cada 14 días o con calendario propio (versión 0.22)
 - **Fase 3, ecosistema** (sin empezar; el alcance y el orden se deciden antes de arrancar):
   - Sincronización entre equipos sin servidor
   - Multimoneda

@@ -35,11 +35,13 @@ Marca cada punto; si no sabes qué hace una función, [la guía de uso](GUIA-DE-
 - [ ] Con un recibo que vence en unos días, Inicio muestra «Para hoy» con el recibo y un botón Pagar; sin pendientes, esa sección no aparece.
 - [ ] Empezando de cero, Más solo muestra Mis cuentas, Pagos e ingresos fijos, Mis categorías, Respaldar mis datos, Más herramientas y los ajustes de privacidad, letra, claro u oscuro, animaciones y sonidos. Al encender Mis metas en Más herramientas, aparece en Más; al apagarla, desaparece y la meta sigue guardada.
 - [ ] Con Mis impuestos apagada no se programan los avisos de abril y diciembre.
-- [ ] En Gasté, con dos cuentas, se ve «Pagaste con: …» y Cambiar; dónde fue, dividir y etiqueta aparecen al tocar «Más opciones».
+- [ ] En Gasté, con dos cuentas, se ve «Pagaste con» y la cuenta; al tocarla se abren las opciones ahí mismo y al elegir se cierran; dónde fue, dividir y etiqueta aparecen al tocar «Más opciones».
 - [ ] Las cantidades sin centavos se ven sin «.00» ($150); con centavos se ven completas ($85.50).
 - [ ] Registra un gasto: sale un aviso breve abajo («Gasto guardado», con Deshacer) que no tapa el botón de guardar y se va solo en unos segundos.
 - [ ] En Gasté, con el teclado abierto, el menú de abajo desaparece y se alcanza a ver al menos una fila de categorías; al cerrar el teclado, regresa.
 - [ ] Anota un gasto con «Ayer»: el aviso dice «ayer» y en Mis movimientos sale bajo "Ayer". El siguiente vuelve a empezar en Hoy.
+- [ ] En Pasar dinero elige de dónde sale: se abre solo «Llega a». «Intercambiar» las voltea. Con 7 cuentas o más salen 4 y «Ver todas mis cuentas», por tipo; las que más usas van primero.
+- [ ] Paga un recibo con otra cuenta: la próxima vez ya propone esa.
 - [ ] Paga con otra cuenta: el siguiente gasto ya empieza en esa cuenta.
 - [ ] En Gasté escribe una cantidad y toca «Agregar otra»: al guardar la categoría regresas con la cantidad puesta y la nueva elegida.
 - [ ] Con el teléfono en modo oscuro, la app abre en oscuro sin destello blanco, y la hora y la batería se leen arriba. En Más → Claro u oscuro se puede elegir otro, y se queda así al cerrar y abrir.
@@ -102,6 +104,8 @@ Marca cada punto; si no sabes qué hace una función, [la guía de uso](GUIA-DE-
 
 - [ ] Mis gastos → Ver todos mis movimientos: lo de hoy sale bajo "Hoy"; al tocar un gasto se ven sus detalles y se puede borrar y deshacer. Una transferencia sale en una sola línea.
 - [ ] En Mis movimientos, toca un gasto → Editar: cambia la cantidad y el día, guarda, y al regresar se ve corregido con el aviso y Deshacer. El selector de fecha del teléfono se abre bien.
+- [ ] Mis movimientos: al bajar, el nombre del día se queda arriba; al final del mes, «◀ Ver noviembre» lleva al mes anterior.
+- [ ] Mis movimientos → Buscar → elige una cuenta y cierra: debajo del total sale «💳 BBVA ✕» y la ✕ lo quita.
 - [ ] Mis gastos → toca una categoría: se abre, y "Ver estos gastos" abre Mis movimientos ya filtrado.
 - [ ] El gesto de regresar (deslizar desde la orilla) vuelve a la pantalla anterior y no cierra la app.
 - [ ] Letras y botones se leen bien con el tamaño de letra del sistema en "Grande", también con Más → Tamaño de letra en

@@ -154,6 +154,17 @@ export async function getBill(db: Db, id: string, today: string): Promise<BillOv
   return (await listBills(db, today)).find((b) => b.id === id);
 }
 
+/** La cuenta que se propone al pagar: con la que se pagó la última vez o, si no hay pagos, la del recibo. */
+export async function suggestedBillAccount(db: Db, billId: string): Promise<string | null> {
+  const [row] = await db.query<{ id: string | null }>(
+    `SELECT COALESCE((SELECT t.account_id FROM bill_payments p JOIN transactions t ON t.id = p.transaction_id
+                       WHERE p.bill_id = b.id ORDER BY p.due_date DESC LIMIT 1), b.account_id) AS id
+       FROM bills b WHERE b.id = ?`,
+    [billId],
+  );
+  return row?.id ?? null;
+}
+
 /** Historial de pagos del recibo, del más reciente al más viejo. */
 export function listPayments(db: Db, billId: string): Promise<BillPayment[]> {
   return db.query<BillPayment>(
