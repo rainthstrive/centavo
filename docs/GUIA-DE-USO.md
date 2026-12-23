@@ -15,7 +15,9 @@ necesites (si ya tienes datos de alguna, ya está encendida). Apagarla no borra 
    que aparece unos segundos abajo (mientras lo tocas no se va), o entra a **Mis gastos** → **Ver todos
    mis movimientos**, toca el gasto y elige **Editar** (cantidad, día, categoría, cuenta, lugar) o **Borrar**.
 3. **Haz respaldo.** Si pierdes o cambias de teléfono, tus datos solo regresan con un respaldo. La app te lo
-   recuerda en «Para hoy» si pasa una semana sin hacerlo.
+   recuerda en «Para hoy» si pasa una semana sin hacerlo. Ahí mismo puedes encender la **copia automática**: cada semana
+   guarda una en la carpeta Documentos de tu teléfono. Te salva si borras la app por error, pero si pierdes el teléfono se
+   pierde con él, así que de vez en cuando saca un respaldo a tu correo o a tu Drive.
 
 ## Primer día (10 minutos)
 
@@ -171,9 +173,16 @@ Centavo abre con las cantidades ocultas («$••••»). Toca el **ojo** de 
 ocultarlas. Al salir de la app se ocultan solas, y los avisos del teléfono no dicen cuánto. Para cambiar un dato oculto,
 toca el campo y se ve. Si prefieres verlas siempre, apaga **Más** → **Ocultar cantidades al abrir**.
 
+Para que nadie más entre, enciende **Más** → **Pedir huella o PIN al abrir**. Usa el mismo bloqueo de tu teléfono, así que
+no hay otra clave que recordar. Lo vuelve a pedir si sales de Centavo más de un minuto. Quien sepa el PIN de tu teléfono
+también puede entrar.
+
 ## Consejos
 
-- **Anota en el momento**, en la fila de la caja o al salir de la tienda. Es lo que más diferencia hace.
+- **Anota en el momento**, en la fila de la caja o al salir de la tienda. Es lo que más diferencia hace. Más rápido: deja
+  presionado el ícono de Centavo y toca **Gasté**.
+- **Si se te olvida anotar**, enciende **Más** → **Recordarme anotar mis gastos** y elige la hora. Te llega un aviso al día,
+  salvo los días en que ya anotaste algo; al tocarlo se abre Gasté.
 - **Un ticket con varias cosas** (súper con medicinas y ropa): en Gasté abre **Más opciones** y toca **Parte fue de
   otra cosa (dividir el gasto)**.
 - **Sacar del cajero** no es gasto: usa **Pasar dinero** del banco al efectivo. El gasto lo anotas cuando

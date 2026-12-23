@@ -3,7 +3,9 @@ import { openCapacitorDb } from '../db/capacitor';
 import { migrate } from '../db/migrations';
 import { seedIfEmpty } from '../db/seed';
 import { syncBillReminders } from '../bills/sync';
+import { runAutoBackup } from '../backup/auto';
 import { today } from './useMonth';
+import { useReturn } from './useReturn';
 import type { Db } from '../db/types';
 import { t } from '../i18n';
 import { applyEffects, getEffects } from './effects';
@@ -20,6 +22,16 @@ const DbContext = createContext<Db | null>(null);
 
 /** La apertura se guarda para que, aunque React monte dos veces, la base se abra una sola vez. */
 let opening: Promise<Db> | null = null;
+/** Día ('YYYY-MM-DD') en que ya se hizo lo de `daily`. */
+let doneOn = '';
+/** Lo que toca una vez al día, al abrir la app o al volver a ella: reprogramar los avisos y la copia automática. */
+async function daily(db: Db): Promise<void> {
+  if (doneOn === today()) return;
+  doneOn = today();
+  await syncBillReminders(db, doneOn);
+  await runAutoBackup(db);
+}
+
 /** Abre la base, aplica migraciones, crea los datos iniciales y reprograma avisos. Solo la primera vez. */
 function openOnce(): Promise<Db> {
   opening ??= (async () => {
@@ -32,7 +44,7 @@ function openOnce(): Promise<Db> {
     applyTheme(await getTheme(db));
     applyPrivacy(await getHideByDefault(db));
     // Al abrir, reprogramar avisos por si cambió la fecha desde la última vez (sin pedir permiso).
-    void syncBillReminders(db, today());
+    void daily(db);
     return db;
   })();
   return opening;
@@ -49,6 +61,9 @@ export function DbProvider({ children }: { children: ReactNode }) {
       setFailed(true);
     });
   }, []);
+
+  // La app puede quedarse abierta varios días en segundo plano.
+  useReturn(() => void (db && daily(db).catch((err) => console.error(err))));
 
   if (failed) return <p role="alert" className="p-6 text-xl">{t('app.error')}</p>;
   if (!db) return <p className="p-6 text-xl">{t('app.loading')}</p>;

@@ -4,4 +4,6 @@
     <string name="title_activity_main">Centavo</string>
     <string name="package_name">mx.centavo.app</string>
     <string name="custom_url_scheme">mx.centavo.app</string>
+    <string name="shortcut_expense">Gasté</string>
+    <string name="shortcut_expense_long">Anotar un gasto</string>
 </resources>

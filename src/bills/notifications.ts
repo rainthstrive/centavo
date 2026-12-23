@@ -20,11 +20,16 @@ export async function scheduleReminders(reminders: Reminder[], askPermission: bo
   await LocalNotifications.schedule({
     notifications: reminders.map((r) => {
       const [y, m, d] = r.date.split('-').map(Number);
+      const [hour, minute] = (r.time ?? '10:00').split(':').map(Number);
       return {
         id: r.id,
         title: r.title,
         body: r.body,
-        schedule: { at: new Date(y!, m! - 1, d!, 10, 0, 0), allowWhileIdle: true },
+        schedule: { at: new Date(y!, m! - 1, d!, hour!, minute!, 0), allowWhileIdle: true },
+        // Un aviso exacto al minuto necesita un permiso especial: desde Android 14, sin él, el plugin abre los ajustes del
+        // teléfono cada vez que se programa. Aquí no importa si llega unos minutos después.
+        isExactNotification: false,
+        extra: r.open ? { open: r.open } : undefined,
       };
     }),
   });

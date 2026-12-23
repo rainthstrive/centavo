@@ -5,7 +5,7 @@ import { defaultCategories, seedIfEmpty } from '../db/seed';
 import type { Db } from '../db/types';
 import { listAccounts } from './accounts';
 import { listCategories } from './categories';
-import { addExpense, deleteTransaction, spendByCategory } from './transactions';
+import { addExpense, deleteTransaction, listMovements, spendByCategory } from './transactions';
 
 let db: Db;
 
@@ -20,6 +20,17 @@ describe('migraciones', () => {
     expect(await migrate(db)).toBe(migrations.length);
     const [row] = await db.query<{ user_version: number }>('PRAGMA user_version');
     expect(row?.user_version).toBe(migrations.length);
+  });
+});
+
+describe('lista de todos los movimientos', () => {
+  it('no recorre la tabla entera por cada movimiento', async () => {
+    // Se captura la consulta real de `listMovements` para revisar cómo la resuelve SQLite.
+    let sql = '';
+    await listMovements({ ...db, query: async (q) => ((sql = q), []) }, null);
+    const plan = await db.query<{ detail: string }>(`EXPLAIN QUERY PLAN ${sql}`);
+    // La única tabla que se recorre completa es la de movimientos (`t`), una vez.
+    expect(plan.map((p) => p.detail).filter((d) => d.startsWith('SCAN'))).toEqual([expect.stringMatching(/^SCAN t\b/)]);
   });
 });
 

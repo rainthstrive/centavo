@@ -12,6 +12,8 @@ import { today } from '../useMonth';
 import { Choice } from '../Choice';
 import { getEffects, playSound, setEffect, type Effect, type Effects } from '../effects';
 import { Switch } from '../Switch';
+import { DailyReminder } from '../DailyReminder';
+import { LockSwitch } from '../LockSwitch';
 import { getTheme, setTheme, themes, type Theme } from '../theme';
 import { getHideByDefault, setHideByDefault, useAmountsHidden } from '../privacy';
 import { syncBillReminders } from '../../bills/sync';
@@ -21,7 +23,7 @@ import { getTextSize, setTextSize, textSizes, type TextSize } from '../textSize'
  * Pantalla Más (`#/mas`): todo lo que no es de todos los días. Así Inicio se queda con lo diario
  * (cuánto tienes, Gasté, Me llegó dinero y lo pendiente) y no crece con cada función nueva.
  * Arriba lo que cualquiera usa de vez en cuando; luego las herramientas encendidas, y al final el botón
- * para encender o apagar herramientas, la privacidad, el tamaño de letra, el modo claro u oscuro y los interruptores de animaciones y sonidos. Quien empieza
+ * para encender o apagar herramientas, la privacidad, el recordatorio diario, el tamaño de letra, el modo claro u oscuro y los interruptores de animaciones y sonidos. Quien empieza
  * de cero solo ve cuatro renglones, ese botón y los ajustes.
  */
 export function MoreScreen() {
@@ -44,8 +46,9 @@ export function MoreScreen() {
     getTextSize(db).then(setSize);
     getEffects(db).then(setEffects);
     getTheme(db).then(pickTheme);
-    backupDue(db).then(({ due, days }) => {
-      if (due) setBackupDetail(days === null ? 'Todavía no haces un respaldo' : `Tu último respaldo fue hace ${days} días`);
+    backupDue(db).then(({ due, days, auto }) => {
+      if (auto === 'failed') setBackupDetail('No se guardó tu copia automática');
+      else if (due) setBackupDetail(days === null ? 'Todavía no haces un respaldo' : `Tu último respaldo fue hace ${days} días`);
     });
   }, [db]);
 
@@ -99,8 +102,10 @@ export function MoreScreen() {
             states={['Encendido', 'Apagado']}
             onClick={() => void flipHide()}
           />
+          <LockSwitch />
         </section>
       )}
+      <DailyReminder />
       {size && (
         <fieldset className="flex flex-col gap-3">
           <legend className="mb-2 text-2xl font-bold">Tamaño de letra</legend>

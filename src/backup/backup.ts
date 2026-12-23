@@ -30,8 +30,26 @@ export const TABLES = [
 
 /** Ajuste donde se guarda cuándo fue el último respaldo (no viaja en el archivo). */
 export const LAST_BACKUP_KEY = 'last_backup_at';
+/** Llave con la que se cifra la copia automática (JSON de `BackupKey`). Vacía o ausente = apagada. */
+export const AUTO_BACKUP_KEY = 'auto_backup_key';
+/** Cuándo se guardó la última copia automática (fecha ISO). */
+export const AUTO_BACKUP_AT = 'auto_backup_at';
+/** '1' si el último intento de copia automática falló. */
+export const AUTO_BACKUP_FAILED = 'auto_backup_failed';
+/** '1' si se pide huella o PIN al abrir. */
+export const APP_LOCK_KEY = 'app_lock';
+
+/**
+ * Ajustes que son del teléfono y no de los datos: no viajan en el respaldo, y al recuperar uno se quedan como estaban.
+ * La llave de la copia automática está aquí sobre todo por seguridad: no debe salir en un archivo sin contraseña.
+ */
+export const DEVICE_KEYS: readonly string[] = [LAST_BACKUP_KEY, AUTO_BACKUP_KEY, AUTO_BACKUP_AT, AUTO_BACKUP_FAILED, APP_LOCK_KEY];
+const deviceKeysSql = DEVICE_KEYS.map((k) => `'${k}'`).join(', ');
+
 /** Cada cuántos días se recuerda hacer un respaldo, en «Para hoy» de Inicio y en Más (no hay aviso del teléfono). */
 export const BACKUP_EVERY_DAYS = 7;
+/** Con la copia automática al día, cada cuántos días se recuerda sacar una copia del teléfono. */
+export const OFF_PHONE_EVERY_DAYS = 30;
 
 /** Contenido del archivo de respaldo: todas las tablas como listas de filas. */
 export interface Backup {
@@ -47,9 +65,8 @@ export async function exportData(db: Db, now = new Date()): Promise<Backup> {
   const [v] = await db.query<{ user_version: number }>('PRAGMA user_version');
   const tables: Backup['tables'] = {};
   for (const table of TABLES) {
-    // La fecha del último respaldo es del teléfono, no de los datos.
     tables[table] = await db.query<Record<string, SqlValue>>(
-      table === 'settings' ? `SELECT * FROM settings WHERE key <> '${LAST_BACKUP_KEY}'` : `SELECT * FROM ${table}`,
+      table === 'settings' ? `SELECT * FROM settings WHERE key NOT IN (${deviceKeysSql})` : `SELECT * FROM ${table}`,
     );
   }
   return { app: 'centavo', format: 1, schemaVersion: v?.user_version ?? 0, exportedAt: now.toISOString(), tables };
@@ -99,12 +116,14 @@ export async function restoreData(db: Db, backup: Backup): Promise<void> {
     const info = await db.query<{ name: string }>(`PRAGMA table_info(${table})`);
     columns.set(table, new Set(info.map((c) => c.name)));
   }
-  const lastBackup = await getSetting(db, LAST_BACKUP_KEY);
   await db.transaction(async () => {
-    for (const table of [...TABLES].reverse()) await db.run(`DELETE FROM ${table}`);
+    for (const table of [...TABLES].reverse()) {
+      await db.run(table === 'settings' ? `DELETE FROM settings WHERE key NOT IN (${deviceKeysSql})` : `DELETE FROM ${table}`);
+    }
     for (const table of TABLES) {
       const known = columns.get(table)!;
       for (const row of b.tables[table] ?? []) {
+        if (table === 'settings' && DEVICE_KEYS.includes(String(row.key))) continue;
         // Solo columnas que existen en la tabla: los nombres nunca vienen del archivo sin revisar.
         const cols = Object.keys(row).filter((c) => known.has(c));
         if (cols.length === 0) continue;
@@ -114,7 +133,6 @@ export async function restoreData(db: Db, backup: Backup): Promise<void> {
         );
       }
     }
-    if (lastBackup) await setSetting(db, LAST_BACKUP_KEY, lastBackup);
   });
 }
 
@@ -130,12 +148,27 @@ export async function daysSinceBackup(db: Db, now = new Date()): Promise<number 
   return Math.floor((now.getTime() - new Date(last).getTime()) / 86_400_000);
 }
 
-/** Si conviene recordar respaldar: hay datos y nunca se respaldó o pasó más de una semana. */
-export async function backupDue(db: Db, now = new Date()): Promise<{ due: boolean; days: number | null }> {
+/** Lo que hace falta saber para recordar el respaldo. */
+export interface BackupStatus {
+  /** Si toca recordarlo. */
+  due: boolean;
+  /** Días desde el último respaldo que se sacó del teléfono (null = nunca). */
+  days: number | null;
+  /** La copia automática: apagada, al día o con el último intento fallido. */
+  auto: 'off' | 'ok' | 'failed';
+}
+
+/**
+ * Si conviene recordar respaldar: hay datos y nunca se respaldó o pasó más de una semana. Con la copia automática al
+ * día se recuerda cada mes, porque esa copia se queda en el teléfono y se pierde con él.
+ */
+export async function backupDue(db: Db, now = new Date()): Promise<BackupStatus> {
+  const on = !!(await getSetting(db, AUTO_BACKUP_KEY));
+  const auto = !on ? 'off' : (await getSetting(db, AUTO_BACKUP_FAILED)) === '1' ? 'failed' : 'ok';
   const days = await daysSinceBackup(db, now);
-  if (days !== null) return { due: days >= BACKUP_EVERY_DAYS, days };
+  if (days !== null) return { due: days >= (auto === 'ok' ? OFF_PHONE_EVERY_DAYS : BACKUP_EVERY_DAYS), days, auto };
   const [row] = await db.query<{ n: number }>(
     'SELECT (SELECT COUNT(*) FROM transactions) + (SELECT COUNT(*) FROM goal_contributions) + (SELECT COUNT(*) FROM bills) AS n',
   );
-  return { due: (row?.n ?? 0) > 0, days: null };
+  return { due: (row?.n ?? 0) > 0, days: null, auto };
 }

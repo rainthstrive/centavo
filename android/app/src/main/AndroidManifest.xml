@@ -5,6 +5,7 @@
     <!-- allowBackup="false": los datos no se copian a la nube de Google; solo viven en el teléfono. -->
     <application
         android:allowBackup="false"
+        android:requestLegacyExternalStorage="true"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
@@ -26,6 +27,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Lo que sale al dejar presionado el ícono. -->
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
 
         <provider
@@ -40,6 +43,13 @@
     </application>
 
     <!-- Permissions -->
+
+    <!--
+      Solo para guardar la copia automática en Documentos en Android 10 o anterior, y solo se pide al encenderla.
+      Desde Android 11 no hace falta permiso y no se declara.
+    -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
 
     <!--
       Centavo no usa Internet. Quitamos el permiso incluso si alguna librería lo pide,
