@@ -21,7 +21,7 @@ export function BigLink({
     <Link
       to={to}
       className={`flex min-h-16 items-center gap-4 rounded-2xl border-2 px-5 py-4 text-xl font-semibold ${
-        primary ? 'border-emerald-800 bg-emerald-800 text-white' : 'border-stone-300 bg-white text-stone-900'
+        primary ? 'border-emerald-800 bg-emerald-800 text-white' : 'border-stone-300 bg-surface text-stone-900'
       }`}
     >
       <span aria-hidden="true" className="text-3xl">{icon}</span>

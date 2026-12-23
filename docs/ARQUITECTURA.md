@@ -115,6 +115,13 @@ Reglas de dominio que conviene saber, por tema.
   `index.css` y se apagan con `data-motion="off"` o con el «menos movimiento» del teléfono; en JavaScript se consulta
   `lessMotion()`. Los sonidos se generan con Web Audio, sin archivos; un aviso los pide con `success` en `useToast()`, y
   Deshacer trae el suyo. Nunca son la única señal.
+- **Modo oscuro** (`src/ui/theme.ts`, ajuste `theme`): pone `data-theme` en `<html>` e `index.css` cambia ahí el valor de
+  cada tono, así las pantallas no escriben dos colores. Las reglas: fondos claros con `bg-surface` (nunca `bg-white`) y
+  texto de color con 900 o 950; `theme.test.ts` lo revisa. En el teléfono también cambia los iconos de la barra de estado
+  (`SystemBars`, incluido en Capacitor).
+- **Buscar movimientos:** al escribir, Mis movimientos lee todos los meses (`listMovements(db, null)`) y filtra en
+  memoria, sin importar acentos; se dibujan de 100 en 100. La búsqueda viaja en la dirección (`q`, `en`) para conservarla
+  al ir y volver de editar.
 - **CSV:** `src/csv/csv.ts` lee y escribe sin dependencias (detecta `,` `;` o tabulador, BOM para Excel, y
   antepone `'` a textos que empiezan con `= + - @` para evitar fórmulas). Importar primero arma un plan sin tocar la
   base; un movimiento con la misma cuenta, fecha e importe que uno existente se cuenta como repetido. Las
@@ -297,6 +304,7 @@ Reglas de dominio que conviene saber, por tema.
   7. ✅ Editar un gasto o ingreso ya registrado, desde Mis movimientos (versión 0.16)
   8. ✅ Elegir el día al anotar, última cuenta usada, más espacio con el teclado abierto, categorías propias, animaciones
      y sonidos (versión 0.17)
+  9. ✅ Mis gastos y Mis movimientos más compactos, búsqueda en todos los meses y modo oscuro (versión 0.18)
 - **Fase 3, ecosistema** (sin empezar; el alcance y el orden se deciden antes de arrancar):
   - Sincronización entre equipos sin servidor
   - Multimoneda

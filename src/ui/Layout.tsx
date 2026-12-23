@@ -114,7 +114,7 @@ export function Layout() {
       <nav
         ref={navRef}
         aria-label="Principal"
-        className={`fixed inset-x-0 bottom-0 z-20 border-t-2 border-stone-300 bg-white pb-[env(safe-area-inset-bottom)] ${typing ? 'hidden' : ''}`}
+        className={`fixed inset-x-0 bottom-0 z-20 border-t-2 border-stone-300 bg-surface pb-[env(safe-area-inset-bottom)] ${typing ? 'hidden' : ''}`}
       >
         <ul className="mx-auto grid max-w-xl grid-cols-4">
           {items.map((item) => {

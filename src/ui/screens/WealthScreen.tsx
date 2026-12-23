@@ -44,7 +44,7 @@ export function WealthScreen() {
     <div className="flex flex-col gap-6">
       <h1 className="text-3xl font-bold">{t('wealth.title')}</h1>
 
-      <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
+      <section className="rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-stone-200">
         <p className="text-lg text-stone-700">Lo que tienes menos lo que debes</p>
         <BigAmount className={now.total < 0 ? 'text-red-900' : ''} text={formatMoney(now.total)} />
         {changed && <p className={`mt-1 text-lg ${changed.className}`}>{changed.text}</p>}
@@ -52,7 +52,7 @@ export function WealthScreen() {
 
       <section aria-labelledby="parts-title" className="flex flex-col gap-2">
         <h2 id="parts-title" className="text-2xl font-bold">De qué está hecho</h2>
-        <ul className="rounded-2xl bg-white px-4 ring-1 ring-stone-200">
+        <ul className="rounded-2xl bg-surface px-4 ring-1 ring-stone-200">
           {row('💵', 'Efectivo y bancos', now.cash, now.cash < 0)}
           {now.investments !== 0 && row('📈', 'Inversiones (lo que valen hoy)', now.investments)}
           {now.retirement !== 0 && row('🧓', 'Para tu retiro (Afore y PPR)', now.retirement)}
@@ -68,7 +68,7 @@ export function WealthScreen() {
         <section aria-labelledby="hist-title" className="flex flex-col gap-2">
           <h2 id="hist-title" className="text-2xl font-bold">Cómo ha cambiado</h2>
           {now.infonavit !== 0 && <p className="text-base text-stone-700">Sin contar Infonavit, porque de él solo sabemos el saldo de hoy.</p>}
-          <ul className="flex flex-col gap-3 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+          <ul className="flex flex-col gap-3 rounded-2xl bg-surface p-4 ring-1 ring-stone-200">
             {[...history].reverse().map((p, i) => (
               <li key={p.month} className="flex flex-col gap-1">
                 <span className="money-row text-lg">

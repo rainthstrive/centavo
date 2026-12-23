@@ -63,7 +63,7 @@ export function AccountsScreen() {
     <div className="flex flex-col gap-6">
       <h1 className="text-3xl font-bold">{t('accounts.title')}</h1>
       <p className="text-xl">{t('accounts.intro')}</p>
-      <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
+      <section className="rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-stone-200">
         <p className="text-lg text-stone-700">{t('accounts.total')}</p>
         <BigAmount className={have < 0 ? 'text-red-900' : ''} text={accounts === null ? '…' : formatMoney(have)} />
         {owe > 0 && (
@@ -77,7 +77,7 @@ export function AccountsScreen() {
           const b = describeBalance(a);
           return (
             <li key={a.id}>
-              <Link to={a.type === 'credit' ? `/tarjeta/${a.id}` : `/cuentas/${a.id}`} className="list-card min-h-16 rounded-2xl border-2 border-stone-300 bg-white px-4 py-3">
+              <Link to={a.type === 'credit' ? `/tarjeta/${a.id}` : `/cuentas/${a.id}`} className="list-card min-h-16 rounded-2xl border-2 border-stone-300 bg-surface px-4 py-3">
                 <span aria-hidden="true" className="text-3xl">{accountIcon[a.type]}</span>
                 <span className="flex flex-col">
                   <span className="text-xl font-semibold [overflow-wrap:anywhere]">{a.name}</span>
@@ -92,7 +92,7 @@ export function AccountsScreen() {
       {investments.length > 0 && (
         <section aria-labelledby="inv-title" className="flex flex-col gap-3">
           <h2 id="inv-title" className="text-2xl font-bold">Tus inversiones</h2>
-          <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
+          <div className="rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-stone-200">
             <p className="text-lg text-stone-700">Valen hoy</p>
             <BigAmount maxRem={1.875} text={formatMoney(totals.value)} />
             <p className={`text-lg ${totalGain.className}`}>{totalGain.text}</p>
@@ -102,7 +102,7 @@ export function AccountsScreen() {
               const g = gainText(i);
               return (
                 <li key={i.account.id}>
-                  <Link to={`/inversion/${i.account.id}`} className="list-card min-h-16 rounded-2xl border-2 border-stone-300 bg-white px-4 py-3">
+                  <Link to={`/inversion/${i.account.id}`} className="list-card min-h-16 rounded-2xl border-2 border-stone-300 bg-surface px-4 py-3">
                     <span aria-hidden="true" className="text-3xl">{investmentKinds[i.kind].icon}</span>
                     <span className="flex flex-col">
                       <span className="text-xl font-semibold [overflow-wrap:anywhere]">{i.account.name}</span>

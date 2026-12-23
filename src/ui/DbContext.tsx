@@ -7,6 +7,7 @@ import { today } from './useMonth';
 import type { Db } from '../db/types';
 import { t } from '../i18n';
 import { applyEffects, getEffects } from './effects';
+import { applyTheme, getTheme } from './theme';
 import { applyTextSize, getTextSize } from './textSize';
 
 /**
@@ -27,6 +28,7 @@ function openOnce(): Promise<Db> {
     // La letra del tamaño que la persona eligió, antes de mostrar la primera pantalla.
     applyTextSize(await getTextSize(db));
     applyEffects(await getEffects(db));
+    applyTheme(await getTheme(db));
     // Al abrir, reprogramar avisos por si cambió la fecha desde la última vez (sin pedir permiso).
     void syncBillReminders(db, today());
     return db;

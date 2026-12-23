@@ -106,7 +106,7 @@ function ToastView({ toast, onClose }: { toast: ShownToast | null; onClose: () =
             onPointerLeave={() => setPaused(false)}
             onFocus={() => setPaused(true)}
             onBlur={(e) => leave(e.relatedTarget)}
-            className="toast-in pointer-events-auto flex flex-wrap items-center gap-3 rounded-2xl bg-stone-900 px-5 py-3 text-lg text-white shadow-xl"
+            className="toast-in pointer-events-auto flex flex-wrap items-center gap-3 rounded-2xl bg-toast px-5 py-3 text-lg text-white shadow-xl"
           >
             <span className="flex min-w-[12rem] flex-1 items-center gap-3">
               {toast.success && (
@@ -132,7 +132,7 @@ function ToastView({ toast, onClose }: { toast: ShownToast | null; onClose: () =
                   {t('common.undo')}
                 </button>
               )}
-              <button type="button" onClick={onClose} className="min-h-12 rounded-xl px-3 text-stone-200 underline">
+              <button type="button" onClick={onClose} className="min-h-12 rounded-xl px-3 text-white underline">
                 {t('common.close')}
               </button>
             </span>

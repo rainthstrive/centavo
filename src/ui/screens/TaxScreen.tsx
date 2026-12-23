@@ -113,7 +113,7 @@ export function TaxScreen() {
           <BigLink to={`/impuestos/sueldo${q}`} icon="💼" label="Escribir lo de mi sueldo" primary />
         </section>
       ) : (
-        <section aria-live="polite" className="flex flex-col gap-2 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
+        <section aria-live="polite" className="flex flex-col gap-2 rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-stone-200">
           {result.balance > 0 ? (
             <>
               <p className="text-lg">✅ Te saldría a favor, aproximadamente</p>
@@ -160,7 +160,7 @@ export function TaxScreen() {
       )}
 
       {missing > 0 && (
-        <section className="flex flex-col gap-3 rounded-2xl bg-white p-4 text-lg ring-2 ring-sky-700">
+        <section className="flex flex-col gap-3 rounded-2xl bg-surface p-4 text-lg ring-2 ring-sky-700">
           <p>
             🧓 Este año pasaste <strong>{formatMoney(moved)}</strong> a tu PPR o Afore, y tienes anotados{' '}
             {formatMoney(claimedRetirement)} como deducción para el retiro.
@@ -176,7 +176,7 @@ export function TaxScreen() {
 
       <section className="flex flex-col gap-3">
         <h2 className="text-2xl font-bold">Gastos que puedes deducir</h2>
-        <div className="flex flex-col gap-1 rounded-2xl bg-white p-4 text-lg ring-1 ring-stone-200">
+        <div className="flex flex-col gap-1 rounded-2xl bg-surface p-4 text-lg ring-1 ring-stone-200">
           <p>
             Médicos, seguros y otros: usas {formatMoney(result.general)} de tu tope de {formatMoney(result.generalCap)}.
             {result.generalClaimed > result.general && ' ⚠️ Ya llegaste al tope; lo demás no cuenta.'}
@@ -200,7 +200,7 @@ export function TaxScreen() {
           {deductions.map((d) => {
             const info = kindInfo(d.kind);
             return (
-              <li key={d.id} className="flex flex-col gap-2 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+              <li key={d.id} className="flex flex-col gap-2 rounded-2xl bg-surface p-4 ring-1 ring-stone-200">
                 <span className="money-row text-lg">
                   <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">
                     <span aria-hidden="true">{info.icon} </span>
@@ -226,12 +226,12 @@ export function TaxScreen() {
                     >
                       Sí, borrarlo
                     </button>
-                    <button type="button" onClick={() => setConfirmId(null)} className="min-h-14 rounded-xl border-2 border-stone-400 bg-white px-3 text-lg font-semibold">
+                    <button type="button" onClick={() => setConfirmId(null)} className="min-h-14 rounded-xl border-2 border-stone-400 bg-surface px-3 text-lg font-semibold">
                       No
                     </button>
                   </span>
                 ) : (
-                  <button type="button" onClick={() => setConfirmId(d.id)} className="min-h-12 self-start rounded-xl border-2 border-stone-400 bg-white px-4 text-lg font-semibold">
+                  <button type="button" onClick={() => setConfirmId(d.id)} className="min-h-12 self-start rounded-xl border-2 border-stone-400 bg-surface px-4 text-lg font-semibold">
                     🗑️ Borrar
                   </button>
                 )}
@@ -253,7 +253,7 @@ export function TaxScreen() {
       {years.length > 1 && (
         <nav aria-label="Otros años" className="flex flex-wrap gap-3">
           {years.filter((y) => y !== year).map((y) => (
-            <Link key={y} to={`/impuestos?anio=${y}`} className="min-h-12 rounded-xl border-2 border-stone-400 bg-white px-4 py-2 text-lg font-semibold">
+            <Link key={y} to={`/impuestos?anio=${y}`} className="min-h-12 rounded-xl border-2 border-stone-400 bg-surface px-4 py-2 text-lg font-semibold">
               Ver {y}
             </Link>
           ))}
@@ -297,7 +297,7 @@ function FilingSection({ record, estimate, onChange }: { record: TaxYearRecord; 
     await onChange();
   }
 
-  const button = 'min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-5 text-xl font-semibold';
+  const button = 'min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-5 text-xl font-semibold';
 
   return (
     <section className="flex flex-col gap-3 border-t-2 border-stone-200 pt-6">
@@ -349,7 +349,7 @@ function FilingSection({ record, estimate, onChange }: { record: TaxYearRecord; 
                   {accounts.length > 1 && (
                     <label className="flex flex-col gap-2 text-xl font-semibold">
                       ¿En qué cuenta?
-                      <select value={accountId} onChange={(e) => setAccountId(e.target.value)} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-xl font-normal">
+                      <select value={accountId} onChange={(e) => setAccountId(e.target.value)} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-xl font-normal">
                         {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
                       </select>
                     </label>

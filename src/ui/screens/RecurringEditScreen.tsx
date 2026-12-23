@@ -112,7 +112,7 @@ export function RecurringEditScreen() {
     navigate('/fijos', { state: { saved: `Quitamos ${existing.name}. Lo que ya estaba anotado se queda.` } });
   }
 
-  const input = 'min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-xl font-normal';
+  const input = 'min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-xl font-normal';
 
   return (
     <form onSubmit={save} noValidate className="flex flex-col gap-6">
@@ -144,7 +144,7 @@ export function RecurringEditScreen() {
           autoComplete="off"
           className={input}
         />
-        <p id={`${ids}-name-hint`} className={errors.name ? 'font-semibold text-red-800' : 'text-stone-600'}>
+        <p id={`${ids}-name-hint`} className={errors.name ? 'font-semibold text-red-900' : 'text-stone-600'}>
           {errors.name ? 'Escribe un nombre' : kind === 'income' ? 'Por ejemplo: Nómina' : 'Por ejemplo: Renta o Netflix'}
         </p>
       </div>
@@ -162,7 +162,7 @@ export function RecurringEditScreen() {
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 text-xl font-semibold">{kind === 'income' ? '¿Qué tipo de ingreso es?' : '¿En qué se va?'}</legend>
-        {errors.category && <p className="font-semibold text-red-800">Elige una opción</p>}
+        {errors.category && <p className="font-semibold text-red-900">Elige una opción</p>}
         <div className="grid grid-cols-2 gap-3">
           {categories.map((c) => (
             <Choice
@@ -213,9 +213,9 @@ export function RecurringEditScreen() {
             }}
             aria-describedby={`${ids}-day-hint`}
             aria-invalid={errors.day || undefined}
-            className="min-h-16 w-32 rounded-2xl border-2 border-stone-400 bg-white px-4 text-3xl font-bold"
+            className="min-h-16 w-32 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-3xl font-bold"
           />
-          <p id={`${ids}-day-hint`} className={errors.day ? 'font-semibold text-red-800' : 'text-stone-600'}>
+          <p id={`${ids}-day-hint`} className={errors.day ? 'font-semibold text-red-900' : 'text-stone-600'}>
             {errors.day ? 'Escribe un día del 1 al 31' : 'Del 1 al 31. Si el mes es más corto, se anota el último día.'}
           </p>
         </div>
@@ -227,11 +227,11 @@ export function RecurringEditScreen() {
 
       {existing && (
         <section className="flex flex-col gap-3 border-t-2 border-stone-200 pt-6">
-          <button type="button" onClick={togglePause} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-5 text-xl font-semibold">
+          <button type="button" onClick={togglePause} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-5 text-xl font-semibold">
             {existing.active ? '⏸️ Pausar (no anotar por ahora)' : '▶️ Volver a anotarlo'}
           </button>
           {!confirmRemove ? (
-            <button type="button" onClick={() => setConfirmRemove(true)} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-5 text-xl font-semibold">
+            <button type="button" onClick={() => setConfirmRemove(true)} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-5 text-xl font-semibold">
               🗑️ Quitar
             </button>
           ) : (
@@ -240,7 +240,7 @@ export function RecurringEditScreen() {
               <button type="button" onClick={remove} className="min-h-16 rounded-2xl bg-red-800 px-5 text-xl font-bold text-white">
                 Sí, quitar
               </button>
-              <button type="button" onClick={() => setConfirmRemove(false)} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-5 text-xl font-semibold">
+              <button type="button" onClick={() => setConfirmRemove(false)} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-5 text-xl font-semibold">
                 No, dejarlo
               </button>
             </div>

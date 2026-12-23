@@ -52,7 +52,7 @@ export function TaxDeductionScreen() {
     navigate(`/impuestos?anio=${year}`);
   }
 
-  const input = 'min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-2xl outline-none focus:border-emerald-800';
+  const input = 'min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-2xl outline-none focus:border-emerald-800';
 
   return (
     <form onSubmit={save} noValidate className="flex flex-col gap-6">
@@ -60,7 +60,7 @@ export function TaxDeductionScreen() {
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 text-xl font-semibold">¿Qué pagaste?</legend>
-        {errors.kind && <p className="font-semibold text-red-800">Elige qué pagaste</p>}
+        {errors.kind && <p className="font-semibold text-red-900">Elige qué pagaste</p>}
         {deductionKinds.map((d) => (
           <Choice key={d.kind} selected={kind === d.kind} onClick={() => { setKind(d.kind); setErrors((er) => ({ ...er, kind: false })); }}>
             <span aria-hidden="true" className="text-2xl">{d.icon}</span>
@@ -99,7 +99,7 @@ export function TaxDeductionScreen() {
           </div>
           <fieldset className="flex flex-col gap-3">
             <legend className="mb-2 text-xl font-semibold">¿En qué nivel?</legend>
-            {errors.level && <p className="font-semibold text-red-800">Elige el nivel</p>}
+            {errors.level && <p className="font-semibold text-red-900">Elige el nivel</p>}
             <div className="grid grid-cols-2 gap-3">
               {tuitionLevels.map((l) => (
                 <Choice key={l.level} selected={level === l.level} onClick={() => { setLevel(l.level); setErrors((er) => ({ ...er, level: false })); }}>
@@ -123,7 +123,7 @@ export function TaxDeductionScreen() {
           aria-invalid={errors.date || undefined}
           className={input}
         />
-        {errors.date && <p className="font-semibold text-red-800">Elige una fecha de {year}</p>}
+        {errors.date && <p className="font-semibold text-red-900">Elige una fecha de {year}</p>}
       </div>
 
       <div className="flex flex-col gap-2">

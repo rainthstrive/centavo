@@ -97,13 +97,13 @@ export function TransferScreen() {
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 text-xl font-semibold">¿De dónde sale?</legend>
-        {errors.from && <p className="font-semibold text-red-800">Elige de qué cuenta sale el dinero</p>}
+        {errors.from && <p className="font-semibold text-red-900">Elige de qué cuenta sale el dinero</p>}
         {list(from, (id) => { setFrom(id); setErrors((er) => ({ ...er, from: false, to: false })); })}
       </fieldset>
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 text-xl font-semibold">¿A dónde va?</legend>
-        {errors.to && <p className="font-semibold text-red-800">Elige otra cuenta, distinta de donde sale</p>}
+        {errors.to && <p className="font-semibold text-red-900">Elige otra cuenta, distinta de donde sale</p>}
         {list(to, (id) => { setTo(id); setErrors((er) => ({ ...er, to: false })); }, from)}
       </fieldset>
 

@@ -55,7 +55,7 @@ export function CategoriesScreen() {
       <ul className="flex flex-col gap-3">
         {categories.filter((c) => !c.archived).map((c) => (
           <li key={c.id}>
-            <Link to={`/categorias/${c.id}`} className="list-card min-h-16 rounded-2xl border-2 border-stone-300 bg-white px-4 py-3">
+            <Link to={`/categorias/${c.id}`} className="list-card min-h-16 rounded-2xl border-2 border-stone-300 bg-surface px-4 py-3">
               <span aria-hidden="true" className="text-3xl">{c.icon}</span>
               <span><span className="text-xl font-semibold">{c.name}</span></span>
               <span className="text-lg font-bold text-emerald-900 underline">{t('accounts.edit')}</span>
@@ -68,7 +68,7 @@ export function CategoriesScreen() {
           <h2 id="escondidas" className="text-2xl font-bold">{t('categories.hidden')}</h2>
           <ul className="flex flex-col gap-3">
             {hidden.map((c) => (
-              <li key={c.id} className="list-card min-h-16 rounded-2xl border-2 border-dashed border-stone-400 bg-white px-4 py-3">
+              <li key={c.id} className="list-card min-h-16 rounded-2xl border-2 border-dashed border-stone-400 bg-surface px-4 py-3">
                 <span aria-hidden="true" className="text-3xl">{c.icon}</span>
                 <span><span className="text-xl">{c.name}</span></span>
                 <button type="button" onClick={() => void show(c)} className="min-h-12 text-lg font-bold text-emerald-900 underline">

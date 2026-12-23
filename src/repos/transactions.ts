@@ -201,8 +201,8 @@ export interface Movement {
   splitParts: number | null;
 }
 
-/** Movimientos del mes, del más reciente al más viejo. */
-export function listMovements(db: Db, month: string): Promise<Movement[]> {
+/** Movimientos del mes ('YYYY-MM'), o de todos los meses con null, del más reciente al más viejo. */
+export function listMovements(db: Db, month: string | null): Promise<Movement[]> {
   return db.query<Movement>(
     `SELECT t.id, t.date, t.amount, t.category_id AS categoryId, c.name AS categoryName, c.icon, a.name AS accountName, t.note, t.payee, t.tag,
             t.transfer_id AS transferId,
@@ -213,9 +213,9 @@ export function listMovements(db: Db, month: string): Promise<Movement[]> {
        FROM transactions t
        JOIN accounts a ON a.id = t.account_id
        LEFT JOIN categories c ON c.id = t.category_id
-      WHERE substr(t.date, 1, 7) = ?
+      ${month === null ? '' : 'WHERE substr(t.date, 1, 7) = ?'}
       ORDER BY t.date DESC, t.created_at DESC`,
-    [month],
+    month === null ? [] : [month],
   ).then((rows) => rows.map((r) => ({ ...r, fromBill: Boolean(r.fromBill), splitParts: r.splitParts || null })));
 }
 

@@ -23,6 +23,6 @@ export function describeDue(status: DueStatus, days: number, nextDue: string): {
         icon: '⏰',
       };
     default:
-      return { text: `Vence el ${longDate(nextDue)}`, className: 'bg-white text-stone-800 ring-stone-300', icon: '📌' };
+      return { text: `Vence el ${longDate(nextDue)}`, className: 'bg-surface text-stone-800 ring-stone-300', icon: '📌' };
   }
 }

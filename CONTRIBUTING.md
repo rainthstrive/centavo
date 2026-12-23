@@ -23,7 +23,7 @@ Gracias por ayudar. Estas reglas existen para que la app siga siendo segura, pri
 1. Crea una rama desde `main`.
 2. Agrega pruebas para la lógica nueva (`*.test.ts`). Las consultas se prueban con SQLite real.
 3. Antes del PR: `npm run typecheck && npm test && npm run build`.
-4. Si cambiaste pantallas, recórrelas con `npm run dev` en el navegador a tamaño de teléfono (390 × 844), con los tres tamaños de letra y con cantidades de un millón o más, y revisa que no haya errores en la consola. Para una cantidad grande usa `BigAmount`; para un renglón «texto … cantidad», la clase `money-row`; para una tarjeta con icono, textos y acción, `list-card` (las dos en `src/index.css`).
+4. Si cambiaste pantallas, recórrelas con `npm run dev` en el navegador a tamaño de teléfono (390 × 844), con los tres tamaños de letra y con cantidades de un millón o más, y revisa que no haya errores en la consola. Para una cantidad grande usa `BigAmount`; para un renglón «texto … cantidad», la clase `money-row`; para una tarjeta con icono, textos y acción, `list-card` (las dos en `src/index.css`). Revísalas también en modo oscuro: los fondos claros van con `bg-surface`, no `bg-white`, y el texto de color con 900 o 950.
 5. Describe en el PR qué cambia para la persona que usa la app, y actualiza el README y `docs/ARQUITECTURA.md` si cambia lo que la app hace o cómo está hecha. Si es algo que la persona usará, agrégalo a `docs/GUIA-DE-USO.md` y a la lista de `docs/PRUEBA-TELEFONO.md`.
 6. Si el cambio llega al teléfono, sube `versionCode` (siempre +1) y `versionName` en `android/app/build.gradle`,
    y `version` en `package.json`. Sin eso, Android no instala la versión nueva encima de la anterior.

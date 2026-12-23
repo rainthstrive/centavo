@@ -158,9 +158,9 @@ export function AccountEditScreen() {
           }}
           aria-describedby={`${nameId}-hint`}
           aria-invalid={errors.name || undefined}
-          className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-2xl outline-none focus:border-emerald-800"
+          className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-2xl outline-none focus:border-emerald-800"
         />
-        <p id={`${nameId}-hint`} className={errors.name ? 'font-semibold text-red-800' : 'text-stone-600'}>
+        <p id={`${nameId}-hint`} className={errors.name ? 'font-semibold text-red-900' : 'text-stone-600'}>
           {errors.name ? t('account.nameError') : t('account.nameHint')}
         </p>
       </div>
@@ -204,7 +204,7 @@ export function AccountEditScreen() {
             max={todayIso().slice(0, 7)}
             onChange={(e) => setSinceText(e.target.value)}
             aria-describedby={`${nameId}-since-hint`}
-            className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-2xl outline-none focus:border-emerald-800"
+            className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-2xl outline-none focus:border-emerald-800"
           />
           <p id={`${nameId}-since-hint`} className="text-stone-600">
             Sirve para calcular cuánto rinde al año. Si fuiste metiendo dinero poco a poco, pon un mes de en medio.
@@ -227,7 +227,7 @@ export function AccountEditScreen() {
       )}
 
       {isCredit && (
-        <section className="flex flex-col gap-4 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+        <section className="flex flex-col gap-4 rounded-2xl bg-surface p-4 ring-1 ring-stone-200">
           <p className="text-lg">Con estos datos te decimos cuánto pagar para no generar intereses y te avisamos antes de la fecha límite. Vienen en tu estado de cuenta.</p>
           <DayInput label="Día de corte" value={cutText} onChange={(v) => { setCutText(v); setErrors((er) => ({ ...er, cut: false })); }} error={errors.cut} />
           <DayInput label="Día límite de pago" value={payText} onChange={(v) => { setPayText(v); setErrors((er) => ({ ...er, pay: false })); }} error={errors.pay} />
@@ -250,7 +250,7 @@ export function AccountEditScreen() {
           {!canRemove ? (
             <p className="text-lg text-stone-700">{t('account.lastOne')}</p>
           ) : !confirmRemove ? (
-            <button type="button" onClick={() => setConfirmRemove(true)} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-5 text-xl font-semibold">
+            <button type="button" onClick={() => setConfirmRemove(true)} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-5 text-xl font-semibold">
               {t('account.remove')}
             </button>
           ) : (
@@ -259,7 +259,7 @@ export function AccountEditScreen() {
               <button type="button" onClick={remove} className="min-h-16 rounded-2xl bg-red-800 px-5 text-xl font-bold text-white">
                 {t('account.removeYes')}
               </button>
-              <button type="button" onClick={() => setConfirmRemove(false)} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-5 text-xl font-semibold">
+              <button type="button" onClick={() => setConfirmRemove(false)} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-5 text-xl font-semibold">
                 {t('account.removeNo')}
               </button>
             </div>
@@ -283,9 +283,9 @@ function DayInput({ label, value, onChange, error }: { label: string; value: str
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={error || undefined}
         aria-describedby={`${id}-hint`}
-        className="min-h-16 w-32 rounded-2xl border-2 border-stone-400 bg-white px-4 text-2xl outline-none focus:border-emerald-800"
+        className="min-h-16 w-32 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-2xl outline-none focus:border-emerald-800"
       />
-      <p id={`${id}-hint`} className={error ? 'font-semibold text-red-800' : 'text-stone-600'}>
+      <p id={`${id}-hint`} className={error ? 'font-semibold text-red-900' : 'text-stone-600'}>
         {error ? 'Escribe un día del 1 al 31' : 'Solo el día, del 1 al 31.'}
       </p>
     </div>

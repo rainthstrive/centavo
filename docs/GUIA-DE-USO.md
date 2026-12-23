@@ -50,8 +50,9 @@ necesites (si ya tienes datos de alguna, ya está encendida). Apagarla no borra 
 1. Durante un mes, anota **todo**, aunque sean $15 de un café. En **Más opciones** escribe **dónde** fue (Oxxo, el
    súper, la tiendita) para que la app aprenda tus categorías.
 2. Al terminar el mes, abre **Mis gastos**: verás cuánto te llegó, cuánto gastaste, qué porcentaje ahorraste,
-   tus categorías más altas y dónde gastaste más. En cada categoría, **Ver estos gastos** te lleva a la lista de
+   tus categorías más altas y dónde gastaste más. Toca una categoría: **Ver estos gastos** te lleva a la lista de
    esos gastos, día por día.
+   ¿Buscas un gasto viejo? En **Ver todos mis movimientos**, toca **Buscar** y escribe la tienda: busca en todos los meses.
 3. Si te falta una categoría (Mascotas, Gimnasio), toca **Agregar otra** en Gasté. En **Más** → **Mis categorías** les
    cambias el nombre o escondes las que no usas.
 4. Si una categoría te sorprende (comida fuera, por ejemplo), ponle un límite: **Mis gastos** → **Poner límites de gasto**.

@@ -105,12 +105,12 @@ export function GoalDetailScreen() {
         <span aria-hidden="true">{goal.icon}</span>
         {goal.name}
       </h1>
-      <section className="flex flex-col gap-3 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+      <section className="flex flex-col gap-3 rounded-2xl bg-surface p-4 ring-1 ring-stone-200">
         <GoalProgress goal={goal} />
         <p className={`rounded-xl px-3 py-2 text-lg font-semibold ring-2 ${toneClass[advice.tone]}`}>{advice.text}</p>
       </section>
 
-      <section aria-label="Apartar o sacar dinero" className="flex flex-col gap-4 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+      <section aria-label="Apartar o sacar dinero" className="flex flex-col gap-4 rounded-2xl bg-surface p-4 ring-1 ring-stone-200">
         <MoneyInput
           label={t('goal.amount')}
           value={amountText}
@@ -124,7 +124,7 @@ export function GoalDetailScreen() {
           <button type="button" onClick={() => move(1)} className="min-h-16 rounded-2xl bg-emerald-800 px-3 text-xl font-bold text-white">
             ➕ {t('goal.add')}
           </button>
-          <button type="button" onClick={() => move(-1)} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-3 text-xl font-bold">
+          <button type="button" onClick={() => move(-1)} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-3 text-xl font-bold">
             ➖ {t('goal.withdraw')}
           </button>
         </div>
@@ -139,7 +139,7 @@ export function GoalDetailScreen() {
         {moves.length === 0 && <p className="text-lg">{t('goal.noHistory')}</p>}
         <ul className="flex flex-col gap-2">
           {moves.map((m) => (
-            <li key={m.id} className="money-row rounded-2xl bg-white p-4 text-lg ring-1 ring-stone-200">
+            <li key={m.id} className="money-row rounded-2xl bg-surface p-4 text-lg ring-1 ring-stone-200">
               <span>{m.amount > 0 ? 'Apartaste' : 'Sacaste'} el {fullDate(m.date)}</span>
               <span className={`font-bold ${m.amount < 0 ? 'text-red-900' : ''}`}>
                 {m.amount < 0 ? '−' : '+'}{formatMoney(Math.abs(m.amount))}
@@ -151,7 +151,7 @@ export function GoalDetailScreen() {
 
       <section className="flex flex-col gap-3 border-t-2 border-stone-200 pt-6">
         {!confirmRemove ? (
-          <button type="button" onClick={() => setConfirmRemove(true)} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-5 text-xl font-semibold">
+          <button type="button" onClick={() => setConfirmRemove(true)} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-5 text-xl font-semibold">
             {t('goal.remove')}
           </button>
         ) : (
@@ -160,7 +160,7 @@ export function GoalDetailScreen() {
             <button type="button" onClick={remove} className="min-h-16 rounded-2xl bg-red-800 px-5 text-xl font-bold text-white">
               {t('goal.removeYes')}
             </button>
-            <button type="button" onClick={() => setConfirmRemove(false)} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-5 text-xl font-semibold">
+            <button type="button" onClick={() => setConfirmRemove(false)} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-5 text-xl font-semibold">
               {t('goal.removeNo')}
             </button>
           </div>
@@ -204,7 +204,7 @@ function HomeSection({ goal, onChange }: { goal: GoalOverview; onChange: () => P
 
   return (
     <>
-      <section className="flex flex-col gap-3 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+      <section className="flex flex-col gap-3 rounded-2xl bg-surface p-4 ring-1 ring-stone-200">
         <h2 className="text-2xl font-bold">Cuánto necesitas juntar</h2>
         <dl className="flex flex-col gap-2 text-lg">
           <div className="money-row"><dt>Precio de la casa</dt><dd className="font-bold">{formatMoney(home.price)}</dd></div>
@@ -215,7 +215,7 @@ function HomeSection({ goal, onChange }: { goal: GoalOverview; onChange: () => P
         </dl>
       </section>
 
-      <section className="flex flex-col gap-3 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+      <section className="flex flex-col gap-3 rounded-2xl bg-surface p-4 ring-1 ring-stone-200">
         <MoneyInput
           label={t('goal.infonavit')}
           value={infonavitText}
@@ -223,13 +223,13 @@ function HomeSection({ goal, onChange }: { goal: GoalOverview; onChange: () => P
           hint={t('goal.infonavitHint')}
           size="normal"
         />
-        <button type="button" onClick={saveInfonavit} className="min-h-16 rounded-2xl border-2 border-emerald-800 bg-white px-5 text-xl font-bold text-emerald-900">
+        <button type="button" onClick={saveInfonavit} className="min-h-16 rounded-2xl border-2 border-emerald-800 bg-surface px-5 text-xl font-bold text-emerald-900">
           {t('goal.infonavitSave')}
         </button>
-        <p aria-live="polite" className="text-lg font-semibold text-red-800">{infonavitError}</p>
+        <p aria-live="polite" className="text-lg font-semibold text-red-900">{infonavitError}</p>
       </section>
 
-      <section className="flex flex-col gap-4 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+      <section className="flex flex-col gap-4 rounded-2xl bg-surface p-4 ring-1 ring-stone-200">
         <h2 className="text-2xl font-bold">{t('goal.simulator')}</h2>
         <MoneyInput label={t('goal.loan')} value={loanText} onChange={setLoanText} size="normal" />
         <div className="flex flex-col gap-2">
@@ -240,7 +240,7 @@ function HomeSection({ goal, onChange }: { goal: GoalOverview; onChange: () => P
             value={rateText}
             onChange={(e) => setRateText(e.target.value)}
             aria-describedby={`${ids}-rate-hint`}
-            className="min-h-16 w-32 rounded-2xl border-2 border-stone-400 bg-white px-4 text-2xl font-bold"
+            className="min-h-16 w-32 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-2xl font-bold"
           />
           <p id={`${ids}-rate-hint`} className="text-stone-600">{t('goal.rateHint')}</p>
         </div>
@@ -324,7 +324,7 @@ function InvestmentsSection({ goal, onChange }: { goal: GoalOverview; onChange: 
       {goal.investments.length === 0 ? (
         <p className="text-lg">Si tienes una inversión para esta meta, lígala: lo que vale contará en lo que llevas.</p>
       ) : (
-        <div className="flex flex-col gap-3 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+        <div className="flex flex-col gap-3 rounded-2xl bg-surface p-4 ring-1 ring-stone-200">
           <dl className="flex flex-col gap-1 text-lg">
             <div className="money-row"><dt>Valen hoy</dt><dd className="font-bold">{formatMoney(goal.invested)}</dd></div>
             {goal.locked > 0 && (
@@ -350,7 +350,7 @@ function InvestmentsSection({ goal, onChange }: { goal: GoalOverview; onChange: 
                   <span className="font-bold">{formatMoney(i.value)}</span>
                 </span>
                 <span className="text-base text-stone-700">{liquidityText[i.kind]}</span>
-                <button type="button" onClick={() => unlink(i.accountId, i.name)} className="min-h-12 self-start rounded-xl border-2 border-stone-400 bg-white px-4 text-lg font-semibold">
+                <button type="button" onClick={() => unlink(i.accountId, i.name)} className="min-h-12 self-start rounded-xl border-2 border-stone-400 bg-surface px-4 text-lg font-semibold">
                   Ya no es para esta meta
                 </button>
               </li>
@@ -360,12 +360,12 @@ function InvestmentsSection({ goal, onChange }: { goal: GoalOverview; onChange: 
       )}
 
       {others.length > 0 && !picking && (
-        <button type="button" onClick={() => setPicking(true)} className="min-h-16 rounded-2xl border-2 border-emerald-800 bg-white px-5 text-xl font-bold text-emerald-900">
+        <button type="button" onClick={() => setPicking(true)} className="min-h-16 rounded-2xl border-2 border-emerald-800 bg-surface px-5 text-xl font-bold text-emerald-900">
           📈 Ligar una inversión a esta meta
         </button>
       )}
       {picking && (
-        <fieldset className="flex flex-col gap-3 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+        <fieldset className="flex flex-col gap-3 rounded-2xl bg-surface p-4 ring-1 ring-stone-200">
           <legend className="text-xl font-semibold">¿Qué inversión es para {goal.name}?</legend>
           {others.map((i) => (
             <Choice key={i.account.id} selected={false} onClick={() => link(i)}>
@@ -381,7 +381,7 @@ function InvestmentsSection({ goal, onChange }: { goal: GoalOverview; onChange: 
           <p className="text-base text-stone-700">
             Si ya habías apartado en esta meta el dinero que metiste a la inversión, sácalo de lo apartado para no contarlo dos veces.
           </p>
-          <button type="button" onClick={() => setPicking(false)} className="min-h-12 rounded-xl border-2 border-stone-400 bg-white px-4 text-lg font-semibold">
+          <button type="button" onClick={() => setPicking(false)} className="min-h-12 rounded-xl border-2 border-stone-400 bg-surface px-4 text-lg font-semibold">
             Cancelar
           </button>
         </fieldset>

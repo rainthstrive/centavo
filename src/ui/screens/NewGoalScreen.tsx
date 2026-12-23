@@ -63,7 +63,7 @@ export function NewGoalScreen() {
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 text-xl font-semibold">{t('goal.type')}</legend>
-        {errors.kind && <p className="font-semibold text-red-800">Elige para qué quieres ahorrar</p>}
+        {errors.kind && <p className="font-semibold text-red-900">Elige para qué quieres ahorrar</p>}
         <div className="grid grid-cols-2 gap-3">
           <Choice selected={kind === 'home'} onClick={() => pick('home')}>
             <span aria-hidden="true" className="text-2xl">🏡</span>
@@ -84,7 +84,7 @@ export function NewGoalScreen() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={kind === 'general' ? 'Por ejemplo: fondo de emergencia' : undefined}
-              className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-xl font-normal"
+              className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-xl font-normal"
             />
           </label>
 
@@ -121,9 +121,9 @@ export function NewGoalScreen() {
                   }}
                   aria-describedby={`${ids}-closing-hint`}
                   aria-invalid={errors.closing || undefined}
-                  className="min-h-16 w-32 rounded-2xl border-2 border-stone-400 bg-white px-4 text-3xl font-bold"
+                  className="min-h-16 w-32 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-3xl font-bold"
                 />
-                <p id={`${ids}-closing-hint`} className={errors.closing ? 'font-semibold text-red-800' : 'text-stone-600'}>
+                <p id={`${ids}-closing-hint`} className={errors.closing ? 'font-semibold text-red-900' : 'text-stone-600'}>
                   {errors.closing ? 'Escribe un porcentaje entre 0 y 30' : t('goal.closingHint')}
                 </p>
               </div>

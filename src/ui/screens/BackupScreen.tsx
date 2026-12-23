@@ -144,7 +144,7 @@ export function BackupScreen() {
       <h1 className="text-3xl font-bold">{t('backup.title')}</h1>
       <p className="text-xl">{t('backup.intro')}</p>
       {days !== undefined && (
-        <p className={`rounded-2xl p-4 text-xl font-semibold ring-2 ${days === null || days >= 7 ? 'bg-amber-50 text-amber-950 ring-amber-600' : 'bg-white ring-stone-200'}`}>
+        <p className={`rounded-2xl p-4 text-xl font-semibold ring-2 ${days === null || days >= 7 ? 'bg-amber-50 text-amber-950 ring-amber-600' : 'bg-surface ring-stone-200'}`}>
           {lastBackupText(days)}
         </p>
       )}
@@ -159,7 +159,7 @@ export function BackupScreen() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             aria-describedby={`${ids}-pw-hint`}
-            className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-2xl outline-none focus:border-emerald-800"
+            className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-2xl outline-none focus:border-emerald-800"
           />
           <p id={`${ids}-pw-hint`} className="text-stone-700">{t('backup.passwordHint')}</p>
         </div>
@@ -175,7 +175,7 @@ export function BackupScreen() {
       </section>
 
       <div aria-live="polite">
-        {message && <p className="rounded-2xl bg-stone-900 px-5 py-3 text-lg text-white">{message}</p>}
+        {message && <p className="rounded-2xl bg-toast px-5 py-3 text-lg text-white">{message}</p>}
       </div>
 
       <section className="flex flex-col gap-4 border-t-2 border-stone-200 pt-6">
@@ -190,7 +190,7 @@ export function BackupScreen() {
         />
         <label
           htmlFor={`${ids}-file`}
-          className="flex min-h-16 cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-stone-400 bg-white px-5 text-xl font-semibold"
+          className="flex min-h-16 cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-stone-400 bg-surface px-5 text-xl font-semibold"
         >
           📂 {t('restore.pick')}
         </label>
@@ -217,9 +217,9 @@ export function BackupScreen() {
                   setRestore({ ...restore, error: false });
                 }}
                 aria-invalid={restore.error || undefined}
-                className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-2xl outline-none focus:border-emerald-800"
+                className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-2xl outline-none focus:border-emerald-800"
               />
-              {restore.error && <p className="font-semibold text-red-800">{t('restore.wrongPassword')}</p>}
+              {restore.error && <p className="font-semibold text-red-900">{t('restore.wrongPassword')}</p>}
               <button type="submit" disabled={busy} className="min-h-16 rounded-2xl bg-emerald-800 px-5 text-xl font-bold text-white disabled:opacity-60">
                 {t('restore.open')}
               </button>
@@ -236,7 +236,7 @@ export function BackupScreen() {
               <button type="button" onClick={confirmRestore} disabled={busy} className="min-h-16 rounded-2xl bg-red-800 px-5 text-xl font-bold text-white">
                 {t('restore.yes')}
               </button>
-              <button type="button" onClick={() => setRestore(null)} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-5 text-xl font-semibold">
+              <button type="button" onClick={() => setRestore(null)} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-5 text-xl font-semibold">
                 {t('restore.no')}
               </button>
             </div>

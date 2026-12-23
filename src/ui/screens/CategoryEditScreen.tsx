@@ -98,9 +98,9 @@ export function CategoryEditScreen() {
           }}
           aria-invalid={!!error || undefined}
           aria-describedby={`${ids}-hint`}
-          className="min-h-16 w-full min-w-0 rounded-2xl border-2 border-stone-400 bg-white px-4 text-xl"
+          className="min-h-16 w-full min-w-0 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-xl"
         />
-        <p id={`${ids}-hint`} className={error ? 'font-semibold text-red-800' : 'text-stone-600'}>
+        <p id={`${ids}-hint`} className={error ? 'font-semibold text-red-900' : 'text-stone-600'}>
           {error || t(kind === 'income' ? 'categories.incomeHint' : 'categories.expenseHint')}
         </p>
       </div>
@@ -115,7 +115,7 @@ export function CategoryEditScreen() {
               aria-pressed={icon === value}
               onClick={() => setIcon(value)}
               className={`flex min-h-14 items-center justify-center rounded-2xl border-2 text-3xl ${
-                icon === value ? 'border-emerald-800 bg-emerald-50 ring-2 ring-emerald-800' : 'border-stone-300 bg-white'
+                icon === value ? 'border-emerald-800 bg-emerald-50 ring-2 ring-emerald-800' : 'border-stone-300 bg-surface'
               }`}
             >
               {value}
@@ -125,10 +125,10 @@ export function CategoryEditScreen() {
       </fieldset>
       {existing && !existing.archived && (
         <div className="flex flex-col gap-2 border-t-2 border-stone-200 pt-6">
-          <button type="button" onClick={() => void hide()} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-5 text-xl font-semibold">
+          <button type="button" onClick={() => void hide()} className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-5 text-xl font-semibold">
             {t('categories.hide')}
           </button>
-          <p role={hideError ? 'alert' : undefined} className={hideError ? 'font-semibold text-red-800' : 'text-lg text-stone-700'}>
+          <p role={hideError ? 'alert' : undefined} className={hideError ? 'font-semibold text-red-900' : 'text-lg text-stone-700'}>
             {hideError || t('categories.hideHint')}
           </p>
         </div>

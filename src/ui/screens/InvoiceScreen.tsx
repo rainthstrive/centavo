@@ -114,7 +114,7 @@ export function InvoiceScreen() {
     toast({ message: 'Listo, lo quitamos' });
   }
 
-  const select = 'min-h-16 rounded-2xl border-2 border-stone-400 bg-white px-4 text-xl';
+  const select = 'min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-4 text-xl';
   const warnings = invoice ? invoiceWarnings(invoice) : [];
   const invYear = invoice ? Number(invoice.date.slice(0, 4)) : year;
 
@@ -127,7 +127,7 @@ export function InvoiceScreen() {
       </p>
 
       <input ref={fileInput} id={`${ids}-file`} type="file" accept=".xml,text/xml,application/xml" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
-      <label htmlFor={`${ids}-file`} className="flex min-h-16 cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-stone-400 bg-white px-5 text-xl font-semibold">
+      <label htmlFor={`${ids}-file`} className="flex min-h-16 cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-stone-400 bg-surface px-5 text-xl font-semibold">
         📂 Elegir el archivo XML
       </label>
 
@@ -135,7 +135,7 @@ export function InvoiceScreen() {
         {error && <p className="font-semibold text-red-900">{error}</p>}
 
         {invoice && (
-          <section aria-label="Lo que dice la factura" className="flex flex-col gap-4 rounded-2xl bg-white p-4 ring-2 ring-emerald-800">
+          <section aria-label="Lo que dice la factura" className="flex flex-col gap-4 rounded-2xl bg-surface p-4 ring-2 ring-emerald-800">
             <dl className="flex flex-col gap-2 text-lg">
               <div className="money-row"><dt>De</dt><dd className="text-right font-semibold [overflow-wrap:anywhere]">{invoice.issuer.name ?? invoice.issuer.rfc}</dd></div>
               <div className="money-row"><dt>Fecha</dt><dd className="font-semibold">{fullDate(invoice.date)}</dd></div>
