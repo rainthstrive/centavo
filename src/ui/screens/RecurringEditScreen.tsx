@@ -1,6 +1,7 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { formatMoney, parseAmount } from '../../money/money';
+import { parseAmount } from '../../money/money';
+import { showMoney } from '../privacy';
 import { listAccounts, type Account } from '../../repos/accounts';
 import { listCategories, type Category } from '../../repos/categories';
 import {
@@ -91,7 +92,7 @@ export function RecurringEditScreen() {
     if (existing) await updateRecurring(db, existing.id, input, today());
     else await addRecurring(db, input, today());
     void syncBillReminders(db, today());
-    navigate('/fijos', { state: { saved: `Guardado: ${name.trim()}, ${formatMoney(amount)}.` } });
+    navigate('/fijos', { state: { saved: `Guardado: ${name.trim()}, ${showMoney(amount)}.` } });
   }
 
   /** Pausa (deja de anotarse) o reanuda desde hoy, sin anotar lo de la pausa. */

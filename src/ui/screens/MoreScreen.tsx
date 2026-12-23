@@ -13,13 +13,15 @@ import { Choice } from '../Choice';
 import { getEffects, playSound, setEffect, type Effect, type Effects } from '../effects';
 import { Switch } from '../Switch';
 import { getTheme, setTheme, themes, type Theme } from '../theme';
+import { getHideByDefault, setHideByDefault, useAmountsHidden } from '../privacy';
+import { syncBillReminders } from '../../bills/sync';
 import { getTextSize, setTextSize, textSizes, type TextSize } from '../textSize';
 
 /**
  * Pantalla Más (`#/mas`): todo lo que no es de todos los días. Así Inicio se queda con lo diario
  * (cuánto tienes, Gasté, Me llegó dinero y lo pendiente) y no crece con cada función nueva.
  * Arriba lo que cualquiera usa de vez en cuando; luego las herramientas encendidas, y al final el botón
- * para encender o apagar herramientas, el tamaño de letra, el modo claro u oscuro y los interruptores de animaciones y sonidos. Quien empieza
+ * para encender o apagar herramientas, la privacidad, el tamaño de letra, el modo claro u oscuro y los interruptores de animaciones y sonidos. Quien empieza
  * de cero solo ve cuatro renglones, ese botón y los ajustes.
  */
 export function MoreScreen() {
@@ -29,6 +31,8 @@ export function MoreScreen() {
   const [backupDetail, setBackupDetail] = useState<string | undefined>();
   const [effects, setEffects] = useState<Effects | null>(null);
   const [theme, pickTheme] = useState<Theme | null>(null);
+  const [hideByDefault, setHide] = useState<boolean | null>(null);
+  const hidden = useAmountsHidden();
   const [size, setSize] = useState<TextSize | null>(null);
 
   useEffect(() => {
@@ -36,7 +40,7 @@ export function MoreScreen() {
       const first = goals[0];
       if (first) setDetails((d) => ({ ...d, goals: `${first.name}: ${Math.round(first.plan.ratio * 100)} %` }));
     });
-    taxHomeDetail(db, today()).then((text) => text && setDetails((d) => ({ ...d, taxes: text })));
+    getHideByDefault(db).then(setHide);
     getTextSize(db).then(setSize);
     getEffects(db).then(setEffects);
     getTheme(db).then(pickTheme);
@@ -45,12 +49,25 @@ export function MoreScreen() {
     });
   }, [db]);
 
+  // La frase de impuestos lleva una cantidad: se vuelve a armar al mostrar u ocultar.
+  useEffect(() => {
+    taxHomeDetail(db, today()).then((text) => text && setDetails((d) => ({ ...d, taxes: text })));
+  }, [db, hidden]);
+
   /** Enciende o apaga las animaciones o los sonidos. Al encender los sonidos toca uno, para que sepa cómo suenan. */
   async function flip(effect: Effect) {
     const on = !effects![effect];
     setEffects({ ...effects!, [effect]: on });
     await setEffect(db, effect, on);
     if (effect === 'sounds' && on) void playSound('done');
+  }
+
+  /** Enciende o apaga ocultar al abrir. Reprograma los avisos, que con esto encendido no dicen cantidades. */
+  async function flipHide() {
+    const on = !hideByDefault;
+    setHide(on);
+    await setHideByDefault(db, on);
+    void syncBillReminders(db, today());
   }
 
   const enabled = TOOL_IDS.filter((id) => tools[id]);
@@ -72,6 +89,18 @@ export function MoreScreen() {
         </section>
       )}
       <BigLink to="/mas/herramientas" icon="⚙️" label={t('more.tools')} detail={t('more.toolsIntro')} detailTone="info" />
+      {hideByDefault !== null && (
+        <section aria-labelledby="privacidad" className="flex flex-col gap-3">
+          <h2 id="privacidad" className="text-2xl font-bold">Privacidad</h2>
+          <Switch
+            on={hideByDefault}
+            label="Ocultar cantidades al abrir"
+            detail="Tampoco salen en los avisos del teléfono. Para verlas, toca el ojo de arriba."
+            states={['Encendido', 'Apagado']}
+            onClick={() => void flipHide()}
+          />
+        </section>
+      )}
       {size && (
         <fieldset className="flex flex-col gap-3">
           <legend className="mb-2 text-2xl font-bold">Tamaño de letra</legend>

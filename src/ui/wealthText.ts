@@ -1,4 +1,5 @@
-import { formatMoney, type Cents } from '../money/money';
+import { type Cents } from '../money/money';
+import { showMoney } from './privacy';
 import { monthLabel } from './budgetText';
 
 /**
@@ -9,8 +10,8 @@ import { monthLabel } from './budgetText';
 export function changeText(change: Cents | null, prevMonth: string | null): { text: string; className: string } | null {
   if (change === null || !prevMonth) return null;
   const since = `Desde el cierre de ${monthLabel(prevMonth).split(' ')[0]!.toLowerCase()}`;
-  if (change > 0) return { text: `${since} subió ${formatMoney(change)}`, className: 'font-semibold text-emerald-900' };
-  if (change < 0) return { text: `${since} bajó ${formatMoney(-change)}`, className: 'font-semibold text-red-900' };
+  if (change > 0) return { text: `${since} subió ${showMoney(change)}`, className: 'font-semibold text-emerald-900' };
+  if (change < 0) return { text: `${since} bajó ${showMoney(-change)}`, className: 'font-semibold text-red-900' };
   return { text: `${since} sigue igual`, className: 'text-stone-800' };
 }
 

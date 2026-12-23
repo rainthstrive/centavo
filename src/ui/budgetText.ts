@@ -1,5 +1,5 @@
 import type { BudgetLine } from '../repos/budgets';
-import { formatMoney } from '../money/money';
+import { showMoney } from './privacy';
 
 /**
  * Frases sobre límites de gasto y nombres de meses.
@@ -12,19 +12,19 @@ export function describeBudget(l: BudgetLine): { text: string; bar: string; text
   switch (l.level) {
     case 'over':
       return {
-        text: `⚠️ Te pasaste por ${formatMoney(-l.remaining)} de tu límite de ${formatMoney(l.limit)}`,
+        text: `⚠️ Te pasaste por ${showMoney(-l.remaining)} de tu límite de ${showMoney(l.limit)}`,
         bar: 'bg-red-700',
         textClass: 'font-bold text-red-900',
       };
     case 'warning':
       return {
-        text: `⏰ Vas en ${pct} % de tu límite. Te quedan ${formatMoney(l.remaining)} de ${formatMoney(l.limit)}`,
+        text: `⏰ Vas en ${pct} % de tu límite. Te quedan ${showMoney(l.remaining)} de ${showMoney(l.limit)}`,
         bar: 'bg-amber-600',
         textClass: 'font-semibold text-amber-950',
       };
     default:
       return {
-        text: `Te quedan ${formatMoney(l.remaining)} de ${formatMoney(l.limit)}`,
+        text: `Te quedan ${showMoney(l.remaining)} de ${showMoney(l.limit)}`,
         bar: 'bg-emerald-700',
         textClass: 'text-stone-800',
       };
@@ -34,7 +34,7 @@ export function describeBudget(l: BudgetLine): { text: string; bar: string; text
 /** Aviso corto tras registrar un gasto, o null si no hace falta avisar. */
 export function budgetAlert(l: BudgetLine | undefined): string | null {
   if (!l || l.limit === null || l.remaining === null || l.ratio === null) return null;
-  if (l.level === 'over') return `Ojo: te pasaste por ${formatMoney(-l.remaining)} de tu límite de ${l.name}.`;
+  if (l.level === 'over') return `Ojo: te pasaste por ${showMoney(-l.remaining)} de tu límite de ${l.name}.`;
   if (l.level === 'warning') return `Vas en ${Math.round(l.ratio * 100)} % de tu límite de ${l.name}.`;
   return null;
 }

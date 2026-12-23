@@ -2,7 +2,8 @@ import { useEffect, useId, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { mortgagePayment } from '../../goals/calc';
 import { t } from '../../i18n';
-import { formatMoney, parseAmount } from '../../money/money';
+import { parseAmount } from '../../money/money';
+import { showMoney } from '../privacy';
 import {
   archiveGoal,
   contribute,
@@ -71,7 +72,7 @@ export function GoalDetailScreen() {
       setAmountText('');
       const g = await load();
       toast({
-        message: `${sign > 0 ? 'Apartaste' : 'Sacaste'} ${formatMoney(amount)}. ${g ? `Llevas ${formatMoney(g.plan.saved)}.` : ''}${
+        message: `${sign > 0 ? 'Apartaste' : 'Sacaste'} ${showMoney(amount)}. ${g ? `Llevas ${showMoney(g.plan.saved)}.` : ''}${
           g?.plan.reached && sign > 0 ? ' 🎉 ¡Lo lograste!' : ''
         }`,
         onUndo: () => undo(moveId),
@@ -142,7 +143,7 @@ export function GoalDetailScreen() {
             <li key={m.id} className="money-row rounded-2xl bg-surface p-4 text-lg ring-1 ring-stone-200">
               <span>{m.amount > 0 ? 'Apartaste' : 'Sacaste'} el {fullDate(m.date)}</span>
               <span className={`font-bold ${m.amount < 0 ? 'text-red-900' : ''}`}>
-                {m.amount < 0 ? '−' : '+'}{formatMoney(Math.abs(m.amount))}
+                {m.amount < 0 ? '−' : '+'}{showMoney(Math.abs(m.amount))}
               </span>
             </li>
           ))}
@@ -193,7 +194,7 @@ function HomeSection({ goal, onChange }: { goal: GoalOverview; onChange: () => P
     setInfonavitError('');
     await setInfonavitBalance(db, goal.id, amount);
     await onChange();
-    toast({ message: `Guardamos tu saldo de Infonavit: ${formatMoney(amount)}` });
+    toast({ message: `Guardamos tu saldo de Infonavit: ${showMoney(amount)}` });
   }
 
   const loan = parseAmount(loanText);
@@ -207,11 +208,11 @@ function HomeSection({ goal, onChange }: { goal: GoalOverview; onChange: () => P
       <section className="flex flex-col gap-3 rounded-2xl bg-surface p-4 ring-1 ring-stone-200">
         <h2 className="text-2xl font-bold">Cuánto necesitas juntar</h2>
         <dl className="flex flex-col gap-2 text-lg">
-          <div className="money-row"><dt>Precio de la casa</dt><dd className="font-bold">{formatMoney(home.price)}</dd></div>
-          <div className="money-row"><dt>Enganche ({home.downPaymentPct} %)</dt><dd className="font-bold">{formatMoney(home.downPayment)}</dd></div>
-          <div className="money-row"><dt>Escrituración y avalúo ({home.closingCostsPct} %)</dt><dd className="font-bold">{formatMoney(home.closingCosts)}</dd></div>
-          <div className="money-row border-t-2 border-stone-200 pt-2"><dt className="font-bold">Total a juntar</dt><dd className="font-bold">{formatMoney(goal.plan.target)}</dd></div>
-          <div className="money-row text-stone-700"><dt>Lo que pedirías prestado</dt><dd>{formatMoney(home.loan)}</dd></div>
+          <div className="money-row"><dt>Precio de la casa</dt><dd className="font-bold">{showMoney(home.price)}</dd></div>
+          <div className="money-row"><dt>Enganche ({home.downPaymentPct} %)</dt><dd className="font-bold">{showMoney(home.downPayment)}</dd></div>
+          <div className="money-row"><dt>Escrituración y avalúo ({home.closingCostsPct} %)</dt><dd className="font-bold">{showMoney(home.closingCosts)}</dd></div>
+          <div className="money-row border-t-2 border-stone-200 pt-2"><dt className="font-bold">Total a juntar</dt><dd className="font-bold">{showMoney(goal.plan.target)}</dd></div>
+          <div className="money-row text-stone-700"><dt>Lo que pedirías prestado</dt><dd>{showMoney(home.loan)}</dd></div>
         </dl>
       </section>
 
@@ -258,7 +259,7 @@ function HomeSection({ goal, onChange }: { goal: GoalOverview; onChange: () => P
             <p>Escribe la tasa de interés para ver tu pago al mes.</p>
           ) : (
             <>
-              <p className="text-xl">Pagarías unos <strong>{formatMoney(payment)}</strong> al mes durante {years} años.</p>
+              <p className="text-xl">Pagarías unos <strong>{showMoney(payment)}</strong> al mes durante {years} años.</p>
               {share !== null && (
                 <p className={share > 35 ? 'font-bold text-amber-950' : ''}>
                   {share > 35 ? '⚠️ ' : ''}Es el {share} % de tu ingreso mensual.
@@ -326,11 +327,11 @@ function InvestmentsSection({ goal, onChange }: { goal: GoalOverview; onChange: 
       ) : (
         <div className="flex flex-col gap-3 rounded-2xl bg-surface p-4 ring-1 ring-stone-200">
           <dl className="flex flex-col gap-1 text-lg">
-            <div className="money-row"><dt>Valen hoy</dt><dd className="font-bold">{formatMoney(goal.invested)}</dd></div>
+            <div className="money-row"><dt>Valen hoy</dt><dd className="font-bold">{showMoney(goal.invested)}</dd></div>
             {goal.locked > 0 && (
               <>
-                <div className="money-row"><dt>Puedes usar ya</dt><dd className="font-bold">{formatMoney(usable)}</dd></div>
-                <div className="money-row"><dt>Guardado para tu retiro (PPR o Afore)</dt><dd className="font-bold">{formatMoney(goal.locked)}</dd></div>
+                <div className="money-row"><dt>Puedes usar ya</dt><dd className="font-bold">{showMoney(usable)}</dd></div>
+                <div className="money-row"><dt>Guardado para tu retiro (PPR o Afore)</dt><dd className="font-bold">{showMoney(goal.locked)}</dd></div>
               </>
             )}
           </dl>
@@ -347,7 +348,7 @@ function InvestmentsSection({ goal, onChange }: { goal: GoalOverview; onChange: 
                     <span aria-hidden="true" className="text-2xl">{investmentKinds[i.kind].icon}</span>
                     {i.name}
                   </span>
-                  <span className="font-bold">{formatMoney(i.value)}</span>
+                  <span className="font-bold">{showMoney(i.value)}</span>
                 </span>
                 <span className="text-base text-stone-700">{liquidityText[i.kind]}</span>
                 <button type="button" onClick={() => unlink(i.accountId, i.name)} className="min-h-12 self-start rounded-xl border-2 border-stone-400 bg-surface px-4 text-lg font-semibold">
@@ -373,7 +374,7 @@ function InvestmentsSection({ goal, onChange }: { goal: GoalOverview; onChange: 
                 <span aria-hidden="true" className="text-2xl">{investmentKinds[i.kind].icon}</span>
                 <span className="flex flex-col">
                   <span>{i.account.name}</span>
-                  <span className="text-base font-normal text-stone-700">Vale {formatMoney(i.value)}</span>
+                  <span className="text-base font-normal text-stone-700">Vale {showMoney(i.value)}</span>
                 </span>
               </span>
             </Choice>

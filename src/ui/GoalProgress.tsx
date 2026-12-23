@@ -1,4 +1,4 @@
-import { formatMoney } from '../money/money';
+import { showMoney } from './privacy';
 import type { GoalOverview } from '../repos/goals';
 
 /**
@@ -11,7 +11,7 @@ export function GoalProgress({ goal }: { goal: GoalOverview }) {
   return (
     <div className="flex flex-col gap-2">
       <p className="text-lg">
-        Llevas <strong>{formatMoney(goal.plan.saved)}</strong> de {formatMoney(goal.plan.target)} ({pct} %)
+        Llevas <strong>{showMoney(goal.plan.saved)}</strong> de {showMoney(goal.plan.target)} ({pct} %)
       </p>
       <div
         role="progressbar"
@@ -23,7 +23,7 @@ export function GoalProgress({ goal }: { goal: GoalOverview }) {
       >
         <div className="bar-grow h-5 rounded-full bg-emerald-700" style={{ width: `${pct}%` }} />
       </div>
-      {!goal.plan.reached && <p className="text-lg text-stone-700">Te faltan {formatMoney(goal.plan.remaining)}</p>}
+      {!goal.plan.reached && <p className="text-lg text-stone-700">Te faltan {showMoney(goal.plan.remaining)}</p>}
     </div>
   );
 }

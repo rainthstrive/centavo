@@ -12,7 +12,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { syncBillReminders } from '../../bills/sync';
 import { t } from '../../i18n';
-import { formatMoney } from '../../money/money';
+import { showMoney } from '../privacy';
 import { listCategories, type Category } from '../../repos/categories';
 import { listMovements, removeTransaction, restoreTransaction, undoMovementUpdate, type Movement } from '../../repos/transactions';
 import { Choice } from '../Choice';
@@ -289,7 +289,7 @@ export function MovementsScreen() {
         <section key={day.date} aria-labelledby={`dia-${day.date}`} className="flex flex-col gap-2">
           <h2 id={`dia-${day.date}`} className="money-row border-b-2 border-stone-300 pb-1">
             <span className="text-xl font-bold">{day.label}</span>
-            {day.spent > 0 && <span className="text-lg text-stone-700">Gastaste {formatMoney(day.spent)}</span>}
+            {day.spent > 0 && <span className="text-lg text-stone-700">Gastaste {showMoney(day.spent)}</span>}
           </h2>
           <ul className="flex flex-col gap-2">
             {day.moves.map((m) => (

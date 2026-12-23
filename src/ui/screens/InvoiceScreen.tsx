@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { deductionFor, invoiceWarnings, paidCash, paymentFormText } from '../../cfdi/deduction';
 import { InvoiceError, MAX_XML_BYTES, parseInvoice, type Invoice } from '../../cfdi/parse';
-import { formatMoney } from '../../money/money';
+import { showId, showMoney } from '../privacy';
 import { listAccounts, type Account } from '../../repos/accounts';
 import { listCategories, type Category } from '../../repos/categories';
 import { importInvoice, invoiceImportedOn, removeInvoice } from '../../repos/invoices';
@@ -101,7 +101,7 @@ export function InvoiceScreen() {
         deduction: asDeduction && deduction ? { kind: deduction.kind, student: student || undefined, level: level ?? undefined } : null,
       });
       const uuid = invoice.uuid;
-      toast({ message: `Anotamos la factura de ${invoice.issuer.name ?? invoice.issuer.rfc} por ${formatMoney(invoice.total)}`, onUndo: () => undo(uuid) });
+      toast({ message: `Anotamos la factura de ${invoice.issuer.name ?? invoice.issuer.rfc} por ${showMoney(invoice.total)}`, onUndo: () => undo(uuid) });
       setInvoice(null);
     } catch (err) {
       setFormError(err instanceof Error ? err.message : String(err));
@@ -139,9 +139,9 @@ export function InvoiceScreen() {
             <dl className="flex flex-col gap-2 text-lg">
               <div className="money-row"><dt>De</dt><dd className="text-right font-semibold [overflow-wrap:anywhere]">{invoice.issuer.name ?? invoice.issuer.rfc}</dd></div>
               <div className="money-row"><dt>Fecha</dt><dd className="font-semibold">{fullDate(invoice.date)}</dd></div>
-              <div className="money-row"><dt>Total</dt><dd className="text-2xl font-bold">{formatMoney(invoice.total)}</dd></div>
+              <div className="money-row"><dt>Total</dt><dd className="text-2xl font-bold">{showMoney(invoice.total)}</dd></div>
               <div className="money-row"><dt>Pagada con</dt><dd className="font-semibold">{paymentFormText(invoice.paymentForm)}</dd></div>
-              <div className="money-row"><dt>A nombre de</dt><dd className="font-semibold">{invoice.receiver.rfc}</dd></div>
+              <div className="money-row"><dt>A nombre de</dt><dd className="font-semibold">{showId(invoice.receiver.rfc)}</dd></div>
               {invoice.concepts.length > 0 && (
                 <div className="flex flex-col gap-1"><dt>Por</dt><dd className="text-stone-800">{invoice.concepts.slice(0, 3).join(' · ')}</dd></div>
               )}

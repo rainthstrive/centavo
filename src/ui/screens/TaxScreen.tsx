@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { formatMoney, parseAmount } from '../../money/money';
+import { parseAmount } from '../../money/money';
+import { showMoney } from '../privacy';
 import { listAccounts, type Account } from '../../repos/accounts';
 import {
   addDeduction,
@@ -58,7 +59,7 @@ export function TaxScreen() {
   async function claimMoved(amount: number) {
     const date = year === Number(today().slice(0, 4)) ? today() : `${year}-12-31`;
     const deductionId = await addDeduction(db, { kind: 'retirement', amount, date, description: 'Desde Pasar dinero' });
-    toast({ message: `Anotamos ${formatMoney(amount)} como deducción para tu retiro`, onUndo: () => undoMoved(deductionId) });
+    toast({ message: `Anotamos ${showMoney(amount)} como deducción para tu retiro`, onUndo: () => undoMoved(deductionId) });
     await load();
   }
 
@@ -117,18 +118,18 @@ export function TaxScreen() {
           {result.balance > 0 ? (
             <>
               <p className="text-lg">✅ Te saldría a favor, aproximadamente</p>
-              <BigAmount className="text-emerald-900" text={formatMoney(result.balance)} />
+              <BigAmount className="text-emerald-900" text={showMoney(result.balance)} />
               <p className="text-lg">Es dinero que el SAT te puede regresar si presentas tu declaración.</p>
             </>
           ) : result.balance < 0 ? (
             <>
               <p className="text-lg font-semibold text-red-900">⚠️ Tendrías que pagar, aproximadamente</p>
-              <BigAmount className="text-red-900" text={formatMoney(-result.balance)} />
+              <BigAmount className="text-red-900" text={showMoney(-result.balance)} />
             </>
           ) : (
             <p className="text-2xl font-bold">Sales en ceros: ni pagas ni te regresan.</p>
           )}
-          {saved > 0 && <p className="text-lg">Tus deducciones te ahorran {formatMoney(saved)} de impuesto.</p>}
+          {saved > 0 && <p className="text-lg">Tus deducciones te ahorran {showMoney(saved)} de impuesto.</p>}
           <p className={`text-lg ${result.mustFile ? 'font-semibold' : ''}`}>
             {result.mustFile
               ? '📌 Estás obligado a presentar la declaración.'
@@ -148,28 +149,28 @@ export function TaxScreen() {
         to={`/impuestos/sueldo${q}`}
         icon="💼"
         label="Lo de mi sueldo"
-        detail={hasSalary ? `${formatMoney(record.taxable)} de sueldo y ${formatMoney(record.withheld)} de impuesto retenido` : undefined}
+        detail={hasSalary ? `${showMoney(record.taxable)} de sueldo y ${showMoney(record.withheld)} de impuesto retenido` : undefined}
         detailTone="info"
       />
 
       {hasSalary && ppr.room > 0 && (
         <section className="rounded-2xl bg-sky-50 p-4 text-lg ring-2 ring-sky-700">
-          🏦 Puedes poner hasta <strong>{formatMoney(ppr.room)}</strong> más en tu PPR {year === Number(today().slice(0, 4)) ? 'antes del 31 de diciembre ' : ''}
-          y deducirlo. Te ahorrarías cerca de <strong>{formatMoney(ppr.saving)}</strong> de impuesto.
+          🏦 Puedes poner hasta <strong>{showMoney(ppr.room)}</strong> más en tu PPR {year === Number(today().slice(0, 4)) ? 'antes del 31 de diciembre ' : ''}
+          y deducirlo. Te ahorrarías cerca de <strong>{showMoney(ppr.saving)}</strong> de impuesto.
         </section>
       )}
 
       {missing > 0 && (
         <section className="flex flex-col gap-3 rounded-2xl bg-surface p-4 text-lg ring-2 ring-sky-700">
           <p>
-            🧓 Este año pasaste <strong>{formatMoney(moved)}</strong> a tu PPR o Afore, y tienes anotados{' '}
-            {formatMoney(claimedRetirement)} como deducción para el retiro.
+            🧓 Este año pasaste <strong>{showMoney(moved)}</strong> a tu PPR o Afore, y tienes anotados{' '}
+            {showMoney(claimedRetirement)} como deducción para el retiro.
           </p>
           <p className="text-base text-stone-700">
             En la Afore solo se deduce la aportación complementaria de retiro; si fue ahorro de corto plazo, no lo anotes.
           </p>
           <button type="button" onClick={() => claimMoved(missing)} className="min-h-16 rounded-2xl bg-emerald-800 px-5 text-xl font-bold text-white">
-            Anotar {formatMoney(missing)} como deducción
+            Anotar {showMoney(missing)} como deducción
           </button>
         </section>
       )}
@@ -178,20 +179,20 @@ export function TaxScreen() {
         <h2 className="text-2xl font-bold">Gastos que puedes deducir</h2>
         <div className="flex flex-col gap-1 rounded-2xl bg-surface p-4 text-lg ring-1 ring-stone-200">
           <p>
-            Médicos, seguros y otros: usas {formatMoney(result.general)} de tu tope de {formatMoney(result.generalCap)}.
+            Médicos, seguros y otros: usas {showMoney(result.general)} de tu tope de {showMoney(result.generalCap)}.
             {result.generalClaimed > result.general && ' ⚠️ Ya llegaste al tope; lo demás no cuenta.'}
           </p>
           <p>
-            PPR: {formatMoney(result.retirement)} de {formatMoney(result.retirementCap)} posibles.
+            PPR: {showMoney(result.retirement)} de {showMoney(result.retirementCap)} posibles.
           </p>
           {result.tuitionClaimed > 0 && (
             <p>
-              Colegiaturas: cuentan {formatMoney(result.tuition)} de {formatMoney(result.tuitionClaimed)}
+              Colegiaturas: cuentan {showMoney(result.tuition)} de {showMoney(result.tuitionClaimed)}
               {result.tuition < result.tuitionClaimed ? ' (hay un tope por alumno y nivel)' : ''}.
             </p>
           )}
           {result.excludedCash > 0 && (
-            <p className="font-semibold text-red-900">⚠️ {formatMoney(result.excludedCash)} en gastos médicos pagados en efectivo no cuentan.</p>
+            <p className="font-semibold text-red-900">⚠️ {showMoney(result.excludedCash)} en gastos médicos pagados en efectivo no cuentan.</p>
           )}
         </div>
         <BigLink to={`/impuestos/deduccion${q}`} icon="➕" label="Agregar un gasto deducible" />
@@ -207,7 +208,7 @@ export function TaxScreen() {
                     {d.description || info.label}
                     {d.student ? ` · ${d.student}` : ''}
                   </span>
-                  <span className="font-bold">{formatMoney(d.amount)}</span>
+                  <span className="font-bold">{showMoney(d.amount)}</span>
                 </span>
                 <span className="text-stone-700">
                   {fullDate(d.date)}
@@ -325,7 +326,7 @@ function FilingSection({ record, estimate, onChange }: { record: TaxYearRecord; 
           {record.refundStatus === 'waiting' && (
             <>
               <p className="rounded-2xl bg-amber-50 p-4 text-lg ring-2 ring-amber-600">
-                ⏳ Esperando tu devolución de <strong>{formatMoney(record.filedBalance ?? 0)}</strong>. El SAT suele depositarla en
+                ⏳ Esperando tu devolución de <strong>{showMoney(record.filedBalance ?? 0)}</strong>. El SAT suele depositarla en
                 unos días o semanas a la cuenta CLABE que pusiste en la declaración.
               </p>
               {open !== 'paid' ? (
@@ -361,7 +362,7 @@ function FilingSection({ record, estimate, onChange }: { record: TaxYearRecord; 
             </>
           )}
           {record.refundStatus === 'paid' && (
-            <p className="text-xl">💰 Te depositaron {formatMoney(record.refundAmount ?? 0)} el {fullDate(record.refundDate!)}. Lo sumamos a tus ingresos.</p>
+            <p className="text-xl">💰 Te depositaron {showMoney(record.refundAmount ?? 0)} el {fullDate(record.refundDate!)}. Lo sumamos a tus ingresos.</p>
           )}
           {record.refundStatus === 'rejected' && (
             <p className="text-lg">

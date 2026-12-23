@@ -72,4 +72,12 @@ describe('avisos de tarjeta', () => {
     expect(r[0]!.body).toContain('$5,000');
     expect(cardReminders([{ id: 'a', name: 'X', dueDate: '2026-12-12', remaining: 1 }], '2026-12-11').map((x) => x.date)).toEqual(['2026-12-12']);
   });
+
+  it('con los datos ocultos no dicen cuánto', () => {
+    const r = cardReminders([{ id: 'a', name: 'Banorte', dueDate: '2026-12-25', remaining: 5_000_00 }], '2026-12-11', true);
+    expect(r.map((x) => x.body)).toEqual([
+      'Para no pagar intereses, paga antes del 25 de diciembre. Ve cuánto en Centavo.',
+      'Paga hoy para no pagar intereses. Ve cuánto en Centavo.',
+    ]);
+  });
 });

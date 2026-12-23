@@ -7,6 +7,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { useLocation } from 'react-router';
 import { t } from '../i18n';
 import { playSound, type Sound } from './effects';
+import { hideMoneyIn } from './privacy';
 
 /** Lo que se muestra en un aviso. */
 export type ToastOptions = {
@@ -115,7 +116,7 @@ function ToastView({ toast, onClose }: { toast: ShownToast | null; onClose: () =
                   <path d="M7.5 14.5l4.5 4.5 8.5-9.5" className="check-draw" fill="none" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               )}
-              <span className="min-w-0 flex-1">{toast.message}</span>
+              <span className="min-w-0 flex-1">{hideMoneyIn(toast.message)}</span>
             </span>
             <span className="flex shrink-0 gap-2">
               {toast.onUndo && (

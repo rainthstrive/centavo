@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { formatMoney, parseAmount } from '../../money/money';
+import { parseAmount } from '../../money/money';
+import { showMoney } from '../privacy';
 import {
   getInvestment,
   listValues,
@@ -55,7 +56,7 @@ export function InvestmentScreen() {
     }
     const saved = await setValue(db, id, today(), value);
     setValueText('');
-    toast({ message: `Anotamos que hoy vale ${formatMoney(value)}`, onUndo: () => undo(saved) });
+    toast({ message: `Anotamos que hoy vale ${showMoney(value)}`, onUndo: () => undo(saved) });
     await load();
   }
 
@@ -80,7 +81,7 @@ export function InvestmentScreen() {
         <span aria-hidden="true">{kind.icon}</span>
         <span className="[overflow-wrap:anywhere]">{inv.account.name}</span>
       </h1>
-      <p className="-mt-4 text-lg text-stone-700">{kind.label}</p>
+      <p className="-mt-4 pr-18 text-lg text-stone-700">{kind.label}</p>
       {goal && (
         <Link to={`/metas/${goal.id}`} className="-mt-2 text-lg font-semibold text-emerald-900 underline">
           🎯 Es para tu meta: {goal.name}
@@ -89,7 +90,7 @@ export function InvestmentScreen() {
 
       <section className="flex flex-col gap-1 rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-stone-200">
         <p className="text-lg text-stone-700">{isAfore ? "Saldo de hoy" : "Vale hoy"}</p>
-        <BigAmount text={formatMoney(inv.value)} />
+        <BigAmount text={showMoney(inv.value)} />
         {isAfore ? (
           <>
             <p className="mt-2 text-lg">{aforeVoluntaryText(inv.contributed)}</p>
@@ -138,7 +139,7 @@ export function InvestmentScreen() {
           {values.map((v) => (
             <li key={v.id} className="money-row rounded-2xl bg-surface p-4 text-lg ring-1 ring-stone-200">
               <span>{fullDate(v.date)}</span>
-              <span className="font-bold">{formatMoney(v.value)}</span>
+              <span className="font-bold">{showMoney(v.value)}</span>
             </li>
           ))}
         </ul>

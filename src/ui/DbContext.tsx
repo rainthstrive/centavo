@@ -8,6 +8,7 @@ import type { Db } from '../db/types';
 import { t } from '../i18n';
 import { applyEffects, getEffects } from './effects';
 import { applyTheme, getTheme } from './theme';
+import { applyPrivacy, getHideByDefault } from './privacy';
 import { applyTextSize, getTextSize } from './textSize';
 
 /**
@@ -29,6 +30,7 @@ function openOnce(): Promise<Db> {
     applyTextSize(await getTextSize(db));
     applyEffects(await getEffects(db));
     applyTheme(await getTheme(db));
+    applyPrivacy(await getHideByDefault(db));
     // Al abrir, reprogramar avisos por si cambió la fecha desde la última vez (sin pedir permiso).
     void syncBillReminders(db, today());
     return db;

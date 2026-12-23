@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
-import { formatMoney, parseAmount } from '../../money/money';
+import { parseAmount } from '../../money/money';
+import { showMoney } from '../privacy';
 import { listAccounts, type Account } from '../../repos/accounts';
 import { addTransfer, deleteTransfer } from '../../repos/transactions';
 import { BigLink } from '../BigButton';
@@ -44,7 +45,7 @@ export function TransferScreen() {
     if (!amount || !from || !to || bad.to) return;
     const id = await addTransfer(db, { fromAccountId: from, toAccountId: to, amount, date: today() });
     const name = (id: string) => accounts?.find((a) => a.id === id)?.name ?? '';
-    toast({ message: `Listo: pasaste ${formatMoney(amount)} de ${name(from)} a ${name(to)}.`, onUndo: () => undo(id), success: 'done' });
+    toast({ message: `Listo: pasaste ${showMoney(amount)} de ${name(from)} a ${name(to)}.`, onUndo: () => undo(id), success: 'done' });
     setAmountText('');
     void syncBillReminders(db, today());
     await load();

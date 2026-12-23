@@ -1,6 +1,7 @@
 import type { InvestmentKind } from '../repos/accounts';
 import type { Investment } from '../repos/investments';
-import { formatMoney, type Cents } from '../money/money';
+import { type Cents } from '../money/money';
+import { showMoney } from './privacy';
 import { fullDate } from './goalText';
 import { describeBalance } from './accountText';
 
@@ -28,8 +29,8 @@ export function pctText(bp: number): string {
 /** Ganancia en palabras, con su color: "Has ganado $250 (+2.5 %)". */
 export function gainText(i: Pick<Investment, 'gain' | 'gainBp'>): { text: string; className: string } {
   const pct = i.gainBp === null ? '' : ` (${pctText(i.gainBp)})`;
-  if (i.gain > 0) return { text: `Has ganado ${formatMoney(i.gain)}${pct}`, className: 'font-semibold text-emerald-900' };
-  if (i.gain < 0) return { text: `Va perdiendo ${formatMoney(-i.gain)}${pct}`, className: 'font-semibold text-red-900' };
+  if (i.gain > 0) return { text: `Has ganado ${showMoney(i.gain)}${pct}`, className: 'font-semibold text-emerald-900' };
+  if (i.gain < 0) return { text: `Va perdiendo ${showMoney(-i.gain)}${pct}`, className: 'font-semibold text-red-900' };
   return { text: 'Ni gana ni pierde', className: 'text-stone-800' };
 }
 
@@ -62,5 +63,5 @@ export const liquidityText: Record<InvestmentKind, string> = {
 
 /** En la Afore, lo que la persona metió por su cuenta (con "Pasar dinero"). */
 export function aforeVoluntaryText(contributed: Cents): string {
-  return contributed > 0 ? `Has metido por tu cuenta ${formatMoney(contributed)}` : 'Aún no anotas aportaciones voluntarias';
+  return contributed > 0 ? `Has metido por tu cuenta ${showMoney(contributed)}` : 'Aún no anotas aportaciones voluntarias';
 }

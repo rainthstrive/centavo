@@ -119,6 +119,13 @@ Reglas de dominio que conviene saber, por tema.
   cada tono, así las pantallas no escriben dos colores. Las reglas: fondos claros con `bg-surface` (nunca `bg-white`) y
   texto de color con 900 o 950; `theme.test.ts` lo revisa. En el teléfono también cambia los iconos de la barra de estado
   (`SystemBars`, incluido en Capacitor).
+- **Datos ocultos** (`src/ui/privacy.ts`, ajuste `hideAmounts`, encendido de fábrica): las pantallas escriben las cantidades
+  guardadas con `showMoney` (nunca `formatMoney`; `privacy.test.ts` lo revisa) y el RFC o contrato con `showId`. El ojo
+  (`PrivacyButton`, en `Layout`) cambia un estado en memoria y `App` vuelve a pintar todo, así que una frase con cantidades
+  se arma al pintar, no se guarda en el estado. Los campos ya llenos se tapan con `useHiddenInput` hasta tocarlos; lo que
+  se está escribiendo se ve. Con el ajuste encendido se oculta al abrir y al pasar a segundo plano, y las notificaciones
+  van sin cantidades. Solo cambia lo que se ve: el respaldo y el CSV llevan los datos completos. No bloquea la app ni
+  evita capturas de pantalla.
 - **Buscar movimientos:** al escribir, Mis movimientos lee todos los meses (`listMovements(db, null)`) y filtra en
   memoria, sin importar acentos; se dibujan de 100 en 100. La búsqueda viaja en la dirección (`q`, `en`) para conservarla
   al ir y volver de editar.
@@ -305,6 +312,7 @@ Reglas de dominio que conviene saber, por tema.
   8. ✅ Elegir el día al anotar, última cuenta usada, más espacio con el teclado abierto, categorías propias, animaciones
      y sonidos (versión 0.17)
   9. ✅ Mis gastos y Mis movimientos más compactos, búsqueda en todos los meses y modo oscuro (versión 0.18)
+  10. ✅ Cantidades y datos personales ocultos, con botón de ojo (versión 0.19)
 - **Fase 3, ecosistema** (sin empezar; el alcance y el orden se deciden antes de arrancar):
   - Sincronización entre equipos sin servidor
   - Multimoneda

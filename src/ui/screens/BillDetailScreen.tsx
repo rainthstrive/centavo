@@ -3,7 +3,9 @@ import { useNavigate, useParams } from 'react-router';
 import { longDate } from '../../bills/reminders';
 import { syncBillReminders } from '../../bills/sync';
 import { t } from '../../i18n';
-import { formatMoney, parseAmount } from '../../money/money';
+import { parseAmount } from '../../money/money';
+import { showId, showMoney } from '../privacy';
+import { useHiddenInput } from '../useHiddenInput';
 import { listAccounts, type Account } from '../../repos/accounts';
 import {
   archiveBill,
@@ -65,7 +67,7 @@ export function BillDetailScreen() {
     const paymentId = await payBill(db, { billId: bill.id, amount, accountId: bill.accountId ?? accountId, paidDate: today() });
     const next = await load(true);
     toast({
-      message: `${t('bill.paid')}: ${formatMoney(amount)}. ${t('bill.next')}: ${next ? longDate(next.nextDue) : ''}`,
+      message: `${t('bill.paid')}: ${showMoney(amount)}. ${t('bill.next')}: ${next ? longDate(next.nextDue) : ''}`,
       onUndo: () => undo(paymentId),
       success: 'done',
     });
@@ -87,6 +89,11 @@ export function BillDetailScreen() {
     navigate('/recibos', { state: { archived: id } });
   }
 
+  const field = useHiddenInput(amountText, (v) => {
+    setAmountText(v);
+    setAmountError(false);
+  });
+
   if (bill === undefined) return null;
   if (bill === null) return <p className="text-xl">Este recibo ya no está en tu lista.</p>;
 
@@ -103,7 +110,7 @@ export function BillDetailScreen() {
         <span aria-hidden="true">{due.icon}</span>
         {due.text}
       </p>
-      {bill.contractNumber && <p className="text-lg text-stone-700">Servicio o contrato: {bill.contractNumber}</p>}
+      {bill.contractNumber && <p className="text-lg text-stone-700">Servicio o contrato: {showId(bill.contractNumber)}</p>}
 
       <form onSubmit={pay} noValidate aria-labelledby={`${amountId}-title`} className="flex flex-col gap-4 rounded-2xl bg-surface p-4 ring-1 ring-stone-200">
         <h2 id={`${amountId}-title`} className="text-2xl font-bold">Pagar el recibo del {longDate(bill.nextDue)}</h2>
@@ -114,15 +121,11 @@ export function BillDetailScreen() {
             id={amountId}
             inputMode="decimal"
             autoComplete="off"
-            value={amountText}
-            onChange={(e) => {
-              setAmountText(e.target.value);
-              setAmountError(false);
-            }}
+            {...field}
             aria-describedby={`${amountId}-hint`}
             aria-invalid={amountError || undefined}
             className="min-h-16 w-full min-w-0 bg-transparent font-bold outline-none"
-            style={{ fontSize: fitFontSize(amountText || '0', 2.25, 1.25, '2.5rem') }}
+            style={{ fontSize: fitFontSize(field.value || '0', 2.25, 1.25, '2.5rem') }}
           />
         </div>
         <p id={`${amountId}-hint`} className={amountError ? 'font-semibold text-red-900' : 'text-stone-600'}>
@@ -155,7 +158,7 @@ export function BillDetailScreen() {
             <li key={p.id} className="rounded-2xl bg-surface p-4 ring-1 ring-stone-200">
               <div className="money-row text-lg">
                 <span>Recibo del {longDate(p.dueDate)} {p.dueDate.slice(0, 4)}</span>
-                <span className="font-bold">{formatMoney(p.amount)}</span>
+                <span className="font-bold">{showMoney(p.amount)}</span>
               </div>
               <div aria-hidden="true" className="mt-2 h-3 rounded-full bg-stone-200">
                 <div className="bar-grow h-3 rounded-full bg-emerald-700" style={{ width: `${(p.amount / max) * 100}%` }} />

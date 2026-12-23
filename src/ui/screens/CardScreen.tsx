@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import { longDate } from '../../bills/reminders';
 import { daysBetween } from '../../bills/dates';
-import { formatMoney } from '../../money/money';
+import { showMoney } from '../privacy';
 import { cardOverview, type CardOverview } from '../../repos/cards';
 import { BigLink } from '../BigButton';
 import { useDb } from '../DbContext';
@@ -34,12 +34,12 @@ export function CardScreen() {
 
       <section className="flex flex-col gap-1 rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-stone-200">
         <p className="text-lg text-stone-700">Debes hoy</p>
-        <BigAmount text={formatMoney(card.debt)} />
+        <BigAmount text={showMoney(card.debt)} />
         {card.available !== null && (
           <p className={`text-lg ${card.available < 0 ? 'font-semibold text-red-900' : ''}`}>
             {card.available < 0
-              ? `⚠️ Te pasaste ${formatMoney(-card.available)} de tu límite de ${formatMoney(card.account.creditLimit!)}`
-              : `Te quedan ${formatMoney(card.available)} disponibles de ${formatMoney(card.account.creditLimit!)}`}
+              ? `⚠️ Te pasaste ${showMoney(-card.available)} de tu límite de ${showMoney(card.account.creditLimit!)}`
+              : `Te quedan ${showMoney(card.available)} disponibles de ${showMoney(card.account.creditLimit!)}`}
           </p>
         )}
       </section>
@@ -50,7 +50,7 @@ export function CardScreen() {
             className={`flex flex-col gap-2 rounded-2xl p-5 ring-2 ${days !== null && days <= 3 ? 'bg-amber-50 ring-amber-600' : 'bg-sky-50 ring-sky-700'}`}
           >
             <p className="text-lg">Para no pagar intereses, paga</p>
-            <BigAmount text={formatMoney(s.remaining)} />
+            <BigAmount text={showMoney(s.remaining)} />
             <p className="text-xl font-semibold">
               {days! < 0
                 ? `⚠️ La fecha límite fue el ${longDate(s.dueDate)}. Paga lo antes posible.`
@@ -59,7 +59,7 @@ export function CardScreen() {
                   : `antes del ${longDate(s.dueDate)} (faltan ${days} ${days === 1 ? 'día' : 'días'}).`}
             </p>
             {s.noInterest > s.remaining && (
-              <p className="text-lg">Ya abonaste {formatMoney(s.noInterest - s.remaining)} de {formatMoney(s.noInterest)}.</p>
+              <p className="text-lg">Ya abonaste {showMoney(s.noInterest - s.remaining)} de {showMoney(s.noInterest)}.</p>
             )}
           </section>
         ) : s.noInterest > 0 ? (
@@ -107,7 +107,7 @@ export function CardScreen() {
           {s.msiPending > 0 && (
             <div className="money-row">
               <dt>Meses sin intereses que se cobran después</dt>
-              <dd className="font-semibold">{formatMoney(s.msiPending)}</dd>
+              <dd className="font-semibold">{showMoney(s.msiPending)}</dd>
             </div>
           )}
         </dl>
@@ -123,13 +123,13 @@ export function CardScreen() {
               <li key={m.transactionId} className="flex flex-col gap-2 rounded-2xl bg-surface p-4 ring-1 ring-stone-200">
                 <span className="money-row text-lg">
                   <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{m.description}</span>
-                  <span className="font-bold">{formatMoney(m.amount)}</span>
+                  <span className="font-bold">{showMoney(m.amount)}</span>
                 </span>
                 <span aria-hidden="true" className="relative block h-3 rounded-full bg-stone-200">
                   <span className="absolute inset-y-0 left-0 rounded-full bg-emerald-700" style={{ width: `${(m.paidInstallments / m.months) * 100}%` }} />
                 </span>
                 <span className="text-lg">
-                  Van {m.paidInstallments} de {m.months} meses ({formatMoney(m.monthly)} al mes). Faltan {formatMoney(m.pending)}.
+                  Van {m.paidInstallments} de {m.months} meses ({showMoney(m.monthly)} al mes). Faltan {showMoney(m.pending)}.
                 </span>
                 <span className="text-stone-700">Compra del {fullDate(m.date)}</span>
               </li>

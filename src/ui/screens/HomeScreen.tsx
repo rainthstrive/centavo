@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { t } from '../../i18n';
-import { formatMoney } from '../../money/money';
+import { showMoney, useAmountsHidden } from '../privacy';
 import { listBills } from '../../repos/bills';
 import { backupDue } from '../../backup/backup';
 import { budgetOverview } from '../../repos/budgets';
@@ -16,7 +16,7 @@ import { listAccounts, ownMoney } from '../../repos/accounts';
 import { Link, useNavigate } from 'react-router';
 import { dismissSetupHint, onboardingStep, shouldSuggestSetup } from '../../repos/onboarding';
 import { currentMonth, today } from '../useMonth';
-import { forecastMonth, MIN_MONTHS, rememberForecast } from '../../repos/forecast';
+import { forecastMonth, MIN_MONTHS, rememberForecast, type MonthForecast } from '../../repos/forecast';
 import { monthEndText } from '../forecastText';
 import { todayAlerts, type TodayAlert } from '../todayText';
 import { BigAmount } from '../BigAmount';
@@ -36,8 +36,9 @@ export function HomeScreen() {
   const tools = useTools();
   const [haveNow, setHaveNow] = useState<number | null>(null);
   const [month, setMonth] = useState<{ income: number; expense: number } | null>(null);
-  /** Frase de fin de mes; solo cuando ya hay meses suficientes para que sea confiable. */
-  const [forecast, setForecast] = useState<{ text: string; tone: 'good' | 'warn' } | null>(null);
+  /** La previsión para la frase de fin de mes; solo cuando ya hay meses suficientes para que sea confiable. */
+  const [forecast, setForecast] = useState<MonthForecast | null>(null);
+  const hidden = useAmountsHidden();
   const [alerts, setAlerts] = useState<TodayAlert[]>([]);
   const toast = useToast();
   /** La cifra grande corre desde lo que tenías la última vez que viste Inicio. */
@@ -63,7 +64,7 @@ export function HomeScreen() {
     setMonth(totals ?? { income: 0, expense: 0 });
     void rememberForecast(db, f);
     // Con menos de 2 meses la predicción no cuenta el gasto diario y saldría engañosa («te quedan unos $0»).
-    setForecast(f.monthsOfData >= MIN_MONTHS ? monthEndText(f) : null);
+    setForecast(f.monthsOfData >= MIN_MONTHS ? f : null);
     // Un pago que no alcanza sí se avisa siempre: sale de pagos y recibos ya conocidos, no de promedios.
     setAlerts(todayAlerts({ bills, budgets, shortfall: f.plan.shortfall, backup, suggestSetup }));
   }
@@ -109,6 +110,7 @@ export function HomeScreen() {
   useReturn(refresh);
 
   if (!ready) return null;
+  const monthEnd = forecast && monthEndText(forecast);
   const nothingThisMonth = month !== null && month.income === 0 && month.expense === 0;
   return (
     <div className="flex flex-col gap-6">
@@ -117,9 +119,9 @@ export function HomeScreen() {
       <section aria-live="polite" className="rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-stone-200">
         <p className="text-xl text-stone-700">{t('home.haveNow')}</p>
         {/* El lector de pantalla lee solo la cantidad final, no cada paso. */}
-        <span className="sr-only">{haveNow === null ? '' : formatMoney(haveNow)}</span>
+        <span className="sr-only">{haveNow === null ? '' : hidden ? t('privacy.hiddenAmount') : showMoney(haveNow)}</span>
         <div aria-hidden="true">
-          <BigAmount maxRem={3} className="tracking-tight tabular-nums" text={shownNow === null ? '…' : formatMoney(shownNow)} />
+          <BigAmount maxRem={3} className="tracking-tight tabular-nums" text={shownNow === null ? '…' : showMoney(shownNow)} />
         </div>
         <p className="mt-1 text-lg text-stone-700">{t('home.haveNowHint')}</p>
       </section>
@@ -185,17 +187,17 @@ export function HomeScreen() {
             <dl className="text-xl">
               <div className="money-row border-b border-stone-200 py-3">
                 <dt>{t('home.spent')}</dt>
-                <dd className="font-bold">{month === null ? '…' : formatMoney(month.expense)}</dd>
+                <dd className="font-bold">{month === null ? '…' : showMoney(month.expense)}</dd>
               </div>
               <div className="money-row border-b border-stone-200 py-3">
                 <dt>{t('home.received')}</dt>
-                <dd className="font-bold">{month === null ? '…' : formatMoney(month.income)}</dd>
+                <dd className="font-bold">{month === null ? '…' : showMoney(month.income)}</dd>
               </div>
             </dl>
           )}
-          {forecast && tools.forecast && (
+          {monthEnd && tools.forecast && (
             <Link to="/prevision" className="flex flex-col border-b border-stone-200 py-3 text-lg">
-              <span className={forecast.tone === 'warn' ? 'font-semibold text-amber-900' : 'text-stone-800'}>{forecast.text}</span>
+              <span className={monthEnd.tone === 'warn' ? 'font-semibold text-amber-900' : 'text-stone-800'}>{monthEnd.text}</span>
               <span className="font-semibold text-emerald-900 underline">¿Por qué?</span>
             </Link>
           )}

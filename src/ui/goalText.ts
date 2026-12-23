@@ -1,5 +1,5 @@
 import { longDate } from '../bills/reminders';
-import { formatMoney } from '../money/money';
+import { showMoney } from './privacy';
 import type { GoalOverview } from '../repos/goals';
 import { monthLabel } from './budgetText';
 
@@ -16,10 +16,10 @@ export function fullDate(iso: string): string {
 export function goalAdvice(g: GoalOverview): { text: string; tone: 'good' | 'warn' | 'info' } {
   const p = g.plan;
   if (p.reached) return { text: '🎉 ¡Lo lograste! Ya juntaste lo de tu meta.', tone: 'good' };
-  if (p.late) return { text: `⚠️ La fecha ya pasó y te faltan ${formatMoney(p.remaining)}. Puedes poner una fecha nueva.`, tone: 'warn' };
+  if (p.late) return { text: `⚠️ La fecha ya pasó y te faltan ${showMoney(p.remaining)}. Puedes poner una fecha nueva.`, tone: 'warn' };
   if (p.perMonth !== null && g.targetDate) {
     return {
-      text: `Para llegar al ${fullDate(g.targetDate)}, aparta ${formatMoney(p.perFortnight!)} por quincena (${formatMoney(p.perMonth)} al mes).`,
+      text: `Para llegar al ${fullDate(g.targetDate)}, aparta ${showMoney(p.perFortnight!)} por quincena (${showMoney(p.perMonth)} al mes).`,
       tone: 'info',
     };
   }

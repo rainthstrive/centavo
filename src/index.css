@@ -112,6 +112,11 @@ body {
   animation: screen-in 180ms ease-out;
 }
 
+/* El botón del ojo (PrivacyButton) flota arriba a la derecha: el título le deja su lugar. */
+.with-eye h1 {
+  padding-right: 4.5rem;
+}
+
 /* Barras de avance y de gasto: crecen desde la izquierda al aparecer. */
 @keyframes bar-grow {
   from {
