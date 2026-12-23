@@ -95,7 +95,7 @@ export async function knownItems(db: Db, today: string, endDate: string, account
 
   for (const r of await listRecurring(db)) {
     if (!r.active) continue;
-    for (const date of dueDates(r.nextDate, endDate, r.frequency, r.day)) {
+    for (const date of dueDates(r.nextDate, endDate, r)) {
       items.push({
         date,
         name: r.name,

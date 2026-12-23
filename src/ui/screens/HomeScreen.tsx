@@ -5,7 +5,7 @@ import { listBills } from '../../repos/bills';
 import { backupDue } from '../../backup/backup';
 import { budgetOverview } from '../../repos/budgets';
 import { deleteTransaction, monthlyTotals } from '../../repos/transactions';
-import type { AutoRun } from '../../repos/recurring';
+import { listRecurring, type AutoRun } from '../../repos/recurring';
 import { syncBillReminders } from '../../bills/sync';
 import { autoRunMessage, runRecurringNow } from '../recurringRun';
 import { useToast } from '../Toast';
@@ -51,7 +51,7 @@ export function HomeScreen() {
   /** Carga todo lo de Inicio: dinero de hoy, el mes, la predicción (que se guarda para medir el acierto) y «Para hoy». */
   async function load() {
     const day = today();
-    const [accounts, [totals], f, bills, budgets, backup, suggestSetup] = await Promise.all([
+    const [accounts, [totals], f, bills, budgets, backup, suggestSetup, recurring] = await Promise.all([
       listAccounts(db),
       monthlyTotals(db, currentMonth(), 1),
       forecastMonth(db, day),
@@ -59,6 +59,7 @@ export function HomeScreen() {
       budgetOverview(db, currentMonth()),
       backupDue(db),
       shouldSuggestSetup(db),
+      listRecurring(db),
     ]);
     setHaveNow(ownMoney(accounts));
     setMonth(totals ?? { income: 0, expense: 0 });
@@ -66,7 +67,8 @@ export function HomeScreen() {
     // Con menos de 2 meses la predicción no cuenta el gasto diario y saldría engañosa («te quedan unos $0»).
     setForecast(f.monthsOfData >= MIN_MONTHS ? f : null);
     // Un pago que no alcanza sí se avisa siempre: sale de pagos y recibos ya conocidos, no de promedios.
-    setAlerts(todayAlerts({ bills, budgets, shortfall: f.plan.shortfall, backup, suggestSetup }));
+    const outOfDates = recurring.filter((r) => r.active && r.nextDate === null);
+    setAlerts(todayAlerts({ outOfDates, bills, budgets, shortfall: f.plan.shortfall, backup, suggestSetup }));
   }
 
   /** Quita los fijos que se acaban de anotar solos. Su siguiente fecha ya avanzó, así que no se vuelven a crear. */

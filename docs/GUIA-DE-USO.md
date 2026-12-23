@@ -26,6 +26,9 @@ necesites (si ya tienes datos de alguna, ya está encendida). Apagarla no borra 
    tu día de corte y tu día límite de pago (vienen en tu estado de cuenta).
 3. **Agrega tus pagos fijos.** **Más** → **Pagos e ingresos fijos** → **Agregar un pago o ingreso fijo**. Renta,
    colegiaturas, Netflix, el gimnasio, lo que le das a tu mamá cada quincena. Centavo los anotará solo cuando toque.
+   Agrega ahí también tu sueldo. Si te pagan cada catorcena, elige **Cada 14 días**. Si tu trabajo te da un calendario
+   de pagos, elige **En las fechas que yo diga**: escribe la primera, toca **Llenar el año cada 14 días** y corrige las
+   que no coincidan. Si los vales de despensa llegan en otras fechas, agrégalos como otro ingreso fijo.
 4. **Agrega tus recibos.** **Mis recibos** (en el menú de abajo) → **Agregar un recibo**. Luz, agua, gas, internet y
    teléfono, con el día en que vencen. Te avisará antes.
 5. **Haz tu primer respaldo.** **Más** → **Respaldar mis datos**, con contraseña. Guárdalo en tu Drive, tu correo

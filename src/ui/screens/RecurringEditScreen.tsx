@@ -12,7 +12,8 @@ import {
   updateRecurring,
   type Recurring,
 } from '../../repos/recurring';
-import type { Frequency } from '../../recurring/dates';
+import { fillFortnights, isDate, type Frequency } from '../../recurring/dates';
+import { weekdayName } from '../recurringText';
 import { Choice } from '../Choice';
 import { AccountPicker } from '../AccountPicker';
 import { useDb } from '../DbContext';
@@ -22,6 +23,14 @@ import { syncBillReminders } from '../../bills/sync';
 
 /** Si el fijo es un pago (sale) o un ingreso (entra). */
 type Kind = 'expense' | 'income';
+
+/** Las formas de repetirse que se ofrecen, en orden. La de calendario ocupa todo el renglón. */
+const FREQUENCIES: { value: Frequency; label: string }[] = [
+  { value: 'monthly', label: 'Cada mes' },
+  { value: 'biweekly', label: 'Cada quincena' },
+  { value: 'fortnightly', label: 'Cada 14 días' },
+  { value: 'weekly', label: 'Cada semana' },
+];
 
 /** Alta y cambio de un pago o ingreso fijo. Pregunta lo mínimo: qué, cuánto, en qué y cuándo. */
 export function RecurringEditScreen() {
@@ -37,9 +46,13 @@ export function RecurringEditScreen() {
   const [accountId, setAccountId] = useState<string | null>(null);
   const [frequency, setFrequency] = useState<Frequency>('monthly');
   const [dayText, setDayText] = useState('');
+  /** Fecha de referencia para cada semana y cada 14 días. */
+  const [startDate, setStartDate] = useState('');
+  /** Fechas del calendario propio, en el orden en que se ven; una vacía es un renglón sin llenar. */
+  const [dates, setDates] = useState<string[]>(['']);
   const [categories, setCategories] = useState<Category[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
-  const [errors, setErrors] = useState<{ name?: boolean; amount?: boolean; category?: boolean; day?: boolean }>({});
+  const [errors, setErrors] = useState<{ name?: boolean; amount?: boolean; category?: boolean; day?: boolean; dates?: boolean }>({});
   const [confirmRemove, setConfirmRemove] = useState(false);
 
   useEffect(() => {
@@ -58,6 +71,10 @@ export function RecurringEditScreen() {
       setAccountId(r.accountId);
       setFrequency(r.frequency);
       setDayText(r.frequency === 'monthly' ? String(r.day) : '');
+      if (r.frequency === 'weekly' || r.frequency === 'fortnightly') setStartDate(r.nextDate ?? '');
+      // Las fechas que ya pasaron no se enseñan: solo estorban para corregir las que faltan.
+      const pending = r.dates.filter((d) => d >= today());
+      if (r.frequency === 'calendar' && pending.length) setDates(pending);
     });
   }, [db, id]);
 
@@ -76,24 +93,39 @@ export function RecurringEditScreen() {
     if (k === 'income') setFrequency('biweekly');
   }
 
+  /** Cambia las fechas del calendario y quita el error. */
+  function changeDates(list: string[]) {
+    setDates(list.length ? list : ['']);
+    setErrors((er) => ({ ...er, dates: false }));
+  }
+
   /** Valida, guarda y regresa a la lista. Los avisos se reprograman porque cambia la predicción. */
   async function save(e: FormEvent) {
     e.preventDefault();
     const amount = parseAmount(amountText);
     const day = Number(dayText);
+    const everyDays = frequency === 'weekly' || frequency === 'fortnightly';
+    const filled = everyDays ? [startDate] : dates.filter(Boolean);
     const bad = {
       name: !name.trim(),
       amount: !amount,
       category: !categoryId,
       day: frequency === 'monthly' && (!Number.isInteger(day) || day < 1 || day > 31),
+      dates: (everyDays && !isDate(startDate)) || (frequency === 'calendar' && !filled.some((d) => d >= today())),
     };
     setErrors(bad);
-    if (bad.name || bad.amount || bad.category || bad.day || !amount || !categoryId || !accountId) return;
-    const input = { kind, name, amount, accountId, categoryId, frequency, day: frequency === 'monthly' ? day : 0 };
+    if (bad.name || bad.amount || bad.category || bad.day || bad.dates || !amount || !categoryId || !accountId) return;
+    const input = { kind, name, amount, accountId, categoryId, frequency, day: frequency === 'monthly' ? day : 0, dates: filled };
     if (existing) await updateRecurring(db, existing.id, input, today());
     else await addRecurring(db, input, today());
     void syncBillReminders(db, today());
     navigate('/fijos', { state: { saved: `Guardado: ${name.trim()}, ${showMoney(amount)}.` } });
+  }
+
+  /** Cambia cada cuándo se repite; un error de fechas de la forma anterior ya no aplica. */
+  function pickFrequency(f: Frequency) {
+    setFrequency(f);
+    setErrors((er) => ({ ...er, day: false, dates: false }));
   }
 
   /** Pausa (deja de anotarse) o reanuda desde hoy, sin anotar lo de la pausa. */
@@ -195,8 +227,14 @@ export function RecurringEditScreen() {
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 text-xl font-semibold">¿Cada cuándo?</legend>
         <div className="grid grid-cols-2 gap-3">
-          <Choice selected={frequency === 'monthly'} onClick={() => setFrequency('monthly')}>Cada mes</Choice>
-          <Choice selected={frequency === 'biweekly'} onClick={() => setFrequency('biweekly')}>Cada quincena</Choice>
+          {FREQUENCIES.map((f) => (
+            <Choice key={f.value} selected={frequency === f.value} onClick={() => pickFrequency(f.value)}>{f.label}</Choice>
+          ))}
+          <div className="col-span-2 grid">
+            <Choice selected={frequency === 'calendar'} onClick={() => pickFrequency('calendar')}>
+              <span aria-hidden="true" className="text-2xl">🗓️</span> En las fechas que yo diga
+            </Choice>
+          </div>
         </div>
         {frequency === 'biweekly' && <p className="text-lg text-stone-700">Se anota el 15 y el último día de cada mes.</p>}
       </fieldset>
@@ -220,6 +258,80 @@ export function RecurringEditScreen() {
             {errors.day ? 'Escribe un día del 1 al 31' : 'Del 1 al 31. Si el mes es más corto, se anota el último día.'}
           </p>
         </div>
+      )}
+
+      {(frequency === 'weekly' || frequency === 'fortnightly') && (
+        <div className="flex flex-col gap-2">
+          <label htmlFor={`${ids}-start`} className="text-xl font-semibold">¿Qué día toca el siguiente?</label>
+          <input
+            id={`${ids}-start`}
+            type="date"
+            value={startDate}
+            onChange={(e) => {
+              setStartDate(e.target.value);
+              setErrors((er) => ({ ...er, dates: false }));
+            }}
+            aria-describedby={`${ids}-start-hint`}
+            aria-invalid={errors.dates || undefined}
+            className={input}
+          />
+          <p id={`${ids}-start-hint`} className={errors.dates ? 'font-semibold text-red-900' : 'text-stone-600'}>
+            {errors.dates
+              ? 'Elige una fecha'
+              : `Desde ahí se anota cada ${frequency === 'weekly' ? '7' : '14'} días${isDate(startDate) ? `, siempre en ${weekdayName(startDate)}` : ''}.`}
+          </p>
+        </div>
+      )}
+
+      {frequency === 'calendar' && (
+        <fieldset className="flex min-w-0 flex-col gap-3">
+          <legend className="mb-2 text-xl font-semibold">{kind === 'income' ? '¿Qué días te pagan?' : '¿Qué días se paga?'}</legend>
+          <p id={`${ids}-dates-hint`} className={errors.dates ? 'font-semibold text-red-900' : 'text-lg text-stone-700'}>
+            {errors.dates
+              ? 'Escribe por lo menos una fecha de hoy en adelante'
+              : 'Cópialas del calendario de tu trabajo. Escribe la primera, llena las demás cada 14 días y corrige las que cambien. Las que ya pasaron no se anotan.'}
+          </p>
+          <ol className="flex flex-col gap-2">
+            {dates.map((d, i) => (
+              <li key={i} className="flex flex-wrap items-center gap-2">
+                <input
+                  type="date"
+                  aria-label={`Fecha ${i + 1}`}
+                  aria-describedby={`${ids}-dates-hint`}
+                  aria-invalid={errors.dates || undefined}
+                  value={d}
+                  onChange={(e) => changeDates(dates.map((x, j) => (j === i ? e.target.value : x)))}
+                  className={`${input} min-w-0 flex-1 basis-40`}
+                />
+                <span className="shrink-0 text-lg text-stone-700">{isDate(d) ? weekdayName(d).slice(0, 3) : ''}</span>
+                <button
+                  type="button"
+                  aria-label={`Quitar fecha ${i + 1}`}
+                  onClick={() => changeDates(dates.filter((_, j) => j !== i))}
+                  className="min-h-16 shrink-0 px-1 text-lg font-semibold text-stone-700 underline"
+                >
+                  Quitar
+                </button>
+              </li>
+            ))}
+          </ol>
+          <button
+            type="button"
+            onClick={() => changeDates([...dates, ''])}
+            className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-5 text-xl font-semibold"
+          >
+            ➕ Agregar otra fecha
+          </button>
+          {dates.some(isDate) && (
+            <button
+              type="button"
+              onClick={() => changeDates(fillFortnights(dates.filter(isDate)))}
+              className="min-h-16 rounded-2xl border-2 border-stone-400 bg-surface px-5 text-xl font-semibold"
+            >
+              🗓️ Llenar el año cada 14 días
+            </button>
+          )}
+        </fieldset>
       )}
 
       <button type="submit" className="min-h-16 rounded-2xl bg-emerald-800 px-5 text-2xl font-bold text-white">

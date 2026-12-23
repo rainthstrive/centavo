@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { openMemoryDb } from '../db/node';
-import { migrate } from '../db/migrations';
+import { migrate, migrations } from '../db/migrations';
 import { seedIfEmpty } from '../db/seed';
 import type { Db } from '../db/types';
 import { listAccounts } from './accounts';
@@ -88,9 +88,60 @@ describe('movimientos fijos', () => {
     expect(await listRecurring(db)).toHaveLength(1);
   });
 
-  it('valida nombre, importe y día', async () => {
+  it('calendario de nómina: anota en sus fechas, se acaba y sigue al agregar más', async () => {
+    const dates = ['2026-04-01', '2026-03-06', '2026-03-18'];
+    const id = await addRecurring(db, { ...nomina(), frequency: 'calendar', dates }, '2026-03-10');
+    expect(await getRecurring(db, id)).toMatchObject({ dates: [...dates].sort(), nextDate: '2026-03-18' });
+    expect((await runDueRecurring(db, '2026-04-05')).map((r) => r.date)).toEqual(['2026-03-18', '2026-04-01']);
+    expect((await getRecurring(db, id))!.nextDate).toBeNull();
+    expect(await runDueRecurring(db, '2026-12-31')).toEqual([]);
+    await setRecurringActive(db, id, false, '2026-12-31');
+    await setRecurringActive(db, id, true, '2026-12-31');
+    const b = await exportData(db);
+    await restoreData(db, b);
+    await updateRecurring(db, id, { ...nomina(), frequency: 'calendar', dates: ['2027-01-08'] }, '2026-12-31');
+    expect((await getRecurring(db, id))!.nextDate).toBe('2027-01-08');
+  });
+
+  it('cada 14 días', async () => {
+    await addRecurring(db, { ...nomina(), frequency: 'fortnightly', dates: ['2026-12-11'] }, '2026-12-12');
+    expect((await runDueRecurring(db, '2027-01-10')).map((r) => r.date)).toEqual(['2026-12-25', '2027-01-08']);
+  });
+
+  it('cambiarlo o pausarlo el día de pago no lo anota dos veces', async () => {
+    const s = { ...nomina(), frequency: 'calendar' as const, dates: ['2026-12-23', '2027-01-08'] };
+    const id = await addRecurring(db, s, '2026-12-23');
+    // Todavía no se anota lo de hoy: cambiarlo no lo salta.
+    await updateRecurring(db, id, s, '2026-12-23');
+    expect(await runDueRecurring(db, '2026-12-23')).toHaveLength(1);
+    await updateRecurring(db, id, { ...s, amount: 9_500_00 }, '2026-12-23');
+    await setRecurringActive(db, id, false, '2026-12-23');
+    await setRecurringActive(db, id, true, '2026-12-23');
+    expect(await runDueRecurring(db, '2026-12-23')).toEqual([]);
+    expect((await getRecurring(db, id))!.nextDate).toBe('2027-01-08');
+  });
+
+  it('los fijos de una versión anterior se conservan al actualizar', async () => {
+    const old = openMemoryDb();
+    for (const sql of migrations.slice(0, 15)) await old.execute(sql);
+    await old.execute('PRAGMA user_version = 15');
+    await seedIfEmpty(old);
+    await old.run(
+      `INSERT INTO recurring (id, kind, name, amount, account_id, category_id, frequency, day, next_date, active, created_at)
+       SELECT 'r1', 'income', 'Nómina', 900000, (SELECT id FROM accounts LIMIT 1), id, 'biweekly', 0, '2026-12-31', 0, 'x'
+         FROM categories WHERE name = 'Sueldo'`,
+    );
+    await migrate(old);
+    expect(await listRecurring(old)).toMatchObject([
+      { id: 'r1', name: 'Nómina', amount: 9_000_00, frequency: 'biweekly', dates: [], nextDate: '2026-12-31', active: false },
+    ]);
+  });
+
+  it('valida nombre, importe, día y fechas', async () => {
     await expect(addRecurring(db, { ...rent(), name: ' ' }, '2026-12-01')).rejects.toThrow();
     await expect(addRecurring(db, { ...rent(), amount: 0 }, '2026-12-01')).rejects.toThrow();
     await expect(addRecurring(db, { ...rent(), day: 0 }, '2026-12-01')).rejects.toThrow();
+    await expect(addRecurring(db, { ...rent(), frequency: 'calendar', dates: [] }, '2026-12-01')).rejects.toThrow();
+    await expect(addRecurring(db, { ...rent(), frequency: 'fortnightly', dates: ['2027-02-30'] }, '2026-12-01')).rejects.toThrow();
   });
 });

@@ -54,6 +54,11 @@ describe('Para hoy', () => {
     expect(todayAlerts({ ...empty, bills: [{ id: 'x', name: 'Luz', status: 'today', days: 0 }] })[0]!.dismissible).toBeUndefined();
   });
 
+  it('un calendario de nómina sin más fechas pide las que siguen', () => {
+    const [a] = todayAlerts({ ...empty, outOfDates: [{ id: 'n', name: 'Nómina' }] });
+    expect(a).toMatchObject({ title: 'Faltan fechas de Nómina', to: '/fijos/n', action: 'Agregar' });
+  });
+
   it('respaldo que nunca se ha hecho', () => {
     expect(todayAlerts({ ...empty, backup: { due: true, days: null } })[0]!.detail).toBe('Todavía no haces ninguno');
   });
