@@ -62,4 +62,10 @@ describe('Para hoy', () => {
   it('respaldo que nunca se ha hecho', () => {
     expect(todayAlerts({ ...empty, backup: { due: true, days: null } })[0]!.detail).toBe('Todavía no haces ninguno');
   });
+
+  it('con copia automática pide sacar una del teléfono, y si falló lo dice primero', () => {
+    expect(todayAlerts({ ...empty, backup: { due: true, days: 40, auto: 'ok' } })[0]!.title).toBe('Guarda una copia fuera del teléfono');
+    const failed = todayAlerts({ ...empty, backup: { due: true, days: 40, auto: 'failed' } });
+    expect(failed.map((a) => a.title)).toEqual(['No se guardó tu copia automática']);
+  });
 });

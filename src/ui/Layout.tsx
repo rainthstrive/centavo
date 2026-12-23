@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation, useNavigationType } from 'react-router';
 import { t, type MessageKey } from '../i18n';
 import { ToastProvider } from './Toast';
 import { hasPrivacyButton, PrivacyButton } from './PrivacyButton';
+import { ScreenGuard } from './ScreenGuard';
 import { clearDraft } from './movementDraft';
 import { useKeyboardOpen } from './useKeyboardOpen';
 
@@ -110,7 +111,9 @@ export function Layout() {
         {eye && <PrivacyButton />}
         {/* La llave hace que cada pantalla entre con su animación (`screen-in` en index.css). */}
         <div key={path} className="screen-in">
-          <Outlet />
+          <ScreenGuard>
+            <Outlet />
+          </ScreenGuard>
         </div>
       </main>
       {!focused && (

@@ -16,8 +16,12 @@ export interface ReminderBill {
 export interface Reminder {
   /** Id numérico estable (las notificaciones locales necesitan un entero de 32 bits). */
   id: number;
-  /** Día en que se muestra el aviso, a las 10 de la mañana hora local. */
+  /** Día en que se muestra el aviso, hora local. */
   date: string;
+  /** Hora del aviso, 'HH:MM'. Si no viene, a las 10 de la mañana. */
+  time?: string;
+  /** Pantalla que se abre al tocarlo (sin `#/`), de las permitidas en `src/device/open.ts`. */
+  open?: string;
   title: string;
   body: string;
 }

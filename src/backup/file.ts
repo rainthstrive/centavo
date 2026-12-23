@@ -38,3 +38,32 @@ export function backupFileName(now = new Date()): string {
   const d = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   return `centavo-respaldo-${d}.json`;
 }
+
+/** Dónde se guardan las copias automáticas. Es una interfaz para poder probarlas sin teléfono. */
+export interface CopyStore {
+  save(name: string, text: string): Promise<void>;
+  list(): Promise<string[]>;
+  remove(name: string): Promise<void>;
+}
+
+/** Carpeta de las copias automáticas, dentro de Documentos. */
+const COPIES_DIR = 'Centavo';
+
+/**
+ * Si este equipo puede guardar copias automáticas. En iPhone todavía no: Documentos entra al respaldo de iCloud y se borra
+ * al desinstalar. En el navegador (solo desarrollo) quedan en IndexedDB.
+ */
+export const canAutoCopy = () => Capacitor.getPlatform() !== 'ios';
+
+/** Las copias automáticas en Documentos/Centavo: se ven con cualquier explorador de archivos y no se borran al desinstalar. */
+export const autoCopies: CopyStore = {
+  async save(name, text) {
+    await Filesystem.writeFile({ path: `${COPIES_DIR}/${name}`, data: text, directory: Directory.Documents, encoding: Encoding.UTF8, recursive: true });
+  },
+  async list() {
+    return (await Filesystem.readdir({ path: COPIES_DIR, directory: Directory.Documents })).files.map((f) => f.name);
+  },
+  async remove(name) {
+    await Filesystem.deleteFile({ path: `${COPIES_DIR}/${name}`, directory: Directory.Documents });
+  },
+};

@@ -47,7 +47,7 @@ export interface TodayInput {
   /** Fijos con calendario propio a los que ya se les acabaron las fechas. */
   outOfDates?: { id: string; name: string }[];
   /** Si toca respaldar y hace cuántos días fue el último (null = nunca). */
-  backup: { due: boolean; days: number | null };
+  backup: { due: boolean; days: number | null; auto?: 'off' | 'ok' | 'failed' };
   /** Si toca sugerir agregar banco, tarjeta o sueldo (ver `shouldSuggestSetup`). */
   suggestSetup?: boolean;
 }
@@ -120,10 +120,19 @@ export function todayAlerts(input: TodayInput): TodayAlert[] {
     });
   }
 
-  if (input.backup.due) {
+  if (input.backup.auto === 'failed') {
+    out.push({
+      key: 'auto-backup',
+      title: 'No se guardó tu copia automática',
+      detail: 'Revisa qué pasó y vuelve a intentar',
+      to: '/respaldo',
+      action: 'Ver',
+    });
+  } else if (input.backup.due) {
     out.push({
       key: 'backup',
-      title: 'Haz un respaldo',
+      // La copia automática vive en el teléfono: falta tener una fuera de él.
+      title: input.backup.auto === 'ok' ? 'Guarda una copia fuera del teléfono' : 'Haz un respaldo',
       detail: input.backup.days === null ? 'Todavía no haces ninguno' : `El último fue hace ${input.backup.days} días`,
       to: '/respaldo',
       action: 'Hacer',

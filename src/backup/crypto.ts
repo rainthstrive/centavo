@@ -21,32 +21,47 @@ export const ITERATIONS = 600_000;
 const fromB64 = (s: string): Uint8Array<ArrayBuffer> => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
 /**
- * Convierte la contraseña en una llave AES con PBKDF2-SHA256. La sal evita que dos respaldos con la misma
- * contraseña tengan la misma llave.
+ * Convierte la contraseña en los 32 bytes de una llave AES con PBKDF2-SHA256. La sal evita que dos respaldos con la
+ * misma contraseña tengan la misma llave.
  */
-async function deriveKey(password: string, salt: Uint8Array<ArrayBuffer>, iterations: number): Promise<CryptoKey> {
-  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey(
-    { name: 'PBKDF2', hash: 'SHA-256', salt, iterations },
-    base,
-    { name: 'AES-GCM', length: 256 },
-    false,
-    ['encrypt', 'decrypt'],
-  );
+async function deriveBytes(password: string, salt: Uint8Array<ArrayBuffer>, iterations: number): Promise<Uint8Array<ArrayBuffer>> {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, base, 256));
 }
 
-/** Cifra `text` con la contraseña (AES-GCM 256). Cada vez usa sal y vector nuevos, al azar. */
-export async function encryptText(text: string, password: string, iterations = ITERATIONS): Promise<EncryptedBackup> {
+/**
+ * Una llave ya derivada, en base64, para cifrar varias veces sin volver a pedir la contraseña (la copia automática).
+ * De ella no se puede sacar la contraseña, y lo que cifra se abre con la contraseña como cualquier respaldo.
+ */
+export interface BackupKey {
+  key: string;
+  salt: string;
+  iterations: number;
+}
+
+/** Deriva una llave nueva de la contraseña, con una sal al azar. */
+export async function makeBackupKey(password: string, iterations = ITERATIONS): Promise<BackupKey> {
   const salt = crypto.getRandomValues(new Uint8Array(16));
+  return { key: chunkedB64(await deriveBytes(password, salt, iterations)), salt: chunkedB64(salt), iterations };
+}
+
+/** Cifra `text` con una llave ya derivada (AES-GCM 256). El vector es nuevo cada vez, al azar. */
+export async function encryptWithKey(text: string, k: BackupKey): Promise<EncryptedBackup> {
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const key = await deriveKey(password, salt, iterations);
+  const key = await crypto.subtle.importKey('raw', fromB64(k.key), 'AES-GCM', false, ['encrypt']);
   const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(text)));
-  return { app: 'centavo', encrypted: true, kdf: 'PBKDF2-SHA256', iterations, salt: chunkedB64(salt), iv: chunkedB64(iv), data: chunkedB64(data) };
+  return { app: 'centavo', encrypted: true, kdf: 'PBKDF2-SHA256', iterations: k.iterations, salt: k.salt, iv: chunkedB64(iv), data: chunkedB64(data) };
+}
+
+/** Cifra `text` con la contraseña. Cada vez usa sal y vector nuevos, al azar. */
+export async function encryptText(text: string, password: string, iterations = ITERATIONS): Promise<EncryptedBackup> {
+  return encryptWithKey(text, await makeBackupKey(password, iterations));
 }
 
 /** Lanza un error si la contraseña es incorrecta o el archivo fue alterado. */
 export async function decryptText(e: EncryptedBackup, password: string): Promise<string> {
-  const key = await deriveKey(password, fromB64(e.salt), e.iterations);
+  const bytes = await deriveBytes(password, fromB64(e.salt), e.iterations);
+  const key = await crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, ['decrypt']);
   const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(e.iv) }, key, fromB64(e.data));
   return new TextDecoder().decode(plain);
 }

@@ -3,6 +3,8 @@ import { DbProvider } from './DbContext';
 import { ToolsProvider } from './ToolsContext';
 import { Layout } from './Layout';
 import { useAmountsHidden } from './privacy';
+import { LockGate } from './LockGate';
+import { AppError, ErrorBoundary } from './ScreenGuard';
 import { HomeScreen } from './screens/HomeScreen';
 import { EditMovementScreen, ExpenseScreen, IncomeScreen } from './screens/ExpenseScreen';
 import { TaxScreen } from './screens/TaxScreen';
@@ -48,7 +50,9 @@ export function App() {
   // Al tocar el ojo se vuelve a pintar todo desde aquí, y así cada pantalla escribe sus cantidades otra vez.
   useAmountsHidden();
   return (
+    <ErrorBoundary fallback={() => <AppError />}>
     <DbProvider>
+      <LockGate>
       <ToolsProvider>
       <HashRouter>
         <Routes>
@@ -95,6 +99,8 @@ export function App() {
         </Routes>
       </HashRouter>
       </ToolsProvider>
+      </LockGate>
     </DbProvider>
+    </ErrorBoundary>
   );
 }

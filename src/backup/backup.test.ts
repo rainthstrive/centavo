@@ -80,12 +80,12 @@ describe('respaldo', () => {
 
   it('recuerda respaldar cada semana, solo si hay datos', async () => {
     const now = new Date('2026-12-11T12:00:00Z');
-    expect(await backupDue(db, now)).toEqual({ due: false, days: null });
+    expect(await backupDue(db, now)).toMatchObject({ due: false, days: null });
     await fill(db);
-    expect(await backupDue(db, now)).toEqual({ due: true, days: null });
+    expect(await backupDue(db, now)).toMatchObject({ due: true, days: null });
     await markBackedUp(db, new Date('2026-12-08T12:00:00Z'));
-    expect(await backupDue(db, now)).toEqual({ due: false, days: 3 });
-    expect(await backupDue(db, new Date('2026-12-15T12:00:00Z'))).toEqual({ due: true, days: 7 });
+    expect(await backupDue(db, now)).toMatchObject({ due: false, days: 3 });
+    expect(await backupDue(db, new Date('2026-12-15T12:00:00Z'))).toMatchObject({ due: true, days: 7 });
   });
 
   it('la fecha del último respaldo no viaja en el archivo ni se pierde al restaurar', async () => {

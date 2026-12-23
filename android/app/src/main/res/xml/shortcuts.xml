@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Atajo «Gasté» al dejar presionado el ícono. La dirección la lee CentavoPlugin.java. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="gasto"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_expense"
+        android:shortcutShortLabel="@string/shortcut_expense"
+        android:shortcutLongLabel="@string/shortcut_expense_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="mx.centavo.app"
+            android:targetClass="mx.centavo.app.MainActivity"
+            android:data="centavo:gasto" />
+    </shortcut>
+</shortcuts>

@@ -286,6 +286,12 @@ export const migrations: string[] = [
   DROP TABLE recurring;
   ALTER TABLE recurring_new RENAME TO recurring;
   `,
+  // 17: índices para armar la lista de movimientos. Sin ellos, por cada movimiento se recorría la tabla entera buscando
+  // la otra mitad de una transferencia, y con unos años de datos buscar en todos los meses trababa la pantalla.
+  `
+  CREATE INDEX idx_transactions_transfer ON transactions(transfer_id) WHERE transfer_id IS NOT NULL;
+  CREATE INDEX idx_bill_payments_transaction ON bill_payments(transaction_id);
+  `,
 ];
 
 /** Aplica las migraciones pendientes usando PRAGMA user_version como contador. */

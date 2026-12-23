@@ -1,5 +1,6 @@
 package mx.centavo.app;
 
+import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.WebView;
 import androidx.activity.OnBackPressedCallback;
@@ -13,6 +14,8 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Antes de super: es cuando Capacitor arranca y carga los plugins.
+        registerPlugin(CentavoPlugin.class);
         super.onCreate(savedInstanceState);
 
         // El gesto o botón de "atrás" regresa a la pantalla anterior de la app.
@@ -23,6 +26,12 @@ public class MainActivity extends BridgeActivity {
                 WebView webView = getBridge() != null ? getBridge().getWebView() : null;
                 if (webView != null && webView.canGoBack()) {
                     webView.goBack();
+                    return;
+                }
+                // Si se abrió directo en una pantalla (atajo o recordatorio) no hay pantalla anterior: va a Inicio.
+                String screen = webView != null && webView.getUrl() != null ? Uri.parse(webView.getUrl()).getFragment() : null;
+                if (screen != null && !screen.isEmpty() && !screen.equals("/") && !screen.equals("/bienvenida")) {
+                    webView.evaluateJavascript("location.replace('#/')", null);
                     return;
                 }
                 setEnabled(false);

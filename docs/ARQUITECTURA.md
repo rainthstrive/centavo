@@ -46,7 +46,7 @@ textos   avisos (bills/sync)   cálculos puros: goals/, tax/, cards/calc, bills/
   encima del menú: `useToast()` de `src/ui/Toast.tsx`. Hay uno a la vez, se va solo (de 6 a 10 segundos o más si es
   largo; se detiene mientras se toca o tiene el foco), se lee en voz alta (`role="status"`) y solo se ve en la pantalla
   que lo pidió. Su Deshacer lleva consigo el id de lo que deshace, no lo lee del estado de la pantalla.
-- Todos los avisos del teléfono (recibos, tarjetas, impuestos, saldo que no alcanza) se programan juntos en
+- Todos los avisos del teléfono (recibos, tarjetas, impuestos, saldo que no alcanza y el recordatorio diario de `src/daily/`) se programan juntos en
   `src/bills/sync.ts`, porque programar reemplaza todos los pendientes.
 - En el navegador de desarrollo, jeep-sqlite guarda en IndexedDB; `capacitor.ts` llama `saveToStore` al cerrar cada
   transacción porque jeep-sqlite no lo hace solo.
@@ -134,8 +134,17 @@ Reglas de dominio que conviene saber, por tema.
   (`PrivacyButton`, en `Layout`) cambia un estado en memoria y `App` vuelve a pintar todo, así que una frase con cantidades
   se arma al pintar, no se guarda en el estado. Los campos ya llenos se tapan con `useHiddenInput` hasta tocarlos; lo que
   se está escribiendo se ve. Con el ajuste encendido se oculta al abrir y al pasar a segundo plano, y las notificaciones
-  van sin cantidades. Solo cambia lo que se ve: el respaldo y el CSV llevan los datos completos. No bloquea la app ni
-  evita capturas de pantalla.
+  van sin cantidades. Solo cambia lo que se ve: el respaldo y el CSV llevan los datos completos. No evita capturas de pantalla.
+- **Bloqueo** (`src/ui/appLock.ts` y `LockGate.tsx`, ajuste `app_lock`, apagado de fábrica): pide la huella, la cara o el PIN del
+  teléfono al abrir y al volver después de un minuto. Al volver, la pantalla se tapa sin desmontarse, para no perder lo
+  escrito. Si el teléfono ya no tiene PIN, deja entrar: no hay con qué preguntar, y dejar fuera a la persona de sus datos
+  sería peor. Protege la entrada a la app; el cifrado de la base no depende de la huella.
+- **Lo propio de Android** (`src/device/centavo.ts` ↔ `CentavoPlugin.java`): huella o PIN (`androidx.biometric`, que ya venía con
+  el plugin de SQLite), no salir en apps recientes (Android 13 en adelante) y el atajo Gasté del ícono (`xml/shortcuts.xml`).
+  `src/device/open.ts` solo acepta de afuera las pantallas de su lista. En iPhone falta hacer la parte nativa; mientras, el
+  bloqueo no se muestra.
+- **Errores** (`src/ui/ScreenGuard.tsx`): si una pantalla falla al dibujar, o al leer datos y queda vacía, sale un mensaje con
+  Intentar otra vez, Ir a Inicio y Respaldar; el menú sigue. Si ya había algo a la vista, sale un aviso breve.
 - **Buscar movimientos:** al escribir, Mis movimientos lee todos los meses (`listMovements(db, null)`) y filtra en
   memoria, sin importar acentos; se dibujan de 100 en 100. La búsqueda viaja en la dirección (`q`, `en`) para conservarla
   al ir y volver de editar, igual que la categoría (`cat`) y la cuenta (`cuenta`; una transferencia cuenta en sus dos
@@ -202,7 +211,12 @@ Reglas de dominio que conviene saber, por tema.
 `src/backup/`:
 
 - `exportData` lee todas las tablas de `TABLES` (en orden de dependencias) y la versión del esquema.
-  La fecha del último respaldo no viaja en el archivo.
+  Los ajustes del teléfono (`DEVICE_KEYS`: fecha del último respaldo, copia automática y bloqueo) no viajan en el archivo, y
+  al recuperar uno se quedan como estaban.
+- **Copia automática** (`auto.ts`, apagada de fábrica): una vez por semana, al abrir la app o volver a ella, guarda un respaldo
+  cifrado en Documentos/Centavo y conserva los últimos 4. No guarda la contraseña sino la llave derivada, dentro de la base
+  cifrada. Si falla, lo dice «Para hoy» y se reintenta la siguiente vez. Hasta Android 10 pide permiso de almacenamiento al
+  encenderla; después no hace falta. En iPhone no está: Documentos entra al respaldo de iCloud.
 - `parseBackup` valida que sea de Centavo, que la versión no sea más nueva y que cada valor sea texto, número o nulo.
 - `restoreData` borra y vuelve a insertar todo dentro de una transacción (todo o nada). Solo usa columnas que
   existen en la tabla, así un archivo no puede meter nombres de columna en el SQL. Un respaldo viejo funciona:
@@ -328,6 +342,8 @@ Reglas de dominio que conviene saber, por tema.
   12. ✅ Mis movimientos más fácil de recorrer: renglones más cortos, el día fijo arriba, filtro por cuenta, filtros
       puestos a la vista y botón al mes anterior (versión 0.21)
   13. ✅ Ingresos y pagos fijos cada semana, cada 14 días o con calendario propio (versión 0.22)
+  14. ✅ Copia automática, bloqueo con huella o PIN, recordatorio diario, atajo a Gasté, pantalla de error y búsqueda rápida con
+      años de datos (versión 0.23)
 - **Fase 3, ecosistema** (sin empezar; el alcance y el orden se deciden antes de arrancar):
   - Sincronización entre equipos sin servidor
   - Multimoneda

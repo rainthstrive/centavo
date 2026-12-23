@@ -33,7 +33,7 @@ Marca cada punto; si no sabes qué hace una función, [la guía de uso](GUIA-DE-
       se ven completos, sin cifras cortadas ni que la pantalla se mueva de lado.
 - [ ] Inicio muestra una sola cifra grande (lo que tienes hoy), los botones Gasté y Me llegó dinero, y el menú de abajo con 4 secciones: Inicio, Mis gastos, Mis recibos y Más. Al entrar a Mis cuentas, el menú marca Más.
 - [ ] Con un recibo que vence en unos días, Inicio muestra «Para hoy» con el recibo y un botón Pagar; sin pendientes, esa sección no aparece.
-- [ ] Empezando de cero, Más solo muestra Mis cuentas, Pagos e ingresos fijos, Mis categorías, Respaldar mis datos, Más herramientas y los ajustes de privacidad, letra, claro u oscuro, animaciones y sonidos. Al encender Mis metas en Más herramientas, aparece en Más; al apagarla, desaparece y la meta sigue guardada.
+- [ ] Empezando de cero, Más solo muestra Mis cuentas, Pagos e ingresos fijos, Mis categorías, Respaldar mis datos, Más herramientas y los ajustes de privacidad, recordatorio, letra, claro u oscuro, animaciones y sonidos. Al encender Mis metas en Más herramientas, aparece en Más; al apagarla, desaparece y la meta sigue guardada.
 - [ ] Con Mis impuestos apagada no se programan los avisos de abril y diciembre.
 - [ ] En Gasté, con dos cuentas, se ve «Pagaste con» y la cuenta; al tocarla se abren las opciones ahí mismo y al elegir se cierran; dónde fue, dividir y etiqueta aparecen al tocar «Más opciones».
 - [ ] Las cantidades sin centavos se ven sin «.00» ($150); con centavos se ven completas ($85.50).
@@ -48,6 +48,10 @@ Marca cada punto; si no sabes qué hace una función, [la guía de uso](GUIA-DE-
 - [ ] Al abrir, las cantidades salen como «$••••». El ojo de arriba las muestra en toda la app y otra vez las oculta. Muéstralas, sal a otra app y regresa: están ocultas. En la vista de apps recientes, revisa si se alcanzan a ver.
 - [ ] Más → Ocultar cantidades al abrir, apagado: la app abre con las cantidades a la vista y se queda así al cerrar y abrir.
 - [ ] Con ese ajuste encendido, el aviso para pagar la tarjeta no dice cuánto.
+- [ ] Más → Pedir huella o PIN al abrir: el teléfono pide la huella o el PIN antes de encenderlo. Cierra la app y ábrela: pide
+      la huella; si cancelas, sale «Centavo está bloqueado» con el botón Desbloquear. Escribe algo en Gasté, sal más de un
+      minuto y regresa: la pide otra vez y lo escrito sigue ahí. En la vista de recientes no se ve la pantalla (Android 13 o más nuevo).
+- [ ] Deja presionado el ícono de Centavo: sale «Gasté» y abre esa pantalla, con la app cerrada y con la app abierta. «Atrás» lleva a Inicio.
 - [ ] Mis movimientos → Buscar: escribe una tienda sin acentos y salen los gastos de todos los meses; «Solo» y el mes deja nada más ese.
 - [ ] Suena un tono suave al guardar y otro al Deshacer, sin cortar la música que estés oyendo. En Más → Sonidos se apagan.
 - [ ] Deja la app abierta de un día para otro: al volver, Inicio y «Para hoy» ya son del día nuevo.
@@ -59,12 +63,16 @@ Marca cada punto; si no sabes qué hace una función, [la guía de uso](GUIA-DE-
 - [ ] Agrega un recibo que venza mañana: la app pide permiso de notificaciones.
 - [ ] Con la fecha del teléfono adelantada al día del aviso (o esperando), llega la notificación.
 - [ ] Reinicia el teléfono: el aviso sigue programado.
+- [ ] Más → Recordarme anotar mis gastos, con una hora dentro de unos minutos y sin haber anotado nada hoy: llega «¿Gastaste
+      algo hoy?» y al tocarlo se abre Gasté. Anota un gasto antes de la hora: ese día ya no llega.
 
 **Respaldo y CSV**
 
 - [ ] Más → Respaldar mis datos con contraseña: se abre el menú Compartir; guárdalo en Archivos o Drive.
 - [ ] Borra los datos de la app (Ajustes → Apps → Centavo → Almacenamiento → Borrar datos),
       abre de nuevo y recupera el respaldo con la contraseña: todo regresa.
+- [ ] En Respaldar mis datos enciende la copia automática con una contraseña: dice «La última copia es de hoy» y el archivo está
+      en Documentos → Centavo. Recupéralo con «Elegir archivo de respaldo» y esa contraseña.
 - [ ] Con Excel y lo del banco encendida (Más → Más herramientas), en Más → Excel y lo del banco: exportar abre el
       menú Compartir; importar abre el selector de archivos.
 

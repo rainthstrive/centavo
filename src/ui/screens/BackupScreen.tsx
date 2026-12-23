@@ -13,6 +13,7 @@ import {
 import { decryptText, encryptText, isEncrypted, type EncryptedBackup } from '../../backup/crypto';
 import { backupFileName, deliverBackup } from '../../backup/file';
 import { syncBillReminders } from '../../bills/sync';
+import { AutoBackup } from '../AutoBackup';
 import { useDb } from '../DbContext';
 import { applyPrivacy, getHideByDefault } from '../privacy';
 import { useTools } from '../ToolsContext';
@@ -179,6 +180,8 @@ export function BackupScreen() {
       <div aria-live="polite">
         {message && <p className="rounded-2xl bg-toast px-5 py-3 text-lg text-white">{message}</p>}
       </div>
+
+      <AutoBackup />
 
       <section className="flex flex-col gap-4 border-t-2 border-stone-200 pt-6">
         <h2 className="text-2xl font-bold">{t('restore.title')}</h2>
